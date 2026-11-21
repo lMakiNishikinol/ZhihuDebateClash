@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+public/
+src/assets/
+package-lock.json
+*.local
