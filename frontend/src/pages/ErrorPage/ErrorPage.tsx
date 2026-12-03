@@ -23,8 +23,8 @@ export function ErrorPage() {
         <p className={styles.description}>
           {isNotFound ? '请检查网址是否正确，或返回首页。' : '请稍后再试，或返回首页继续浏览。'}
         </p>
-        <NavLink className={styles.homeLink} to="/home">
-          返回首页
+        <NavLink className={styles.homeLink} to="/">
+          返回议题入口
         </NavLink>
       </section>
     </main>
