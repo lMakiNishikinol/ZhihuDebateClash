@@ -3,8 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="在同一页面浏览并比较同一议题下的不同观点，每个观点都能回到它的来源。"
+    />
     <link rel="icon" href="data:," />
-    <title>知乎黑客松</title>
+    <title>知乎黑客松 · 多元观点</title>
+    <script>
+      // 首屏主题引导：在 CSS 生效前设置 .dark，避免深色模式下刷新时闪白。
+      // 键名与值域必须与 src/constants/app.ts 的 THEME_STORAGE_KEY、
+      // src/lib/theme.ts 的 isThemeMode 保持一致；降级方向也保持一致（回退 system）。
+      ;(() => {
+        const preferred = () => {
+          try {
+            return (
+              typeof window.matchMedia === 'function' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches
+            )
+          } catch {
+            return false
+          }
+        }
+
+        let mode = 'system'
+        try {
+          const stored = window.localStorage.getItem('zhihu-theme-mode')
+          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+            mode = stored
+          }
+        } catch {
+          // 存储不可用时按 system 处理，与 src/lib/theme.ts 的 readStoredTheme 一致。
+        }
+
+        if (mode === 'dark' || (mode === 'system' && preferred())) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
