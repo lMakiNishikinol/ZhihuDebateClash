@@ -4,24 +4,29 @@
 
 ## 本地运行
 
-在 `frontend/` 中运行。Node.js 支持范围见 `package.json` 的 `engines`。
+先起后端（默认 8787），再起前端；前端开发服务会把 `/api` 反代到后端，详见下方「环境变量与演示模式」。
 
 ```sh
-npm ci
-npm run dev
+# 后端
+cd backend && npm install && npm run dev
+
+# 前端
+cd frontend && npm ci && npm run dev
 ```
 
-| 路径                  | 用途                                                    |
-| --------------------- | ------------------------------------------------------- |
-| `/`                   | 议题入口：列出预制议题，点击进入讨论                    |
-| `/topic/:topicId`     | 圆桌讨论：观点列表、选中观点详情与其来源                |
-| `/topic/:topicId/map` | 观点关系图：列出观点之间的支持、反驳与补充关系          |
-| `/throw`              | 仅开发环境：Loader 抛出带类型的测试错误，验证路由错误页 |
-| 任意未匹配的路径      | 404 页                                                  |
+| 路径                  | 用途                                                       |
+| --------------------- | ---------------------------------------------------------- |
+| `/`                   | 议题入口：展示推荐问题，点击进入分析                       |
+| `/topic/:topicId`     | 圆桌讨论：创建分析任务并轮询，展示观点列表、观点详情与来源 |
+| `/topic/:topicId/map` | 观点关系图：后端不提供关系数据，当前为「暂无关系」空态     |
+| `/throw`              | 仅开发环境：Loader 抛出带类型的测试错误，验证路由错误页    |
+| 任意未匹配的路径      | 404 页                                                     |
+
+路由参数 `:topicId` 承载 URL 编码后的提问文本（后端分析接口只接受自由文本 `query`），映射细节见「接口契约映射」。
 
 路由声明按域拆分在 `src/router/routes/`：`topic.tsx` 承载议题域页面，`fallback.tsx` 承载 404 与开发期错误演示，`src/router/index.tsx` 只负责组装根布局与统一错误页。
 
-当前骨架**不包含正式页面视觉**：2.5D 圆桌场景、刘看山素材与动画留给后续页面开发，这里只保证路由、状态、数据与错误表现是通的。
+当前**只换数据层、不改页面结构**：2.5D 圆桌场景、子观点/论据层级、任务阶段进度的界面呈现留给下一轮，这里保证路由、状态、真实接口与错误表现是通的。
 
 `npm run typecheck` 单独检查类型。`npm run build` 检查类型并输出 `dist/`，`npm run preview` 可预览该产物。依赖更新后随变更提交 `package-lock.json`。
 
@@ -58,17 +63,18 @@ npm run test
 npm run test:watch
 ```
 
-现有 5 个测试文件、26 个用例，覆盖以下内容：
+现有 6 个测试文件、41 个用例，覆盖以下内容：
 
-| 文件                                                | 覆盖内容                                                       |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| `src/utils/apiErrorMessages.test.ts`                | 错误码到用户文案的映射、可重试判定与未知码兜底                 |
-| `src/lib/theme.test.ts`                             | 偏好取值校验、`system` 解析、存储读写、存储不可用与主题应用    |
-| `src/api/topic/demoTopicApi.test.ts`                | 演示适配器的结构合法性、来源可解析、来源不串议题与三条失败路径 |
-| `src/components/RequestState/RequestState.test.tsx` | 加载、错误、不可重试、空态与内容五种表现                       |
-| `src/router/navigation.test.tsx`                    | 内存路由跑通「议题入口 → 讨论 → 切观点 → 看来源」与 404 兜底   |
+| 文件                                                | 覆盖内容                                                                |
+| --------------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/utils/apiErrorMessages.test.ts`                | 全部错误码的文案与可否重试、旧草案错误码不再生效、未知码兜底            |
+| `src/lib/theme.test.ts`                             | 偏好取值校验、`system` 解析、存储读写、存储不可用与主题应用             |
+| `src/api/roundtable/demoRoundtableApi.test.ts`      | 离线演示数据必须通过后端 DTO 校验（推荐 / 分析 / 任务）与各条失败路径   |
+| `src/api/topic/adapter.test.ts`                     | 推荐模式→来源映射、议题 id URL 编码、任务轮询到终态、失败码、超时与取消 |
+| `src/components/RequestState/RequestState.test.tsx` | 加载、错误、不可重试、空态与内容五种表现                                |
+| `src/router/navigation.test.tsx`                    | 内存路由跑通「推荐问题 → 分析结果 → 切观点 → 看来源」与 404 兜底        |
 
-`navigation.test.tsx` 用 `vi.mock` 固定数据适配器，因此本地建了 `.env.local`（`VITE_USE_MOCK_API=false`）也不会让测试去打真实接口。
+`navigation.test.tsx` 用 `vi.mock` 固定议题适配器；`adapter.test.ts` 用假的圆桌适配器把轮询间隔与次数压到 0 与 5，所以整套测试既不需要后端，也不会真的等待。
 
 路由测试使用 `createMemoryRouter`，不依赖浏览器和后端；后续接入真实接口时，替换适配器即可复用这组用例。
 
@@ -102,8 +108,13 @@ New-Item -ItemType File -Path ./src/components/ui/Input/Input.module.css
 - **样式。** 布局、间距和常用排版优先用 Tailwind。组件专属规则写在同目录的 CSS Module 中，类名用 lower camelCase，例如 `.pageLink`，通过 `styles.pageLink` 引用。Vite 使用 `localsConvention: 'camelCaseOnly'` 和 `generateScopedName: '[name]**[local]**_[hash:base64:8]'`。全局颜色变量集中在 `src/styles/globals.css`。原则上避免行内样式与 CSS-in-JS。 [Tailwind Vite 指南](https://tailwindcss.com/docs/installation/using-vite) · [Vite CSS Modules](https://vite.dev/config/shared-options.html#css-modules)
 - **路由。** 入口在 `src/router/index.tsx`。站内导航统一使用 `NavLink`。未匹配路由和 Loader、Action 或页面渲染抛出的错误统一由根路由 `errorElement` 接管。错误页展示面向用户的提示和状态码，内部异常信息留在诊断渠道。 [React Router NavLink](https://reactrouter.com/api/components/NavLink) · [React Router useRouteError](https://api.reactrouter.com/v7/functions/react-router.useRouteError.html)
 - **全局状态。** 新的 Zustand Store 统一通过 `src/stores/createAppStore.ts` 创建，默认启用 Immer，开发环境启用 Zustand DevTools。组件用 selector 订阅所需字段，跨组件共享的状态和操作按业务聚合。 [Zustand Immer](https://zustand.docs.pmnd.rs/reference/integrations/immer-middleware.html)
-- **请求。** AJAX 统一使用 `src/api/apiClient.ts` 导出的 Axios 实例，禁止在业务代码中使用 `fetch` 或直接调用 `XMLHttpRequest`。默认 API 基地址为 `/api`，可通过 `.env.local` 的 `VITE_API_BASE_URL` 覆盖。Vite 会把该值写入前端产物，配置变更后需重新构建。实例上的响应拦截器把底层异常统一转成 `ApiError`，业务代码只判断 `ApiError.code`。 [Axios 实例](https://axios.rest/pages/advanced/create-an-instance)
-- **接口适配器。** 页面与 Store 不直接调用 Axios，只依赖 `src/api/<domain>/` 暴露的适配器契约（见 `src/api/topic/types.ts` 的 `TopicApi`）。真实请求实现在 `topicApi.ts`，演示实现在同目录的 `demoTopicApi.ts`（数据在 `demoFixtures.ts`），由 `src/api/<domain>/index.ts` 按 `VITE_USE_MOCK_API` 二选一装配。演示实现是**运行时数据源**而不是测试替身，因此和真实实现一起放在域目录；`src/testing/` 只放测试专用的样例与替身。响应在适配器边界做结构校验（`src/api/topic/validate.ts`），避免上游返回 HTML 或字段改名时页面渲染出半截数据。
+- **请求。** AJAX 统一使用 `src/api/apiClient.ts` 导出的 Axios 实例，禁止在业务代码中使用 `fetch` 或直接调用 `XMLHttpRequest`。默认 API 基地址为 `/api`，可通过 `.env.local` 的 `VITE_API_BASE_URL` 覆盖；实例已设置 `withCredentials: true`（OAuth 会话走 HttpOnly Cookie）与 30 秒超时。实例上的响应拦截器把底层异常统一转成 `ApiError`，业务代码只判断 `ApiError.code`。 [Axios 实例](https://axios.rest/pages/advanced/create-an-instance)
+- **接口适配器。** 页面与 Store 不直接调用 Axios，只依赖 `src/api/<domain>/` 暴露的契约。议题域有两层：
+  - `src/api/roundtable/` 是**传输层**，字段与后端 DTO 一一对应，真实实现在 `roundtableApi.ts`、离线演示在 `demoRoundtableApi.ts` + `demoFixtures.ts`、结构校验在 `validate.ts`，由 `index.ts` 按 `VITE_USE_MOCK_API` 装配；
+  - `src/api/topic/` 是**视图适配器**，把后端 DTO 映射成页面模型（`adapter.ts`），页面只认 `TopicApi` 契约。
+
+  映射层是唯一允许知道「后端长什么样」的地方，页面不感知轮询、任务状态或 URL 编码。演示实现是**运行时数据源**而不是测试替身，因此与真实实现同目录；`src/testing/` 只放测试专用样例与替身。
+
 - **环境变量。** 业务代码不直接读 `import.meta.env`，统一从 `src/config/env.ts` 的 `env` 取值，便于测试替换和集中记录默认值。
 
 ## 文件结构与归属
@@ -130,14 +141,23 @@ frontend/
 │   ├── api/
 │   │   ├── apiClient.ts
 │   │   ├── errors.ts
+│   │   ├── auth/
+│   │   │   ├── authApi.ts
+│   │   │   ├── index.ts
+│   │   │   └── types.ts
+│   │   ├── roundtable/
+│   │   │   ├── demoFixtures.ts
+│   │   │   ├── demoRoundtableApi.test.ts
+│   │   │   ├── demoRoundtableApi.ts
+│   │   │   ├── index.ts
+│   │   │   ├── roundtableApi.ts
+│   │   │   ├── types.ts
+│   │   │   └── validate.ts
 │   │   └── topic/
-│   │       ├── demoFixtures.ts
-│   │       ├── demoTopicApi.ts
-│   │       ├── demoTopicApi.test.ts
+│   │       ├── adapter.test.ts
+│   │       ├── adapter.ts
 │   │       ├── index.ts
-│   │       ├── topicApi.ts
-│   │       ├── types.ts
-│   │       └── validate.ts
+│   │       └── types.ts
 │   ├── assets/
 │   │   ├── audio/
 │   │   ├── fonts/
@@ -195,6 +215,8 @@ frontend/
 │   │   ├── index.tsx
 │   │   └── navigation.test.tsx
 │   ├── stores/
+│   │   ├── auth/
+│   │   │   └── useAuthStore.ts
 │   │   ├── createAppStore.ts
 │   │   └── topic/
 │   │       └── useTopicStore.ts
@@ -260,13 +282,15 @@ frontend/
 | 环境配置   | `src/config/env.ts`                            | 解析 `VITE_API_BASE_URL`、`VITE_USE_MOCK_API`，业务只从这里读 |
 | 固定常量   | `src/constants/api.ts`、`src/constants/app.ts` | 接口路径与超时、错误码清单、站点名与主题存储键                |
 | 共享类型   | `src/types/api.ts`、`src/types/request.ts`     | 错误码与错误体、请求状态                                      |
-| 接口适配器 | `src/api/topic/`                               | 装配、真实请求、结构校验与契约类型                            |
+| 传输层     | `src/api/roundtable/`                          | 后端 DTO、真实请求、结构校验、离线演示实现与装配              |
+| 视图适配器 | `src/api/topic/`                               | 后端 DTO → `Topic/Perspective/Discussion` 映射与轮询          |
+| 认证       | `src/api/auth/`、`src/stores/auth/`            | 登录态探测、登录入口地址、退出与页头入口                      |
 | 主题       | `src/lib/theme.ts`、`src/hooks/useTheme.tsx`   | 偏好读写、解析应用、Provider 与切换                           |
-| 主布局     | `src/layouts/MainLayout/`                      | 页头导航、主题开关、内容容器与页脚                            |
+| 主布局     | `src/layouts/MainLayout/`                      | 页头导航、登录入口、主题开关、内容容器与页脚                  |
 | 请求状态   | `src/components/RequestState/`                 | 加载、空、错误与重试                                          |
-| 来源标注   | `src/components/DataSourceBadge/`              | 预制、实时、缓存标注与 `notice`                               |
-| 演示数据   | `src/api/topic/demoFixtures.ts`                | 预制议题、来源与观点关系                                      |
-| 演示适配器 | `src/api/topic/demoTopicApi.ts`                | 与真实适配器同契约，不发起任何网络请求                        |
+| 来源标注   | `src/components/DataSourceBadge/`              | 预制、实时、缓存与「来源未标注」                              |
+| 演示数据   | `src/api/roundtable/demoFixtures.ts`           | 后端结构的离线演示数据（推荐、分析、任务）                    |
+| 演示适配器 | `src/api/roundtable/demoRoundtableApi.ts`      | 与真实传输层同契约，不发起任何网络请求                        |
 
 组件目录统一命名为复数 `components`。所有组件与 Layout 均遵循“同名文件夹 + 同名 TSX + 同名 CSS Module”。页面私有的 Hook、工具和类型分别放在该页面的 `hooks/`、`utils/`、`types.ts`，首次跨页面复用时再提取至公共目录。组件 Props 可直接定义在该组件 TSX 中。
 
@@ -302,42 +326,59 @@ export const useExampleStore = createAppStore<ExampleState>()('example', (set) =
 
 ## 环境变量与演示模式
 
-| 变量                | 默认值 | 说明                                                                 |
-| ------------------- | ------ | -------------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | `/api` | API 前缀。接后端时改为后端实际地址，例如 `http://127.0.0.1:8000/api` |
-| `VITE_USE_MOCK_API` | `true` | 是否使用本地演示数据。设为 `false` 才会走真实请求                    |
+| 变量                | 默认值  | 说明                                       |
+| ------------------- | ------- | ------------------------------------------ |
+| `VITE_API_BASE_URL` | `/api`  | API 前缀。开发环境由 Vite 反代到后端，见下 |
+| `VITE_USE_MOCK_API` | `false` | 是否改用前端离线演示数据（完全不请求后端） |
 
-默认开启演示模式，原因是仓库目前没有后端，`deploy/nginx.conf` 也会把 `/api` 直接返回 404；若默认关闭，页面一进来就是错误态。所有演示数据一律带 `dataOrigin: 'preset'`，页面上会出现「演示数据」标注与说明，不会伪装成实时内容。
-
-契约里列表接口的 `dataOrigin` 是可选字段。后端未标注时前端显示「来源未标注」（虚线标记），既不当作实时数据，也不当作预制数据；后端补上该字段后标注会自动切换。「预制议题」相关的说明文案只在 `dataOrigin === 'preset'` 时出现。
-
-接真实后端时在 `frontend/.env.local` 中写入（该文件已被 `.gitignore` 忽略）：
+默认连接真实后端。开发时 `npm run dev` 会把 `/api` 反代到 `http://127.0.0.1:8787`（`vite.config.ts` 的 `server.proxy`），所以前端不需要额外跨域配置，Cookie 也能正常收发。启动顺序：
 
 ```sh
-VITE_USE_MOCK_API=false
-VITE_API_BASE_URL=http://127.0.0.1:8000/api
+# 终端 1：后端
+cd backend
+npm install
+npm run dev          # 默认 8787，MOCK_MODE 默认 true
+
+# 终端 2：前端
+cd frontend
+npm run dev          # 默认 5173
 ```
 
-环境变量会被写入构建产物，改动后需要重启开发服务或重新构建。密钥一律放服务端，前端不保存任何知乎凭证。
+后端未启动或想离线演示时，在 `frontend/.env.local` 写入 `VITE_USE_MOCK_API=true`（该文件已被 `.gitignore` 忽略）。演示态页头会出现「演示模式」标记，分析结果标注为「演示数据」，不会伪装成实时内容。
+
+前后端分域部署时把 `VITE_API_BASE_URL` 改成后端完整地址（例如 `https://api.example.com/api`），并让后端的 `CORS_ORIGIN` 指向前端域名；该场景要求浏览器携带 Cookie，客户端已设置 `withCredentials: true`。
+
+环境变量会被写入构建产物，改动后需要重启开发服务或重新构建。Access Secret 与 OAuth App Key 只放后端 `.env`，前端不保存任何知乎凭证。
 
 ## 接口契约映射
 
-接口字段与错误码取自《[前后端开发任务与协作清单](../../资料/技术/前后端开发任务与协作清单.md)》第 5 节草案。**该草案尚未与后端冻结**，代码注释与本节都按「待确认」处理；后端定稿后同步修改 `src/api/topic/types.ts`、`src/constants/api.ts` 与本节。
+字段与错误码以 `backend/src/routes/` 与 [前后端交接技术文档](../../docs/前后端交接技术文档.md) 为准。前端分两层：
 
-| 契约草案                    | 适配器方法                  | 前端使用位置                         |
-| --------------------------- | --------------------------- | ------------------------------------ |
-| `GET /api/health`           | `getHealth()`               | 预留，骨架暂未接线                   |
-| `GET /api/topics/presets`   | `getPresets()`              | `TopicPage` / `useTopicStore`        |
-| `GET /api/topics/search?q=` | `searchTopics(query)`       | 预留，搜索输入待契约冻结后再接       |
-| `POST /api/discussions`     | `createDiscussion(request)` | `RoundtablePage` / `ArgumentMapPage` |
+- `src/api/roundtable/`：**传输层**，字段与后端 DTO 一一对应（`src/api/roundtable/types.ts`，校验在 `validate.ts`）；
+- `src/api/topic/`：**视图适配器**，把推荐问题与异步分析任务映射成页面用的 `Topic / Perspective / Discussion`（`src/api/topic/adapter.ts`）。
 
-几点约定：
+| 后端接口                                    | 传输层方法                               | 视图适配器 / 页面                      |
+| ------------------------------------------- | ---------------------------------------- | -------------------------------------- |
+| `GET /api/health`                           | `getHealth()`                            | 暂未接线                               |
+| `GET /api/recommendations/questions?limit=` | `getRecommendations(limit)`              | `getRecommendedTopics()` → `TopicPage` |
+| `POST /api/roundtables/analyze/jobs`        | `createAnalysisJob(request)`             | `analyzeTopic()` 内部创建任务          |
+| `GET /api/roundtables/analyze/jobs/:jobId`  | `getAnalysisJob(jobId)`                  | `analyzeTopic()` 轮询到终态 → 讨论页   |
+| `POST /api/roundtables/analyze`             | `analyze(payload)`                       | 同步接口，仅保留调试用，页面不调用     |
+| `GET /api/auth/zhihu/me`、`POST .../logout` | `getZhihuSession()`、`logoutZhihuUser()` | 页头登录入口（`useAuthStore`）         |
+| `GET /api/auth/zhihu/start`                 | `getZhihuLoginUrl()`                     | 浏览器跳转，不走 Axios                 |
 
-- **错误码。** 后端约定 `INVALID_INPUT`、`PRESET_NOT_FOUND`、`RATE_LIMITED`、`UPSTREAM_UNAVAILABLE`、`UPSTREAM_TIMEOUT`、`INTERNAL_ERROR`；`NETWORK_ERROR`、`REQUEST_TIMEOUT`、`REQUEST_CANCELLED`、`UNKNOWN_ERROR` 是前端拿不到后端 JSON 时的兜底码；`INVALID_RESPONSE` 表示响应不是 JSON 或字段不符合约定（典型场景是反向代理把 `/api` 回退成了首页 HTML）；`ENDPOINT_NOT_FOUND` 表示列表、健康检查这类**整体接口**返回 404（路由未实现或反向代理没转发）。后两个前端码都**不提供重试**，避免用户反复点无效的重试。映射与文案见 `src/utils/apiErrorMessages.ts`，页面只展示文案，不展示内部异常。
-- **404 的两种语义。** `deploy/nginx.conf` 在没有后端时会对 `/api` 直接返回 404，因此列表与健康检查的 404 由 `httpTopicApi` 转成 `ENDPOINT_NOT_FOUND`；只有 `POST /api/discussions` 的 404 才沿用契约里的 `PRESET_NOT_FOUND`。
-- **来源可解析。** 校验要求每条观点的 `sourceIds` 都能在同一次响应的 `sources` 中找到；不可解析时整次响应按结构错误处理，不会渲染出无法追溯的观点。
-- **`edges` 是前端提案。** 观点关系字段不在当前契约内，演示数据里有，后端未确认前不得当作已实现能力；`ArgumentMapPage` 会提示这一点，并且对 `verificationStatus: 'inferred'` 的关系显式标注不确定。
-- **预制兜底与缓存。** 目前只有 `preset` 一种来源；`live` 与 `cache` 的文案与标注已就位，等后端确认缓存与兜底规则后再启用。
+映射约定：
+
+- **议题 ID 承载提问文本。** 后端分析接口只接受自由文本 `query`，而路由是 `/topic/:topicId`，因此 `Topic.id = encodeURIComponent(提问)`，进入页面后路由参数解码即为原提问。
+- **来源标注。** 分析结果 `mode: mock|live|fallback` → `preset|live|cache`；推荐结果 `mode: personalized|hot|cached_hot|static` → `live|live|cache|preset`。
+- **归纳方式。** 后端只做 AI 归纳，视图里 `origin` 恒为 `ai`，不冒充人工归纳或原摘要。
+- **`confidence` 不是正确率。** 低于 0.7 时在观点下标注「AI 对该分类被来源支持程度的把握约 N%，不是事实正确率」。
+- **观点关系。** 后端不提供 `edges`，视图恒为空数组，`ArgumentMapPage` 显示空态并说明原因，绝不凭空造边。
+- **子观点/论据/条件/风险暂不渲染。** 后端已在 `viewpoints[].subViewpoints` 返回这些内容，但本轮只换数据层、不改页面结构，视图模型暂只取 `label / summary / sourceIds / confidence`；页面改造留给下一轮。
+- **任务轮询。** 默认 1.8 秒一次、上限 400 次（约 12 分钟，覆盖后端 10 分钟任务上限），进入终态或取消立即停止；重新加载同一议题或切换议题会中止上一次任务。
+- **来源可解析。** 校验要求观点、子观点、论据引用的 `sourceIds` 都能在同一次响应的 `sources` 里找到，否则整次响应按结构错误处理。
+- **错误码。** 后端返回的码原样使用（`INVALID_REQUEST`、`NO_ZHIHU_RESULTS`、`ZHIHU_RATE_LIMITED`、`ZHIHU_NOT_CONFIGURED`、`ZHIHU_NOT_LOGGED_IN`、`ZHIHU_SESSION_EXPIRED`、`ZHIHU_AUTH_FAILED`、`ZHIHU_OAUTH_NOT_CONFIGURED`、`ZHIHU_OAUTH_CODE_MISSING`、`ANALYSIS_JOB_NOT_FOUND`、`ANALYSIS_JOB_QUEUE_FULL`、`ANALYSIS_JOB_TIMEOUT`、`ANALYSIS_JOB_INTERRUPTED`、`INTERNAL_ERROR`）；`INVALID_RESPONSE`、`ENDPOINT_NOT_FOUND`、`NETWORK_ERROR`、`REQUEST_TIMEOUT`、`REQUEST_CANCELLED`、`UNKNOWN_ERROR` 是前端兜底。只有在后端没给 `error.code` 时才按 HTTP 状态码兜底，且没有 code 的 404 一律视为 `ENDPOINT_NOT_FOUND`（后端的业务 404 一定带 code）。`error.details` 不展示给用户。
+- **登录入口是可选增强。** 只根据推荐接口的 `oauthAvailable` 与 `/me` 的 401 决定是否显示；后端未配置 OAuth 时隐藏入口，不影响搜索与推荐主流程。
 
 ## public 目录
 

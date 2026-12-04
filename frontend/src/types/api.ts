@@ -1,25 +1,26 @@
 /**
  * 跨业务域共享的接口类型。
  *
- * 错误码取值来自《前后端开发任务与协作清单》第 5 节的契约草案（尚未与后端冻结）：
- * `INVALID_INPUT`、`PRESET_NOT_FOUND`、`RATE_LIMITED`、`UPSTREAM_UNAVAILABLE`、
- * `UPSTREAM_TIMEOUT`、`INTERNAL_ERROR`。
- *
- * 以下取值是前端自行归类、**不属于**后端契约：
- * - `NETWORK_ERROR`、`REQUEST_TIMEOUT`、`REQUEST_CANCELLED`、`UNKNOWN_ERROR`：
- *   拿不到后端 JSON 时的兜底；
- * - `INVALID_RESPONSE`：响应不是 JSON 或字段不符合约定（例如反向代理把
- *   `/api` 回退成了首页 HTML）。这类错误重试不会自愈，因此不提供重试入口；
- * - `ENDPOINT_NOT_FOUND`：列表、健康检查这类**整体接口**返回 404，语义是
- *   「接口不存在或未部署」，与「某个预制议题不存在」（`PRESET_NOT_FOUND`）不同。
+ * 错误码以 `backend/src/utils/errors.ts` 与交接文档第 9 节为准；
+ * 前端自造的兜底码在注释里单独标出，不属于后端契约。
  */
 export type ApiErrorCode =
-  | 'INVALID_INPUT'
-  | 'PRESET_NOT_FOUND'
-  | 'RATE_LIMITED'
-  | 'UPSTREAM_UNAVAILABLE'
-  | 'UPSTREAM_TIMEOUT'
+  // —— 后端返回 ——
+  | 'INVALID_REQUEST'
+  | 'NO_ZHIHU_RESULTS'
+  | 'ZHIHU_RATE_LIMITED'
+  | 'ZHIHU_NOT_CONFIGURED'
+  | 'ZHIHU_NOT_LOGGED_IN'
+  | 'ZHIHU_SESSION_EXPIRED'
+  | 'ZHIHU_AUTH_FAILED'
+  | 'ZHIHU_OAUTH_NOT_CONFIGURED'
+  | 'ZHIHU_OAUTH_CODE_MISSING'
+  | 'ANALYSIS_JOB_NOT_FOUND'
+  | 'ANALYSIS_JOB_QUEUE_FULL'
+  | 'ANALYSIS_JOB_TIMEOUT'
+  | 'ANALYSIS_JOB_INTERRUPTED'
   | 'INTERNAL_ERROR'
+  // —— 前端兜底（不属于后端契约）——
   | 'INVALID_RESPONSE'
   | 'ENDPOINT_NOT_FOUND'
   | 'NETWORK_ERROR'
@@ -27,19 +28,15 @@ export type ApiErrorCode =
   | 'REQUEST_CANCELLED'
   | 'UNKNOWN_ERROR'
 
-/**
- * 内容来源：预制、实时或缓存。
- *
- * 该枚举被多个业务域与展示层共用，因此放在共享类型里；
- * `@/api/topic/types` 会重新导出以保持业务域入口一致。
- */
+/** 内容来源：后端分析结果的 `mode`、推荐结果的 `mode` 会映射到这里。 */
 export type DataOrigin = 'preset' | 'live' | 'cache'
 
-/** 后端约定的错误响应体：`{ "error": { "code": "...", "message": "..." } }`。 */
+/** 后端约定的错误体：`{ "error": { "code": "...", "message": "...", "details"?: ... } }`。 */
 export interface ApiErrorPayload {
   error?: {
     code?: string
     message?: string
+    details?: unknown
   }
 }
 
@@ -47,6 +44,6 @@ export interface ApiErrorPayload {
 export interface ApiErrorDescriptor {
   title: string
   description: string
-  /** 是否值得让用户点「重试」；输入有误、预制内容不存在等确定性错误不重试。 */
+  /** 是否值得让用户点「重试」；输入错误、未登录、任务不存在等确定性错误不重试。 */
   retryable: boolean
 }

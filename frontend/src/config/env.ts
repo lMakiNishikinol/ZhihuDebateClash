@@ -25,21 +25,32 @@ export function parseBooleanFlag(value: string | undefined, fallback: boolean): 
 }
 
 /**
- * 默认开启演示模式。
+ * 默认使用真实后端。
  *
- * 仓库目前没有后端，`deploy/nginx.conf` 还会把 `/api` 直接返回 404，
- * 因此未配置时必须以演示数据运行，页面才不会一进来就是错误态。
- * 接真实后端时在 `.env.local` 设置 `VITE_USE_MOCK_API=false`。
+ * 开发环境由 Vite 把 `/api` 反代到 http://127.0.0.1:8787（见 `vite.config.ts`）；
+ * 后端未启动时可以临时设置 `VITE_USE_MOCK_API=true` 走离线演示数据。
  */
-const USE_MOCK_API_DEFAULT = true
+const USE_MOCK_API_DEFAULT = false
 
 export const env = {
   /** API 基地址，默认 `/api`。Vite 会把它写入构建产物，变更后需重新构建。 */
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL?.trim() || API_BASE_PATH,
-  /** 是否使用本地演示数据代替真实请求。 */
+  /** 是否使用前端离线演示数据代替真实请求。 */
   useMockApi: parseBooleanFlag(import.meta.env.VITE_USE_MOCK_API, USE_MOCK_API_DEFAULT),
   /** 开发环境标记。 */
   isDev: import.meta.env.DEV,
 } as const
 
 export type AppEnv = typeof env
+
+/**
+ * 拼出可交给浏览器的完整地址。
+ *
+ * `apiBaseUrl` 可能是相对前缀（同源反代），也可能是绝对地址（分域部署）。
+ * OAuth 登录入口必须用 `window.location` 跳转，因此需要一个可直接访问的地址。
+ */
+export function apiUrl(path: string): string {
+  const base = env.apiBaseUrl.replace(/\/+$/, '')
+  const suffix = path.startsWith('/') ? path : `/${path}`
+  return `${base}${suffix}`
+}

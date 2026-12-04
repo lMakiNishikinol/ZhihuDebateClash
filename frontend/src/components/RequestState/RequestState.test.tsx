@@ -23,7 +23,7 @@ describe('RequestState', () => {
     const onRetry = vi.fn()
 
     render(
-      <RequestState status="error" errorCode="RATE_LIMITED" onRetry={onRetry}>
+      <RequestState status="error" errorCode="ZHIHU_RATE_LIMITED" onRetry={onRetry}>
         <p>讨论内容</p>
       </RequestState>,
     )
@@ -37,12 +37,23 @@ describe('RequestState', () => {
 
   it('不可重试错误不提供重试按钮', () => {
     render(
-      <RequestState status="error" errorCode="INVALID_INPUT" onRetry={vi.fn()}>
+      <RequestState status="error" errorCode="INVALID_REQUEST" onRetry={vi.fn()}>
         <p>讨论内容</p>
       </RequestState>,
     )
 
     expect(screen.getByText('输入有误')).toBeDefined()
+    expect(screen.queryByRole('button', { name: /重试/ })).toBeNull()
+  })
+
+  it('分析任务失败类错误不提供重试按钮', () => {
+    render(
+      <RequestState status="error" errorCode="ANALYSIS_JOB_INTERRUPTED" onRetry={vi.fn()}>
+        <p>讨论内容</p>
+      </RequestState>,
+    )
+
+    expect(screen.getByText('任务被中断')).toBeDefined()
     expect(screen.queryByRole('button', { name: /重试/ })).toBeNull()
   })
 
