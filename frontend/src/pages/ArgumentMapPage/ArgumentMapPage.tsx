@@ -1,104 +1,164 @@
-import { useEffect } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { useEffect, useMemo, useRef } from 'react'
 import { NavLink, useParams } from 'react-router'
-import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
+import { Button } from '@/components/ui/Button/Button'
 import { RequestState } from '@/components/RequestState/RequestState'
-import { useTopicStore } from '@/stores/topic/useTopicStore'
-import { describeEdgeRelation, describeVerification } from '@/utils/dataOrigin'
+import { asApiErrorCode } from '@/constants/api'
+import { useTopicAnalysis, useTopicStore } from '@/stores/topic/useTopicStore'
+import { toPageState } from '@/utils/topicPageState'
+import { toRoundtableView } from '@/utils/roundtableViewModel'
 import styles from './ArgumentMapPage.module.css'
 
 /**
- * 观点关系图页骨架。
+ * 观点关系页：`/topic/:topicId/map`。
  *
- * 只用列表呈现节点与边，不画图；关系可信状态必须显式展示：
- * `verified` 表示有来源支撑，`inferred` 表示推断，不得伪装成事实。
+ * 后端目前**不提供观点之间的关系边**（`RoundtableView` 里没有 `edges`）。
+ * 因此这里如实呈现：
+ * 1. 有哪些观点节点、各自有几条依据；
+ * 2. 「支持 / 反驳 / 补充」这类关系暂无数据，明确说明而不是画一张假的关系图。
+ *
+ * 将来后端给出关系时，只有 `verified` 才能画成实线；`inferred` 必须标为不确定。
  */
 export function ArgumentMapPage() {
-  const { topicId } = useParams<{ topicId: string }>()
+  const { topicId } = useParams()
 
-  const discussion = useTopicStore((state) => state.discussion)
-  const discussionStatus = useTopicStore((state) => state.discussionStatus)
-  const discussionError = useTopicStore((state) => state.discussionError)
-  const loadDiscussion = useTopicStore((state) => state.loadDiscussion)
+  const query = useMemo(() => {
+    if (!topicId) return ''
+    try {
+      return decodeURIComponent(topicId).trim()
+    } catch {
+      return topicId.trim()
+    }
+  }, [topicId])
 
+  const status = useTopicStore((state) => state.status)
+  const result = useTopicStore((state) => state.result)
+  const error = useTopicStore((state) => state.error)
+  const { submitQuery, cancelAnalysis } = useTopicAnalysis()
+
+  // 直接打开这个地址时，若没有对应结果就用同一个问题重新分析。
+  const requestedQuery = useRef<string | null>(null)
   useEffect(() => {
-    if (!topicId) return
-    void loadDiscussion(topicId)
-  }, [topicId, loadDiscussion])
+    if (!query) return
 
-  const labelOf = (perspectiveId: string): string =>
-    discussion?.perspectives.find((perspective) => perspective.id === perspectiveId)?.label ??
-    perspectiveId
+    const state = useTopicStore.getState()
+    const alreadyShown = state.status === 'succeeded' && state.result?.topic.query === query
+    const alreadyRunning = state.status === 'queued' || state.status === 'running'
+    if (alreadyShown || alreadyRunning) return
+    if (requestedQuery.current === query) return
 
-  // `edges` 是前端提案字段，遵循契约的后端不会返回，缺失时按「没有关系」处理。
-  const edges = discussion?.edges ?? []
+    requestedQuery.current = query
+    submitQuery(query)
+
+    return () => {
+      // 与圆桌页一致：只清在途任务，保留已有结果，重新挂载才能再次提交。
+      requestedQuery.current = null
+      const latest = useTopicStore.getState()
+      if (latest.status === 'queued' || latest.status === 'running') {
+        cancelAnalysis()
+      }
+    }
+  }, [query, submitQuery, cancelAnalysis])
+
+  const page = toPageState({
+    status,
+    hasResult: Boolean(result),
+    error,
+    isLoadingRecommendations: false,
+  })
+  const view = result ? toRoundtableView(result) : undefined
+
+  if (!query) {
+    return (
+      <section className={styles.page}>
+        <h1 className={styles.title}>这个地址里没有议题</h1>
+        <p className={styles.lead}>观点关系页的议题写在地址里，回到议题入口重新提问。</p>
+        <Button asChild>
+          <NavLink to="/">回到议题入口</NavLink>
+        </Button>
+      </section>
+    )
+  }
 
   return (
     <section className={styles.page}>
-      <NavLink className={styles.backLink} to={topicId ? `/topic/${topicId}` : '/'}>
-        <ArrowLeft aria-hidden="true" />
-        返回圆桌讨论
-      </NavLink>
+      <nav className={styles.crumbs} aria-label="面包屑">
+        <NavLink className={styles.crumbLink} to="/">
+          议题入口
+        </NavLink>
+        <span className={styles.crumbSep} aria-hidden="true">
+          /
+        </span>
+        <NavLink className={styles.crumbLink} to={`/topic/${encodeURIComponent(query)}`}>
+          圆桌讨论
+        </NavLink>
+        <span className={styles.crumbSep} aria-hidden="true">
+          /
+        </span>
+        <span className={styles.crumbCurrent} aria-current="page">
+          观点关系
+        </span>
+      </nav>
+
+      <header className={styles.header}>
+        <h1 className={styles.title}>观点关系</h1>
+        <p className={styles.lead}>{query}</p>
+      </header>
 
       <RequestState
-        status={discussionStatus}
-        errorCode={discussionError}
-        loadingMessage="正在读取观点关系…"
+        status={page.mode === 'error' ? 'error' : page.mode === 'overview' ? 'ready' : 'loading'}
+        errorCode={asApiErrorCode(error?.code)}
+        isEmpty={page.mode === 'overview' && (view?.viewpoints.length ?? 0) === 0}
+        loadingMessage="正在整理观点，稍后可以查看关系…"
+        emptyTitle="这次没有整理出观点"
+        emptyDescription="换个问法重新提问，可能会拿到更完整的观点与依据。"
         onRetry={() => {
-          if (topicId) void loadDiscussion(topicId)
+          submitQuery(query)
         }}
       >
-        {discussion ? (
+        {view ? (
           <>
-            <header className={styles.header}>
-              <h1 className={styles.title}>{discussion.topic.title}</h1>
-              <p className={styles.intro}>
-                下图以列表形式列出观点之间的支持、反驳与补充关系。只有标为「已核实」的关系才代表有来源支撑。
+            <section className={styles.notice} aria-label="关系数据说明">
+              <h2 className={styles.noticeTitle}>当前没有已验证的观点关系</h2>
+              <p className={styles.noticeText}>
+                后端目前只返回观点、子观点与依据，不返回它们之间的支持、反驳或补充关系。
+                交锋不会凭空画线，因此这里先列出观点节点；拿到带来源验证的关系后才会出现连线。
               </p>
-              <DataSourceBadge origin={discussion.dataOrigin} notice={discussion.notice} />
-            </header>
+            </section>
 
-            <h2 className={styles.sectionTitle}>关系（{edges.length}）</h2>
+            <h2 className={styles.sectionTitle}>观点节点（{view.viewpoints.length}）</h2>
+            <ul className={styles.nodes}>
+              {view.viewpoints.map((viewpoint) => (
+                <li className={styles.node} key={viewpoint.id} data-tone={viewpoint.tone}>
+                  <div className={styles.nodeHead}>
+                    <span className={styles.stance}>{viewpoint.label}</span>
+                    <span className={styles.sourceCount}>
+                      {viewpoint.sourceCount > 0
+                        ? `${viewpoint.sourceCount} 条依据`
+                        : '暂无可核查依据'}
+                    </span>
+                  </div>
+                  <p className={styles.nodeText}>{viewpoint.summary}</p>
 
-            {edges.length === 0 ? (
-              <p className={styles.hint}>
-                当前议题暂未提取到观点关系。没有依据就不画边，这里是正常的空状态。
-              </p>
-            ) : (
-              <ul className={styles.edgeList}>
-                {edges.map((edge) => {
-                  const verification = describeVerification(edge.verificationStatus)
+                  {viewpoint.subViewpoints.length > 0 ? (
+                    <ul className={styles.subNodes}>
+                      {viewpoint.subViewpoints.map((sub) => (
+                        <li className={styles.subNode} key={sub.id}>
+                          <span className={styles.subLabel}>{sub.label}</span>
+                          <span className={styles.subText}>{sub.summary}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
 
-                  return (
-                    <li
-                      key={`${edge.from}-${edge.to}-${edge.relation}`}
-                      className={styles.edge}
-                      data-certain={verification.certain}
-                    >
-                      <p className={styles.edgeNodes}>
-                        <span className={styles.edgeNode}>{labelOf(edge.from)}</span>
-                        <span className={styles.edgeRelation}>
-                          {describeEdgeRelation(edge.relation)}
-                        </span>
-                        <span className={styles.edgeNode}>{labelOf(edge.to)}</span>
-                      </p>
-                      <p className={styles.edgeMeta}>
-                        <span
-                          className={styles.verificationBadge}
-                          data-certain={verification.certain}
-                        >
-                          {verification.label}
-                        </span>
-                        <span>{verification.description}</span>
-                      </p>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+                  <NavLink className={styles.nodeLink} to={`/topic/${encodeURIComponent(query)}`}>
+                    回到圆桌看这个观点的依据
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
 
-            <p className={styles.notice}>
-              说明：关系字段（`edges`）目前属于前端提案，尚未加入后端接口契约，正式联调前需要双方确认。
+            <p className={styles.footnote}>
+              子观点是从大观点里拆出来的层级，不属于「关系」；它们同样由 AI 归纳，不是答主原话。
             </p>
           </>
         ) : null}

@@ -79,7 +79,7 @@ const DESCRIPTORS: Record<ApiErrorCode, ApiErrorDescriptor> = {
     description: '后端处理失败，请稍后重试。',
     retryable: true,
   },
-  INVALID_RESPONSE: {
+  MALFORMED_RESPONSE: {
     title: '返回内容无法解析',
     description:
       '服务返回的不是约定的 JSON。后端可能未启动，或接口路径与 VITE_API_BASE_URL 不一致；请确认后端就绪后再试。',

@@ -1,11 +1,10 @@
-import type { EdgeRelation, PerspectiveOrigin, VerificationStatus } from '@/api/topic/types'
-import type { DataOrigin } from '@/types/api'
+import type { DataOrigin, EdgeRelation, PerspectiveOrigin, VerificationStatus } from '@/types/api'
 
 /** 数据来源的中文标注。预制内容必须能被一眼识别，不能伪装成实时数据。 */
 export const DATA_ORIGIN_TEXT: Record<DataOrigin, { label: string; description: string }> = {
   preset: {
     label: '演示数据',
-    description: '内容为预制示例，观点包含人工归纳、AI 归纳与原摘要，不代表知乎全部观点。',
+    description: '内容为预制示例，观点由人工或 AI 归纳，不代表知乎全部观点。',
   },
   live: {
     label: '实时数据',
@@ -86,4 +85,30 @@ export function describeVerification(status: VerificationStatus): {
   description: string
 } {
   return VERIFICATION_TEXT[status]
+}
+
+/**
+ * 分析结果的 `mode` 映射到数据来源。
+ *
+ * - `mock`：后端 MOCK_MODE=true，链路真实但内容是固定样例 → 演示数据
+ * - `live`：本次实时检索 → 实时数据
+ * - `fallback`：实时检索失败后降级 → 缓存数据
+ */
+export function analysisModeToOrigin(
+  mode: 'mock' | 'live' | 'fallback' | undefined,
+): DataOrigin | null {
+  if (mode === 'mock') return 'preset'
+  if (mode === 'live') return 'live'
+  if (mode === 'fallback') return 'cache'
+  return null
+}
+
+/** 推荐结果的 `mode` 映射到数据来源。`personalized` 与 `hot` 都是实时结果。 */
+export function recommendationModeToOrigin(
+  mode: 'personalized' | 'hot' | 'cached_hot' | 'static' | undefined,
+): DataOrigin | null {
+  if (mode === 'personalized' || mode === 'hot') return 'live'
+  if (mode === 'cached_hot') return 'cache'
+  if (mode === 'static') return 'preset'
+  return null
 }

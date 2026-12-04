@@ -3,8 +3,7 @@ import { LogOut, Moon, Sun } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { getZhihuLoginUrl } from '@/api/auth'
 import { Button } from '@/components/ui/Button/Button'
-import { env } from '@/config/env'
-import { APP_NAME, PRIMARY_NAV_ITEMS } from '@/constants/app'
+import { APP_NAME, APP_SUBTITLE, APP_TAGLINE, PRIMARY_NAV_ITEMS } from '@/constants/app'
 import { useTheme } from '@/hooks/useTheme'
 import { useAuthStore } from '@/stores/auth/useAuthStore'
 import styles from './MainLayout.module.css'
@@ -16,7 +15,7 @@ import styles from './MainLayout.module.css'
  * 页面通过 `Outlet` 注入，错误由根路由的 `errorElement` 接管。
  *
  * 登录入口是「可选增强」：后端没配置 OAuth 时 `oauthAvailable` 为 false，
- * 这里不显示入口，不影响搜索与推荐主流程（交接文档 7.1、10）。
+ * 这里不显示入口，不影响提问、推荐与分析主流程（交接文档 7.1、10）。
  */
 export function MainLayout() {
   const { resolved, toggleMode } = useTheme()
@@ -36,8 +35,11 @@ export function MainLayout() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <NavLink className={styles.brand} to="/">
-            {APP_NAME}
+            <span className={styles.brandMark}>{APP_NAME}</span>
+            <span className={styles.brandSub}>{APP_SUBTITLE}</span>
           </NavLink>
+
+          <span className={styles.tagline}>{APP_TAGLINE}</span>
 
           <nav className={styles.nav} aria-label="主导航">
             {PRIMARY_NAV_ITEMS.map((item) => (
@@ -48,12 +50,6 @@ export function MainLayout() {
           </nav>
 
           <div className={styles.actions}>
-            {env.useMockApi ? (
-              <span className={styles.modeFlag} title="正在使用前端离线演示数据，不请求后端">
-                演示模式
-              </span>
-            ) : null}
-
             {status === 'authenticated' && user ? (
               <>
                 <span className={styles.userName} title={user.headline}>
@@ -93,7 +89,12 @@ export function MainLayout() {
       </main>
 
       <footer className={styles.footer}>
-        <p>本项目展示的观点由 AI 从来源摘要归纳，不代表知乎全部观点；内容以原文链接为准。</p>
+        <p>
+          观点由 AI 从知乎内容摘要归纳，不是答主原话，也不代表知乎全部观点；每条结论请点开原文核对。
+        </p>
+        <p className={styles.footerMeta}>
+          {APP_NAME} · {APP_SUBTITLE} — {APP_TAGLINE}
+        </p>
       </footer>
     </div>
   )

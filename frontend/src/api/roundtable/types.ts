@@ -1,14 +1,24 @@
 /**
- * 圆桌后端的线上数据结构（DTO）。
- *
- * 来源：`docs/前后端交接技术文档.md` 第 5、6、7 节与 `backend/src/schemas/roundtable.ts`。
- * 这里的字段名与后端一一对应，不做重命名；页面展示用的模型在 `@/api/topic/types`。
+ * 与后端 backend/src/schemas/roundtable.ts、backend/src/services/analysisJobService.ts
+ * 保持一对一对应。后端字段变化时先改这里，再改调用方。
  */
 
-/** 分析结果的可信来源类型。`mock` 是后端自带的演示数据，`fallback` 表示降级结果。 */
+/** 创建分析任务的请求体，与 AnalyzeRequestSchema 的输入一致 */
+export interface AnalyzeRequestInput {
+  /** 1～300 字符，后端会 trim */
+  query: string
+  /** 1～200，默认 30；Demo 建议 30～100 */
+  retrievalBudget?: number
+}
+
+/** 分析结果来源：真实检索 / Mock / 降级 */
 export type AnalysisMode = 'mock' | 'live' | 'fallback'
 
-export interface SourceDTO {
+/**
+ * 来源条目。id 形如 s1、s2，观点与论据的 sourceIds 都指向这里。
+ * URL 由后端校验过格式，publishedAt 为 ISO 8601 字符串。
+ */
+export interface Source {
   id: string
   title: string
   author?: string
@@ -18,95 +28,108 @@ export interface SourceDTO {
   publishedAt?: string
   voteUpCount?: number
   favoriteCount?: number
-  /** 0–4，数值越大表示来源权威度越高。 */
+  /** 知乎侧权威等级，0～4 */
   authorityLevel?: number
+  /** 后端按赞同、收藏、权威等级算出的排序分 */
   rankingScore?: number
 }
 
-export interface ArgumentDTO {
+/** 单条论据，text 为归纳后的表述，不是答主原话 */
+export interface Argument {
   text: string
   sourceIds: string[]
 }
 
-export interface SubViewpointDTO {
+/** 子观点：一个宏观看法下的具体理由、适用条件与风险 */
+export interface SubViewpoint {
   id: string
   label: string
   summary: string
-  arguments: ArgumentDTO[]
+  arguments: Argument[]
   conditions: string[]
   risks: string[]
   sourceIds: string[]
-  /** 0–1，表示「该分类是否被当前来源支持」的把握程度，不是事实正确率。 */
+  /**
+   * 0～1，表示 AI 对「该分类是否被当前来源支持」的把握程度。
+   * 不要展示成事实正确率，也不要在 UI 里叫「可信度」。
+   */
   confidence: number
 }
 
-export interface ViewpointDTO {
+/** 大观点：对议题的一种立场归纳 */
+export interface Viewpoint {
   id: string
   label: string
   summary: string
-  subViewpoints: SubViewpointDTO[]
+  subViewpoints: SubViewpoint[]
   sourceIds: string[]
+  /** 同 SubViewpoint.confidence 的语义与展示约束 */
   confidence: number
 }
 
-/** 同步分析结果；异步任务的 `result` 字段也是这个结构。 */
-export interface RoundtableAnalysisDTO {
+/** 检索预算与实际收集情况的对照，用于结果页说明「为什么只有 N 条」 */
+export interface RetrievalSummary {
+  requestedBudget: number
+  collectedSources: number
+  /** 是否因为单次搜索上限而被截断（同步接口预算 >10 时为 true） */
+  providerLimitApplied: boolean
+}
+
+/** 完整分析结果，即任务 succeeded 后的 result 字段 */
+export interface RoundtableAnalysis {
   sessionId: string
   mode: AnalysisMode
   topic: { query: string }
   summary: string
-  viewpoints: ViewpointDTO[]
-  sources: SourceDTO[]
+  viewpoints: Viewpoint[]
+  sources: Source[]
+  /** 需要展示给用户的提示，例如「观点由 AI 归纳，请核对原文」 */
   warnings: string[]
-  retrieval: {
-    requestedBudget: number
-    collectedSources: number
-    providerLimitApplied: boolean
-  }
+  retrieval: RetrievalSummary
+  /** ISO 8601 字符串 */
   generatedAt: string
 }
 
-/** `POST /api/roundtables/analyze` 与创建任务共用的请求体。 */
-export interface AnalyzeRequestDTO {
-  /** 1–300 字符的自由文本问题。 */
-  query: string
-  /** 1–200，默认 30。 */
-  retrievalBudget?: number
-}
-
-export type AnalysisJobStatus = 'queued' | 'running' | 'succeeded' | 'failed'
-
-/** 任务进度阶段，前端按阶段给出文案。 */
+/** 任务进度阶段，对应文档 5.2 的阶段文案表 */
 export type AnalysisJobStage = 'queued' | 'searching' | 'collecting_answers' | 'analyzing'
 
-export interface AnalysisJobProgressDTO {
+export interface AnalysisProgress {
   stage: AnalysisJobStage
   collectedSources: number
   targetSources: number
 }
 
-export interface AnalysisJobErrorDTO {
+/** queued / running 为非终态，succeeded / failed 为终态 */
+export type AnalysisJobStatus = 'queued' | 'running' | 'succeeded' | 'failed'
+
+/** 任务级错误。与 HTTP 层错误体分离，只出现在 failed 任务的快照里 */
+export interface AnalysisJobError {
   code: string
   message: string
 }
 
-/** 创建任务（202）与查询任务返回同一个结构。 */
-export interface AnalysisJobDTO {
+/**
+ * 任务快照，创建与查询两个接口返回同一结构。
+ * succeeded 时 result 有值；failed 时 error 有值。
+ */
+export interface AnalysisJob {
   jobId: string
   status: AnalysisJobStatus
   query: string
   retrievalBudget: number
-  progress: AnalysisJobProgressDTO
-  result?: RoundtableAnalysisDTO
-  error?: AnalysisJobErrorDTO
+  progress: AnalysisProgress
+  result?: RoundtableAnalysis
+  error?: AnalysisJobError
   createdAt: string
   updatedAt: string
 }
 
+/** 推荐问题的个性化模式，对应文档第 6 节的四种模式 */
 export type RecommendationMode = 'personalized' | 'hot' | 'cached_hot' | 'static'
 
-export interface QuestionRecommendationDTO {
+export interface QuestionRecommendation {
   title: string
+  /** 知乎原问题链接，缺失时仍可用 title 启动分析 */
   url?: string
   summary?: string
   thumbnailUrl?: string
@@ -114,42 +137,18 @@ export interface QuestionRecommendationDTO {
   reason: string
 }
 
-export interface RecommendationResultDTO {
+export interface QuestionRecommendationResponse {
   mode: RecommendationMode
+  /** 是否为登录用户的收藏个性化结果；false 不代表要隐藏推荐区 */
   personalized: boolean
-  /** 后端是否配置了 OAuth：为 false 时前端不显示登录入口。 */
+  /** 后端是否具备 OAuth 能力，用于决定登录入口是否可见 */
   oauthAvailable: boolean
   fallbackReason?: string
-  items: QuestionRecommendationDTO[]
+  items: QuestionRecommendation[]
   generatedAt: string
 }
 
-/** `GET /api/health` 的响应。 */
-export interface HealthDTO {
-  ok: boolean
-  version: string
-  mockMode: boolean
-  stateStore: string
-  jobRecovery: string
-}
-
-/**
- * 圆桌后端的适配器契约。
- *
- * 真实请求实现与离线演示实现都满足该接口，`./index.ts` 按配置装配。
- */
-export interface RoundtableApi {
-  getHealth: (options?: RequestOptions) => Promise<HealthDTO>
-  getRecommendations: (limit: number, options?: RequestOptions) => Promise<RecommendationResultDTO>
-  /** 同步分析，只用于调试；页面默认走异步任务。 */
-  analyze: (request: AnalyzeRequestDTO, options?: RequestOptions) => Promise<RoundtableAnalysisDTO>
-  createAnalysisJob: (
-    request: AnalyzeRequestDTO,
-    options?: RequestOptions,
-  ) => Promise<AnalysisJobDTO>
-  getAnalysisJob: (jobId: string, options?: RequestOptions) => Promise<AnalysisJobDTO>
-}
-
-export interface RequestOptions {
-  signal?: AbortSignal
+/** 终态判定，轮询 Hook 用它决定是否继续请求 */
+export function isTerminalJobStatus(status: AnalysisJobStatus): boolean {
+  return status === 'succeeded' || status === 'failed'
 }

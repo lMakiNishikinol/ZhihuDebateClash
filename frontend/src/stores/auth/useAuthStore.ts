@@ -1,6 +1,7 @@
 import { getZhihuSession, logoutZhihuUser } from '@/api/auth'
 import type { AuthStatus, ZhihuUser } from '@/api/auth'
 import { toApiError } from '@/api/errors'
+import { asApiErrorCode } from '@/constants/api'
 import { createAppStore } from '@/stores/createAppStore'
 import type { ApiErrorCode } from '@/types/api'
 
@@ -54,7 +55,7 @@ export const useAuthStore = createAppStore<AuthState>()('auth', (set) => ({
         draft.status = 'anonymous'
         draft.user = null
         draft.expiresAt = null
-        draft.errorCode = toApiError(error).code
+        draft.errorCode = asApiErrorCode(toApiError(error).code)
       })
     }
   },
@@ -76,7 +77,7 @@ export const useAuthStore = createAppStore<AuthState>()('auth', (set) => ({
       })
     } catch (error) {
       set((draft) => {
-        draft.errorCode = toApiError(error).code
+        draft.errorCode = asApiErrorCode(toApiError(error).code)
       })
     }
   },

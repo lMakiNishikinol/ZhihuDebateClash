@@ -27,19 +27,16 @@ export const AUTH_ENDPOINTS = {
   logout: '/auth/zhihu/logout',
 } as const
 
-/** 分析任务的轮询间隔（后端文档建议 1.5–2 秒）。 */
-export const ANALYSIS_JOB_POLL_INTERVAL_MS = 1_800
-
 /** 默认检索预算。后端默认 30，文档建议 Demo 使用 30–100。 */
 export const ANALYSIS_DEFAULT_BUDGET = 30
 
 /** 推荐问题的 limit 约束（后端为 1–12，默认 4）。 */
-export const RECOMMENDATION_LIMIT = { min: 1, max: 12, defaultValue: 6 } as const
+export const RECOMMENDATION_LIMIT = { min: 1, max: 12, defaultValue: 4 } as const
 
 /**
  * 全部错误码。
  *
- * 前 14 项来自后端 `error.code`（见交接文档第 9 节），后 6 项是前端在拿不到
+ * 前 14 项来自后端 `error.code`（见交接文档第 9 节），后面几项是前端在拿不到
  * 后端 JSON 时的兜底归类，不属于后端契约。
  */
 export const API_ERROR_CODES: readonly ApiErrorCode[] = [
@@ -57,7 +54,7 @@ export const API_ERROR_CODES: readonly ApiErrorCode[] = [
   'ANALYSIS_JOB_TIMEOUT',
   'ANALYSIS_JOB_INTERRUPTED',
   'INTERNAL_ERROR',
-  'INVALID_RESPONSE',
+  'MALFORMED_RESPONSE',
   'ENDPOINT_NOT_FOUND',
   'NETWORK_ERROR',
   'REQUEST_TIMEOUT',
@@ -68,4 +65,15 @@ export const API_ERROR_CODES: readonly ApiErrorCode[] = [
 /** 校验后端返回的错误码是否已知，未知码统一走兜底文案。 */
 export function isApiErrorCode(value: unknown): value is ApiErrorCode {
   return typeof value === 'string' && API_ERROR_CODES.includes(value as ApiErrorCode)
+}
+
+/**
+ * 把任意字符串收敛成已知错误码。
+ *
+ * `ApiError.code` 保持 `string`，因为后端将来可能新增码；
+ * 需要 `ApiErrorCode` 的位置（Store、RequestState）用这个函数过一道，
+ * 未知码退回 `null`，由调用方走兜底文案。
+ */
+export function asApiErrorCode(value: string | null | undefined): ApiErrorCode | null {
+  return isApiErrorCode(value) ? value : null
 }

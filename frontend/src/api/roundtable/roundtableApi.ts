@@ -1,124 +1,131 @@
 import { apiClient } from '@/api/apiClient'
-import { ApiError, toApiError } from '@/api/errors'
-import { API_ENDPOINTS, RECOMMENDATION_LIMIT } from '@/constants/api'
+import { ApiError, LOCAL_ERROR_CODES, toApiError } from '@/api/errors'
 import type {
-  AnalysisJobDTO,
-  AnalyzeRequestDTO,
-  HealthDTO,
-  RecommendationResultDTO,
-  RequestOptions,
-  RoundtableAnalysisDTO,
-  RoundtableApi,
+  AnalysisJob,
+  AnalyzeRequestInput,
+  AnalysisJobStatus,
+  QuestionRecommendationResponse,
 } from './types'
-import { isAnalysisJob, isHealth, isRecommendationResult, isRoundtableAnalysis } from './validate'
+
+const JOB_STATUSES: ReadonlySet<string> = new Set<AnalysisJobStatus>([
+  'queued',
+  'running',
+  'succeeded',
+  'failed',
+])
+
+/** 推荐问题的 limit 合法区间，与后端 parseLimit 一致 */
+const RECOMMENDATION_LIMIT_MIN = 1
+const RECOMMENDATION_LIMIT_MAX = 12
+
+export interface RequestOptions {
+  /** 用于在切换搜索词、卸载页面时取消旧请求 */
+  signal?: AbortSignal
+}
 
 /**
- * 结构不符时的错误。
- *
- * 响应是字符串说明拿到的根本不是 JSON（典型场景是反向代理把 `/api` 回退成首页），
- * 与后端返回了错误体的情况要区分开，便于定位。
+ * 创建异步深度分析任务，立即返回 202 与初始快照。
+ * 真正的分析在后端进程内执行，需要用 getAnalysisJob 轮询。
  */
-function shapeMismatch(what: string, data: unknown): ApiError {
-  if (typeof data === 'string') {
-    return new ApiError(
-      'INVALID_RESPONSE',
-      `${what}返回的是 HTML 或文本而不是 JSON，后端可能未启动或接口路径不一致。`,
+export async function createAnalysisJob(
+  input: AnalyzeRequestInput,
+  options: RequestOptions = {},
+): Promise<AnalysisJob> {
+  try {
+    const { data } = await apiClient.post<unknown>('/roundtables/analyze/jobs', input, {
+      signal: options.signal,
+    })
+    return assertAnalysisJob(data)
+  } catch (error) {
+    throw toApiError(error)
+  }
+}
+
+/** 查询任务状态。终态后仍需再请求一次才能拿到 result 或 error */
+export async function getAnalysisJob(
+  jobId: string,
+  options: RequestOptions = {},
+): Promise<AnalysisJob> {
+  try {
+    const { data } = await apiClient.get<unknown>(
+      `/roundtables/analyze/jobs/${encodeURIComponent(jobId)}`,
+      { signal: options.signal },
+    )
+    return assertAnalysisJob(data)
+  } catch (error) {
+    throw toApiError(error)
+  }
+}
+
+/**
+ * 搜索页推荐问题。不要求登录：无 OAuth 时后端返回热榜或静态兜底。
+ * 前端应始终渲染 items，不因 personalized=false 隐藏推荐区。
+ */
+export async function getQuestionRecommendations(
+  limit = 4,
+  options: RequestOptions = {},
+): Promise<QuestionRecommendationResponse> {
+  if (
+    !Number.isInteger(limit) ||
+    limit < RECOMMENDATION_LIMIT_MIN ||
+    limit > RECOMMENDATION_LIMIT_MAX
+  ) {
+    // 提前拦截，避免为一个必然 400 的参数发请求
+    throw new ApiError(
+      'INVALID_REQUEST',
+      `推荐问题数量必须是 ${RECOMMENDATION_LIMIT_MIN} 到 ${RECOMMENDATION_LIMIT_MAX} 之间的整数。`,
     )
   }
-
-  return new ApiError('INVALID_RESPONSE', `${what}返回的字段不符合接口约定。`)
-}
-
-/** 整体接口 404（路由未实现或反代未转发）与业务 404 区分开。 */
-function endpointError(what: string, error: unknown): ApiError {
-  const apiError = toApiError(error)
-
-  if (apiError.code === 'ENDPOINT_NOT_FOUND') {
-    return new ApiError('ENDPOINT_NOT_FOUND', `${what}接口不存在：${apiError.message}`)
-  }
-
-  return apiError
-}
-
-async function request<T>(
-  what: string,
-  run: () => Promise<{ data: unknown }>,
-  guard: (data: unknown) => data is T,
-): Promise<T> {
-  let data: unknown
 
   try {
-    const response = await run()
-    data = response.data
+    const { data } = await apiClient.get<unknown>('/recommendations/questions', {
+      params: { limit },
+      signal: options.signal,
+    })
+    return assertRecommendationResponse(data)
   } catch (error) {
-    throw endpointError(what, error)
+    throw toApiError(error)
   }
-
-  if (!guard(data)) throw shapeMismatch(what, data)
-  return data
 }
 
-/** 真实请求实现，字段与 `backend/src/routes/` 一一对应。 */
-export const httpRoundtableApi: RoundtableApi = {
-  async getHealth(options: RequestOptions = {}): Promise<HealthDTO> {
-    return request<HealthDTO>(
-      '健康检查',
-      () => apiClient.get<unknown>(API_ENDPOINTS.health, { signal: options.signal }),
-      isHealth,
-    )
-  },
+function malformedResponse(detail: string): ApiError {
+  return new ApiError(LOCAL_ERROR_CODES.malformed, '服务返回了无法识别的数据，请稍后重试。', {
+    details: detail,
+  })
+}
 
-  async getRecommendations(
-    limit: number,
-    options: RequestOptions = {},
-  ): Promise<RecommendationResultDTO> {
-    const safeLimit = Math.min(
-      RECOMMENDATION_LIMIT.max,
-      Math.max(RECOMMENDATION_LIMIT.min, Math.trunc(limit) || RECOMMENDATION_LIMIT.defaultValue),
-    )
+/**
+ * 只校验轮询与渲染真正依赖的字段：jobId、status、progress。
+ * result 内部结构由后端 Zod 保证，前端不做全量校验，避免重复维护规则。
+ */
+function assertAnalysisJob(data: unknown): AnalysisJob {
+  if (typeof data !== 'object' || data === null) {
+    throw malformedResponse('响应体不是对象')
+  }
 
-    return request<RecommendationResultDTO>(
-      '推荐问题',
-      () =>
-        apiClient.get<unknown>(API_ENDPOINTS.recommendations, {
-          params: { limit: safeLimit },
-          signal: options.signal,
-        }),
-      isRecommendationResult,
-    )
-  },
+  const job = data as Partial<AnalysisJob>
+  if (typeof job.jobId !== 'string' || job.jobId === '') {
+    throw malformedResponse('缺少 jobId')
+  }
+  if (typeof job.status !== 'string' || !JOB_STATUSES.has(job.status)) {
+    throw malformedResponse(`未知任务状态：${String(job.status)}`)
+  }
+  if (job.status === 'succeeded' && !job.result) {
+    throw malformedResponse('任务已完成但缺少 result')
+  }
 
-  async analyze(
-    payload: AnalyzeRequestDTO,
-    options: RequestOptions = {},
-  ): Promise<RoundtableAnalysisDTO> {
-    return request<RoundtableAnalysisDTO>(
-      '圆桌分析',
-      () => apiClient.post<unknown>(API_ENDPOINTS.analyze, payload, { signal: options.signal }),
-      isRoundtableAnalysis,
-    )
-  },
+  return data as AnalysisJob
+}
 
-  async createAnalysisJob(
-    payload: AnalyzeRequestDTO,
-    options: RequestOptions = {},
-  ): Promise<AnalysisJobDTO> {
-    return request<AnalysisJobDTO>(
-      '创建分析任务',
-      () =>
-        apiClient.post<unknown>(API_ENDPOINTS.analysisJobs, payload, { signal: options.signal }),
-      isAnalysisJob,
-    )
-  },
+function assertRecommendationResponse(data: unknown): QuestionRecommendationResponse {
+  if (typeof data !== 'object' || data === null) {
+    throw malformedResponse('响应体不是对象')
+  }
 
-  async getAnalysisJob(jobId: string, options: RequestOptions = {}): Promise<AnalysisJobDTO> {
-    return request<AnalysisJobDTO>(
-      '查询分析任务',
-      () =>
-        apiClient.get<unknown>(`${API_ENDPOINTS.analysisJobs}/${encodeURIComponent(jobId)}`, {
-          signal: options.signal,
-        }),
-      isAnalysisJob,
-    )
-  },
+  const payload = data as Partial<QuestionRecommendationResponse>
+  if (!Array.isArray(payload.items)) {
+    throw malformedResponse('items 不是数组')
+  }
+
+  return data as QuestionRecommendationResponse
 }

@@ -1,0 +1,165 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.orbit {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-block: 0.5rem;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  animation: spin 9s linear infinite;
+}
+
+.ring[data-ring='1'] {
+  inset: 0.5rem;
+  border-color: var(--primary);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  animation-duration: 5.5s;
+}
+
+.ring[data-ring='2'] {
+  border-color: var(--muted-foreground);
+  border-left-color: transparent;
+  animation-direction: reverse;
+}
+
+.dot {
+  position: absolute;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.dot[data-dot='1'] {
+  top: 0.35rem;
+  left: 50%;
+}
+
+.dot[data-dot='2'] {
+  right: 0.6rem;
+  bottom: 0.8rem;
+  background: var(--muted-foreground);
+}
+
+.core {
+  position: absolute;
+  inset: 42%;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.7;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.title em {
+  color: var(--primary);
+  font-style: normal;
+}
+
+.stage {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.query {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid var(--primary);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 400ms ease;
+}
+
+.track[data-indeterminate='true'] .bar {
+  width: 35%;
+  animation: slide 1.6s ease-in-out infinite;
+}
+
+.meta {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .track[data-indeterminate='true'] .bar {
+    animation: none;
+  }
+
+  .track[data-indeterminate='true'] .bar {
+    width: 100%;
+    opacity: 0.4;
+  }
+
+  .bar {
+    transition: none;
+  }
+}

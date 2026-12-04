@@ -38,7 +38,7 @@ export async function getZhihuSession(signal?: AbortSignal): Promise<ZhihuSessio
     const { data } = await apiClient.get<unknown>(AUTH_ENDPOINTS.me, { signal })
 
     if (!isRecord(data) || !isUser(data.user)) {
-      throw new ApiError('INVALID_RESPONSE', '用户信息返回的字段不符合接口约定。')
+      throw new ApiError('MALFORMED_RESPONSE', '用户信息返回的字段不符合接口约定。')
     }
 
     return {

@@ -1,26 +1,79 @@
 import axios from 'axios'
-import { isApiErrorCode } from '@/constants/api'
-import type { ApiErrorCode, ApiErrorPayload } from '@/types/api'
 
 /**
- * 统一的接口错误。
- *
- * 所有从请求层抛出的错误都会先归一化成 `ApiError`，
- * 页面与 Store 只处理 `code`，不需要判断 Axios 或原生 Promise 的差异。
+ * 后端 errorHandler 输出的统一错误体：
+ * { error: { code, message, details? } }
+ * 见 backend/src/utils/errors.ts
+ */
+interface BackendErrorBody {
+  error?: {
+    code?: unknown
+    message?: unknown
+    details?: unknown
+  }
+}
+
+/** 前端侧的本地错误码，与后端 code 共用一个命名空间 */
+export const LOCAL_ERROR_CODES = {
+  /** 请求没有拿到任何响应，通常是断网或后端未启动 */
+  network: 'NETWORK_ERROR',
+  /** Axios 主动超时 */
+  timeout: 'REQUEST_TIMEOUT',
+  /** 调用方通过 AbortSignal 取消，例如切换搜索词时终止旧轮询 */
+  cancelled: 'REQUEST_CANCELLED',
+  /** HTTP 200 但响应体不符合约定结构 */
+  malformed: 'MALFORMED_RESPONSE',
+  /** 非 Axios 异常，兜底 */
+  unknown: 'UNKNOWN_ERROR',
+} as const
+
+/** 重新提交或稍后重试有意义的情况，决定页面是否显示「重试」按钮 */
+const RETRYABLE_CODES: ReadonlySet<string> = new Set([
+  LOCAL_ERROR_CODES.network,
+  LOCAL_ERROR_CODES.timeout,
+  LOCAL_ERROR_CODES.unknown,
+  'INTERNAL_ERROR',
+  'UNKNOWN_ERROR',
+  'NO_ZHIHU_RESULTS',
+  'ZHIHU_RATE_LIMITED',
+  'ANALYSIS_JOB_QUEUE_FULL',
+  'ANALYSIS_JOB_NOT_FOUND',
+  'ANALYSIS_JOB_TIMEOUT',
+  'ANALYSIS_JOB_INTERRUPTED',
+])
+
+/** 需要重新登录的情况，页面应清空用户态并给出登录入口 */
+const AUTH_CODES: ReadonlySet<string> = new Set([
+  'ZHIHU_NOT_LOGGED_IN',
+  'ZHIHU_SESSION_EXPIRED',
+  'ZHIHU_AUTH_FAILED',
+])
+
+/**
+ * 归一化后的接口错误。业务代码只依赖这个类型，不直接接触 AxiosError。
+ * message 可直接展示给用户；details 仅用于控制台排查，不渲染。
  */
 export class ApiError extends Error {
-  readonly code: ApiErrorCode
+  readonly code: string
   readonly status?: number
+  readonly details?: string
+  /** 是否值得让用户重新提交 */
+  readonly retryable: boolean
+  /** 是否属于登录态问题 */
+  readonly requiresLogin: boolean
 
   constructor(
-    code: ApiErrorCode,
+    code: string,
     message: string,
-    options: { status?: number; cause?: unknown } = {},
+    options: { status?: number; details?: string; cause?: unknown } = {},
   ) {
-    super(message, options.cause === undefined ? undefined : { cause: options.cause })
+    super(message, { cause: options.cause })
     this.name = 'ApiError'
     this.code = code
     this.status = options.status
+    this.details = options.details
+    this.retryable = RETRYABLE_CODES.has(code)
+    this.requiresLogin = AUTH_CODES.has(code)
   }
 }
 
@@ -28,85 +81,69 @@ export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError
 }
 
-/**
- * 后端未给出可识别的 `error.code` 时，按 HTTP 状态码兜底。
- *
- * 注意：后端的业务 404 一定带 `error.code`（`NO_ZHIHU_RESULTS` /
- * `ANALYSIS_JOB_NOT_FOUND`），因此没有 code 的 404 只可能是路由不存在或反代没转发，
- * 这里映射成 `ENDPOINT_NOT_FOUND` 而不是「没搜到内容」。
- */
-const STATUS_TO_CODE: Record<number, ApiErrorCode> = {
-  400: 'INVALID_REQUEST',
-  401: 'ZHIHU_NOT_LOGGED_IN',
-  404: 'ENDPOINT_NOT_FOUND',
-  429: 'ZHIHU_RATE_LIMITED',
-  500: 'INTERNAL_ERROR',
-  503: 'ZHIHU_NOT_CONFIGURED',
-  504: 'ANALYSIS_JOB_TIMEOUT',
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
+export function isCancelledError(value: unknown): boolean {
+  return value instanceof ApiError && value.code === LOCAL_ERROR_CODES.cancelled
 }
 
 /**
- * 读取后端约定的错误体 `{ error: { code, message, details } }`。
- *
- * 上游返回 HTML、纯文本或空响应时不能假定结构，因此逐层做类型判断。
- */
-function readErrorPayload(data: unknown): { code?: string; message?: string } {
-  if (!isRecord(data)) return {}
-
-  const payload = data as ApiErrorPayload
-  const error = isRecord(payload.error) ? payload.error : undefined
-  if (!error) return {}
-
-  return {
-    code: typeof error.code === 'string' ? error.code : undefined,
-    message: typeof error.message === 'string' ? error.message : undefined,
-  }
-}
-
-function statusToCode(status: number | undefined): ApiErrorCode {
-  if (status === undefined) return 'UNKNOWN_ERROR'
-
-  const known = STATUS_TO_CODE[status]
-  if (known) return known
-
-  return status >= 500 ? 'INTERNAL_ERROR' : 'INVALID_REQUEST'
-}
-
-/**
- * 把任意异常归一化成 `ApiError`。
- *
- * 判定顺序按「信息量从高到低」：已是 ApiError → Axios 取消/超时 → 无响应
- * （网络层失败）→ 后端错误体里的 code → HTTP 状态码 → 兜底未知错误。
+ * 把任意异常收敛成 ApiError。
+ * 优先级：已是 ApiError → 取消 → 超时 → 无响应 → 后端错误体 → 兜底。
  */
 export function toApiError(error: unknown): ApiError {
-  if (isApiError(error)) return error
+  if (error instanceof ApiError) {
+    return error
+  }
+
+  if (axios.isCancel(error)) {
+    return new ApiError(LOCAL_ERROR_CODES.cancelled, '请求已取消。', { cause: error })
+  }
 
   if (axios.isAxiosError(error)) {
-    if (error.code === 'ERR_CANCELED') {
-      return new ApiError('REQUEST_CANCELLED', '请求已取消。', { cause: error })
-    }
-
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      return new ApiError('REQUEST_TIMEOUT', '请求超时。', { cause: error })
+      return new ApiError(LOCAL_ERROR_CODES.timeout, '请求超时，请稍后重试。', { cause: error })
     }
 
     if (!error.response) {
-      return new ApiError('NETWORK_ERROR', '无法连接服务。', { cause: error })
+      return new ApiError(LOCAL_ERROR_CODES.network, '无法连接服务器，请检查网络后重试。', {
+        cause: error,
+      })
     }
 
-    const { status } = error.response
-    const payload = readErrorPayload(error.response.data)
-    const code = isApiErrorCode(payload.code) ? payload.code : statusToCode(status)
+    const { status, data } = error.response
+    const body = (typeof data === 'object' && data !== null ? data : {}) as BackendErrorBody
+    const code = typeof body.error?.code === 'string' ? body.error.code : ''
+    const message = typeof body.error?.message === 'string' ? body.error.message : ''
+    const details = typeof body.error?.details === 'string' ? body.error.details : undefined
 
-    return new ApiError(code, payload.message ?? '服务返回了错误响应。', {
+    if (code) {
+      return new ApiError(code, message || '请求失败，请稍后重试。', {
+        status,
+        details,
+        cause: error,
+      })
+    }
+
+    // 没有业务码的 404 说明路由不存在，而不是「没搜到内容」：
+    // 后端的业务 404 一定带 code，因此这里可以安全地按接口缺失处理。
+    if (status === 404) {
+      return new ApiError('ENDPOINT_NOT_FOUND', '请求的接口不存在。', {
+        status,
+        details,
+        cause: error,
+      })
+    }
+
+    // 后端异常兜底或代理层返回的非约定响应
+    return new ApiError(code || 'INTERNAL_ERROR', message || '服务暂时不可用，请稍后重试。', {
       status,
+      details,
       cause: error,
     })
   }
 
-  return new ApiError('UNKNOWN_ERROR', '出现未知错误。', { cause: error })
+  return new ApiError(
+    LOCAL_ERROR_CODES.unknown,
+    error instanceof Error ? error.message : '发生未知错误，请稍后重试。',
+    { cause: error },
+  )
 }

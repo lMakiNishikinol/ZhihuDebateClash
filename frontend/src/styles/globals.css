@@ -40,6 +40,37 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /*
+   * —— 圆桌场景 ——
+   * 2.5D 暗色场景是「一张固定的插画」，不跟随主题切换，
+   * 因此这些变量只在 :root 定义，`.dark` 不覆盖它们。
+   */
+  --stage-sky: oklch(0.22 0.024 252);
+  --stage-sky-deep: oklch(0.13 0.022 252);
+  --stage-lamp: oklch(0.86 0.12 82);
+  --stage-lamp-soft: oklch(0.82 0.11 82 / 0.22);
+  --stage-glow: oklch(0.7 0.1 248 / 0.3);
+  --stage-window: oklch(0.38 0.045 234);
+  --stage-window-light: oklch(0.86 0.05 236 / 0.55);
+  --stage-table: oklch(0.3 0.024 62);
+  --stage-table-rim: oklch(0.45 0.036 64);
+  --stage-table-mark: oklch(0.76 0.05 74);
+  --stage-ink: oklch(0.94 0.008 250);
+  --stage-ink-soft: oklch(0.78 0.014 250);
+  --stage-bubble: oklch(0.97 0.012 92);
+  --stage-bubble-ink: oklch(0.26 0.02 252);
+  --stage-chair: oklch(0.36 0.03 258);
+
+  /*
+   * —— 观点配色 ——
+   * 语义名由 `@/utils/roundtableViewModel` 按观点顺序分配（primary→quaternary 循环）。
+   * 只用于色点、描边与浅色底纹，不承载正文对比度，因此两套主题共用一组值。
+   */
+  --tone-primary: oklch(0.68 0.15 52);
+  --tone-secondary: oklch(0.62 0.11 178);
+  --tone-tertiary: oklch(0.64 0.14 300);
+  --tone-quaternary: oklch(0.66 0.14 18);
 }
 
 body {
@@ -135,5 +166,22 @@ body {
   }
   html {
     @apply font-sans;
+  }
+
+  /*
+   * 观点配色映射。组件只需要写 data-tone，再引用 var(--tone)，
+   * 不在各处重复 if/else 选色。
+   */
+  [data-tone='primary'] {
+    --tone: var(--tone-primary);
+  }
+  [data-tone='secondary'] {
+    --tone: var(--tone-secondary);
+  }
+  [data-tone='tertiary'] {
+    --tone: var(--tone-tertiary);
+  }
+  [data-tone='quaternary'] {
+    --tone: var(--tone-quaternary);
   }
 }

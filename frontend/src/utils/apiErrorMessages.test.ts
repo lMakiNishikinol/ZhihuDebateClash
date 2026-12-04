@@ -48,7 +48,7 @@ describe('describeApiError', () => {
   })
 
   it('响应无法解析时指出 JSON 与后端地址，不暴露内部细节', () => {
-    const descriptor = describeApiError('INVALID_RESPONSE')
+    const descriptor = describeApiError('MALFORMED_RESPONSE')
 
     expect(descriptor.description).toContain('JSON')
     expect(descriptor.description).toContain('VITE_API_BASE_URL')

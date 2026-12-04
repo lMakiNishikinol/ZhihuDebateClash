@@ -1,165 +1,133 @@
-import { useEffect } from 'react'
-import { ArrowLeft, ExternalLink, Network } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
-import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
-import { RequestState } from '@/components/RequestState/RequestState'
 import { Button } from '@/components/ui/Button/Button'
-import { useTopicStore } from '@/stores/topic/useTopicStore'
-import { describePerspectiveOrigin } from '@/utils/dataOrigin'
+import { TopicWorkspace } from '@/components/TopicWorkspace/TopicWorkspace'
+import { useTopicAnalysis, useTopicStageLabel, useTopicStore } from '@/stores/topic/useTopicStore'
+import { toPageState } from '@/utils/topicPageState'
+import { toProgressView, toRoundtableView } from '@/utils/roundtableViewModel'
 import styles from './RoundtablePage.module.css'
 
 /**
- * 圆桌讨论页骨架。
+ * 圆桌讨论页：`/topic/:topicId`。
  *
- * 结构：议题标题与来源标注 → 观点列表 → 选中观点详情与其来源 → 进入观点图。
- * 2.5D 圆桌场景属于后续正式页面开发，不在此骨架内实现。
+ * `:topicId` 是 URL 编码后的提问文本（后端分析接口只接受自由文本 `query`），
+ * 因此这个地址可以直接分享。打开时若 Store 里没有对应结果，就用同一个问题
+ * 重新发起一次异步分析，而不是伪造结果。
  */
 export function RoundtablePage() {
-  const { topicId } = useParams<{ topicId: string }>()
+  const { topicId } = useParams()
 
-  const discussion = useTopicStore((state) => state.discussion)
-  const discussionStatus = useTopicStore((state) => state.discussionStatus)
-  const discussionError = useTopicStore((state) => state.discussionError)
-  const selectedPerspectiveId = useTopicStore((state) => state.selectedPerspectiveId)
-  const selectedSourceId = useTopicStore((state) => state.selectedSourceId)
-  const loadDiscussion = useTopicStore((state) => state.loadDiscussion)
-  const selectPerspective = useTopicStore((state) => state.selectPerspective)
-  const selectSource = useTopicStore((state) => state.selectSource)
+  const query = useMemo(() => {
+    if (!topicId) return ''
+    try {
+      return decodeURIComponent(topicId).trim()
+    } catch {
+      // 非法百分号编码时按原文处理，不让整页崩掉
+      return topicId.trim()
+    }
+  }, [topicId])
 
+  const status = useTopicStore((state) => state.status)
+  const progress = useTopicStore((state) => state.progress)
+  const result = useTopicStore((state) => state.result)
+  const error = useTopicStore((state) => state.error)
+
+  const stageLabel = useTopicStageLabel()
+  const { submitQuery, cancelAnalysis } = useTopicAnalysis()
+
+  const [selectedViewpointId, setSelectedViewpointId] = useState<string | null>(null)
+
+  // 每个议题自动提交一次；失败后由用户点「重新提交」，不自动循环。
+  const requestedQuery = useRef<string | null>(null)
   useEffect(() => {
-    if (!topicId) return
-    void loadDiscussion(topicId)
-  }, [topicId, loadDiscussion])
+    if (!query) return
 
-  const selectedPerspective =
-    discussion?.perspectives.find((perspective) => perspective.id === selectedPerspectiveId) ?? null
+    const state = useTopicStore.getState()
+    const alreadyShown = state.status === 'succeeded' && state.result?.topic.query === query
+    const alreadyRunning = state.status === 'queued' || state.status === 'running'
+    if (alreadyShown || alreadyRunning) return
+    if (requestedQuery.current === query) return
 
-  const perspectiveSources = selectedPerspective
-    ? (discussion?.sources ?? []).filter((source) =>
-        selectedPerspective.sourceIds.includes(source.id),
-      )
-    : []
+    requestedQuery.current = query
+    submitQuery(query)
+
+    return () => {
+      // 卸载（含 StrictMode 的先卸后挂）时停掉**在途**任务并放掉去重标记，
+      // 否则重新挂载会因为 status 仍是 queued 而永远不重新提交。
+      // 已经有结果时不清理，避免从圆桌页跳到观点关系页时白跑一次分析。
+      requestedQuery.current = null
+      const latest = useTopicStore.getState()
+      if (latest.status === 'queued' || latest.status === 'running') {
+        cancelAnalysis()
+      }
+    }
+  }, [query, submitQuery, cancelAnalysis])
+
+  const page = toPageState({
+    status,
+    hasResult: Boolean(result),
+    error,
+    isLoadingRecommendations: false,
+  })
+  const view = result ? toRoundtableView(result) : undefined
+  const progressView = toProgressView(progress)
+
+  const viewpoints = view?.viewpoints ?? []
+  const activeViewpointId = viewpoints.some((item) => item.id === selectedViewpointId)
+    ? selectedViewpointId
+    : null
+
+  const retry = () => {
+    if (!query) return
+    submitQuery(query)
+    setSelectedViewpointId(null)
+  }
+
+  if (!query) {
+    return (
+      <section className={styles.empty}>
+        <h1 className={styles.emptyTitle}>这个地址里没有议题</h1>
+        <p className={styles.emptyText}>
+          圆桌讨论页的议题写在地址里。回到议题入口，输入一个问题或从推荐里挑一个再进来。
+        </p>
+        <Button asChild>
+          <NavLink to="/">回到议题入口</NavLink>
+        </Button>
+      </section>
+    )
+  }
 
   return (
     <section className={styles.page}>
-      <NavLink className={styles.backLink} to="/">
-        <ArrowLeft aria-hidden="true" />
-        返回议题入口
-      </NavLink>
+      <nav className={styles.crumbs} aria-label="面包屑">
+        <NavLink className={styles.crumbLink} to="/">
+          议题入口
+        </NavLink>
+        <span className={styles.crumbSep} aria-hidden="true">
+          /
+        </span>
+        <span className={styles.crumbCurrent} aria-current="page">
+          圆桌讨论
+        </span>
+        <NavLink className={styles.mapLink} to={`/topic/${encodeURIComponent(query)}/map`}>
+          查看观点关系
+        </NavLink>
+      </nav>
 
-      <RequestState
-        status={discussionStatus}
-        errorCode={discussionError}
-        loadingMessage="正在整理这个议题的观点…"
-        onRetry={() => {
-          if (topicId) void loadDiscussion(topicId)
-        }}
-      >
-        {discussion ? (
-          <>
-            <header className={styles.header}>
-              <h1 className={styles.title}>{discussion.topic.title}</h1>
-              <DataSourceBadge origin={discussion.dataOrigin} notice={discussion.notice} />
-            </header>
-
-            <div className={styles.layout}>
-              <nav className={styles.perspectiveNav} aria-label="观点列表">
-                <h2 className={styles.sectionTitle}>观点（{discussion.perspectives.length}）</h2>
-                {discussion.perspectives.length === 0 ? (
-                  <p className={styles.hint}>当前议题没有返回可用观点。</p>
-                ) : (
-                  <ul className={styles.perspectiveList}>
-                    {discussion.perspectives.map((perspective) => {
-                      const isActive = perspective.id === selectedPerspectiveId
-
-                      return (
-                        <li key={perspective.id}>
-                          <Button
-                            variant={isActive ? 'secondary' : 'ghost'}
-                            size="sm"
-                            aria-pressed={isActive}
-                            className={styles.perspectiveButton}
-                            onClick={() => {
-                              selectPerspective(perspective.id)
-                            }}
-                          >
-                            {perspective.label}
-                          </Button>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </nav>
-
-              <div className={styles.detailPanel}>
-                {selectedPerspective ? (
-                  <article aria-live="polite" className={styles.detail}>
-                    <h2 className={styles.detailTitle}>{selectedPerspective.label}</h2>
-                    <p className={styles.detailText}>{selectedPerspective.text}</p>
-                    <p className={styles.meta}>
-                      归纳方式：{describePerspectiveOrigin(selectedPerspective.origin)}
-                    </p>
-
-                    {selectedPerspective.uncertainty ? (
-                      <p className={styles.uncertainty}>
-                        不确定说明：{selectedPerspective.uncertainty}
-                      </p>
-                    ) : null}
-
-                    <h3 className={styles.sectionTitle}>观点依据</h3>
-                    {perspectiveSources.length === 0 ? (
-                      <p className={styles.hint}>该观点暂时没有可用来源，不应把它当作事实。</p>
-                    ) : (
-                      <ul className={styles.sourceList}>
-                        {perspectiveSources.map((source) => (
-                          <li
-                            key={source.id}
-                            className={styles.sourceItem}
-                            data-active={source.id === selectedSourceId}
-                          >
-                            <Button
-                              variant="link"
-                              size="sm"
-                              className={styles.sourceSelect}
-                              onClick={() => {
-                                selectSource(source.id === selectedSourceId ? null : source.id)
-                              }}
-                            >
-                              {source.id}
-                            </Button>
-                            <p className={styles.sourceSummary}>{source.summary}</p>
-                            <a
-                              className={styles.sourceLink}
-                              href={source.url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              打开原文
-                              <ExternalLink aria-hidden="true" />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </article>
-                ) : (
-                  <p className={styles.hint}>从左侧选择一条观点查看内容与来源。</p>
-                )}
-              </div>
-            </div>
-
-            <div className={styles.footerActions}>
-              <Button asChild variant="outline" size="lg">
-                <NavLink to={`/topic/${discussion.topic.id}/map`}>
-                  <Network aria-hidden="true" />
-                  查看观点关系图
-                </NavLink>
-              </Button>
-            </div>
-          </>
-        ) : null}
-      </RequestState>
+      <TopicWorkspace
+        mode={page.mode}
+        query={query}
+        error={error}
+        stageLabel={stageLabel}
+        progress={progressView}
+        result={view}
+        selectedViewpointId={activeViewpointId}
+        onSelectViewpoint={setSelectedViewpointId}
+        isBusy={page.isBusy}
+        onRetry={retry}
+        onChangeQuery={cancelAnalysis}
+        onCancel={cancelAnalysis}
+      />
     </section>
   )
 }
