@@ -1,0 +1,22 @@
+.map {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+}
+
+.links {
+  stroke-linecap: round;
+}
+
+/* 理由点的可点击热区：视觉上不可见，但拿到键盘焦点时要有反馈 */
+.hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.hit:focus-visible {
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}

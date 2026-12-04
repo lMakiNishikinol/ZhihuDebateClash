@@ -1,0 +1,151 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 40px;
+}
+
+.back {
+  align-self: flex-start;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.claimBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.claimTitle {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.claimRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.claimText {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 原型：白卡、1px 边框、半径 12、padding 16、gap 10 */
+.mapCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.mapHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mapTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reasonBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reasonBlock .mapTitle {
+  font-size: 18px;
+}
+
+.sources {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lead {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+}
+
+.errorTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+@media (max-width: 40rem) {
+  .page {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .claimTitle {
+    font-size: 24px;
+  }
+}

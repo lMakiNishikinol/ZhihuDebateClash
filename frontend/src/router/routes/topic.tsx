@@ -1,21 +1,17 @@
 import type { RouteObject } from 'react-router'
-import { ArgumentMapPage } from '@/pages/ArgumentMapPage/ArgumentMapPage'
+import { ArgumentPage } from '@/pages/ArgumentPage/ArgumentPage'
 import { HomePage } from '@/pages/HomePage/HomePage'
-import { RoundtablePage } from '@/pages/RoundtablePage/RoundtablePage'
 
 /**
- * 议题域的站点路由。
+ * 站点路由，与 PM 原型的两个页面一一对应：
+ * - `/` 首页：输入问题或从热榜里挑一个；
+ * - `/topic/:topicId` 论证页：命题、论证地图与三列理由。
  *
- * 路径设计：
- * - `/` 议题入口 + 圆桌（提问 → 加载 → 观点总览 → 观点详情，都在这个页面里）；
- * - `/topic/:topicId` 可分享的圆桌讨论页，议题文本编码在 URL 里；
- * - `/topic/:topicId/map` 观点关系页。
- *
- * 数据加载由页面在挂载时通过 Store 触发；将来需要路由级预取时再放到
- * `router/loaders/`，本文件只负责声明路径与组件。
+ * `/topic/:topicId/map` 是旧链接的别名，渲染同一个论证页——原型把「地图」和
+ * 「当前这一步」放在同一屏，不再有独立的关系图页。
  */
 export const topicRoutes: RouteObject[] = [
   { index: true, element: <HomePage /> },
-  { path: 'topic/:topicId', element: <RoundtablePage /> },
-  { path: 'topic/:topicId/map', element: <ArgumentMapPage /> },
+  { path: 'topic/:topicId', element: <ArgumentPage /> },
+  { path: 'topic/:topicId/map', element: <ArgumentPage /> },
 ]
