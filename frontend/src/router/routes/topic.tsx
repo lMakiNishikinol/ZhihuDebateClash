@@ -1,17 +1,20 @@
 import type { RouteObject } from 'react-router'
-import { ArgumentPage } from '@/pages/ArgumentPage/ArgumentPage'
-import { HomePage } from '@/pages/HomePage/HomePage'
+import { AskPage } from '@/pages/AskPage/AskPage'
+import { LobbyPage } from '@/pages/LobbyPage/LobbyPage'
+import { RoomPage } from '@/pages/RoomPage/RoomPage'
 
 /**
- * 站点路由，与 PM 原型的两个页面一一对应：
- * - `/` 首页：输入问题或从热榜里挑一个；
- * - `/topic/:topicId` 论证页：命题、论证地图与三列理由。
+ * 站点路由，与圆桌递进原型对齐：
+ * - `/` 大厅长廊：滚动探索，点桌进入；
+ * - `/ask` 提问页：大厅顶栏进入，不打断长廊；
+ * - `/topic/:topicId` 圆桌房间第 1 层（主观点）；
+ * - `/topic/:topicId/:viewpointId` 第 2 层（该观点下的子观点）。
  *
- * `/topic/:topicId/map` 是旧链接的别名，渲染同一个论证页——原型把「地图」和
- * 「当前这一步」放在同一屏，不再有独立的关系图页。
+ * 层级放 URL 是有意的：可以分享、可以后退，`上一级` 就是退一层。
  */
 export const topicRoutes: RouteObject[] = [
-  { index: true, element: <HomePage /> },
-  { path: 'topic/:topicId', element: <ArgumentPage /> },
-  { path: 'topic/:topicId/map', element: <ArgumentPage /> },
+  { index: true, element: <LobbyPage /> },
+  { path: 'ask', element: <AskPage /> },
+  { path: 'topic/:topicId', element: <RoomPage /> },
+  { path: 'topic/:topicId/:viewpointId', element: <RoomPage /> },
 ]

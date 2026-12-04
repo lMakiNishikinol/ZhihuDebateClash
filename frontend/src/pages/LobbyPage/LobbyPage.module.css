@@ -1,0 +1,258 @@
+﻿.hall {
+  overflow-x: clip;
+  min-height: 100dvh;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 96px, var(--hall-line) 96px 97px),
+    var(--hall-wall);
+  color: var(--hall-ink);
+}
+
+/* —— 顶栏 —— */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 18px 40px;
+  border-bottom: 1px solid var(--hall-line);
+  background: color-mix(in oklab, var(--hall-wall-deep) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandName {
+  color: var(--hall-gold);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+}
+
+.brandSub {
+  color: var(--hall-ink-soft);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+}
+
+.nav {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+}
+
+.navLink {
+  color: var(--hall-ink-soft);
+  text-decoration: none;
+}
+
+.navLink:hover,
+.navLink[aria-current='page'] {
+  color: var(--hall-gold);
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--hall-ink-soft);
+  font-size: 12px;
+}
+
+.tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hall-gold);
+}
+
+.tagLink {
+  color: var(--hall-gold);
+  text-decoration: none;
+}
+
+/* —— 长廊 —— */
+
+.corridor {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 40px 64px;
+  background: linear-gradient(
+      180deg,
+      transparent 0 120px,
+      color-mix(in oklab, var(--hall-carpet) 55%, transparent) 120px 100%
+    )
+    center / 260px 100% no-repeat;
+}
+
+.intro {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+  padding: 72px 0 48px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--hall-gold);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.lead {
+  margin: 0;
+  color: var(--hall-ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.scrollHint {
+  margin: 8px 0 0;
+  color: var(--hall-gold);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.tables {
+  display: grid;
+  gap: 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tableItem {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+/* 左右交错，模仿原型里桌子沿地毯两两排布 */
+.tableItem:nth-child(odd) {
+  transform: translateX(-18%);
+}
+
+.tableItem:nth-child(even) {
+  transform: translateX(18%);
+}
+
+.tableLabel {
+  margin: 0;
+  color: var(--hall-ink-soft);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+}
+
+.tableTitle {
+  max-width: 22ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.tableLink {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--hall-ink-soft);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.tableDisc {
+  display: grid;
+  place-items: center;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, var(--hall-panel) 0 46%, transparent 47%),
+    radial-gradient(
+      circle at 50% 46%,
+      color-mix(in oklab, var(--room-table) 70%, transparent) 0 56%,
+      transparent 57%
+    ),
+    radial-gradient(circle at 50% 50%, transparent 0 62%, var(--hall-line) 63% 64%, transparent 65%);
+  transition: transform 220ms ease;
+}
+
+.tableLink:hover .tableDisc,
+.tableLink:focus-visible .tableDisc {
+  transform: scale(1.04);
+}
+
+.tableDiscInner {
+  color: var(--hall-gold);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+}
+
+.tableEnter {
+  color: var(--hall-gold);
+}
+
+.tableLink:focus-visible {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.note {
+  margin: 24px 0;
+  color: var(--hall-ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tableDisc {
+    transition: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .corridor {
+    padding-inline: 20px;
+    background: none;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+
+  .tableItem:nth-child(odd),
+  .tableItem:nth-child(even) {
+    transform: none;
+  }
+
+  .tableDisc {
+    width: 200px;
+    height: 200px;
+  }
+}

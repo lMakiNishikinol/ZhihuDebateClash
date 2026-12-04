@@ -6,50 +6,66 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * 配色与尺寸取自 PM 原型的实际计算样式：
- * 文档 docs/frontend-layout/proto-src/ 是原型的 iframe 源码，改动前先对照它。
- * 组件里只允许引用这些变量，不要写 hex。
+ * 配色取自圆桌递进原型（docs/frontend-layout/scroll-demo/）的计算样式：
+ * 大厅是暖黑墙板 + 红毯过道，房间是暗绿黑 + 金色灯。两处共用一个暗色底，
+ * 但用不同的强调色，所以分成 --hall-* 与 --room-* 两组。
+ * 组件里只允许引用变量，不要写 hex。
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* 纸张与文字 */
-  --background: #f7f6f2;
-  --foreground: #1b1b1b;
-  --card: #ffffff;
-  --card-foreground: #1b1b1b;
-  --muted: #eceae4;
-  --muted-foreground: #5a5a5a;
-  --border: #d9d6ce;
-  --input: #8c887d;
-  --ring: #1a5fd0;
+  /* 大厅：长廊墙板、红毯、金字 */
+  --hall-wall: #1b1712;
+  --hall-wall-deep: #12100c;
+  --hall-panel: #241d16;
+  --hall-carpet: #4a2320;
+  --hall-line: #3a2f24;
+  --hall-gold: #e1ce9b;
+  --hall-ink: #efe9dc;
+  --hall-ink-soft: #a79b86;
 
-  /* 主操作是黑色按钮，和链接蓝不是一套 */
-  --primary: #1b1b1b;
-  --primary-foreground: #ffffff;
-  --secondary: #eceae4;
-  --secondary-foreground: #1b1b1b;
-  --accent: #e8f0fd;
-  --accent-foreground: #1b1b1b;
-  --popover: #ffffff;
-  --popover-foreground: #1b1b1b;
-  --destructive: #b4520a;
+  /* 房间：暗绿黑、吊灯光、桌面 */
+  --room-bg: #172019;
+  --room-panel: #1d2733;
+  --room-panel-2: #202b21;
+  --room-line: #3b4a3e;
+  --room-ink: #e8ead9;
+  --room-ink-soft: #a9b3a0;
+  --room-gold: #e1ce9b;
+  --room-gold-soft: #f1e3b5;
+  --room-table: #6b5033;
+  --room-beam: #f1e3b5;
 
-  /* 立场三条配色：正方 / 反方 / 视情况 */
-  --stance-pro: #1a5fd0;
-  --stance-pro-soft: #e8f0fd;
-  --stance-con: #b4520a;
-  --stance-con-soft: #fcefe3;
-  --stance-neutral: #5a5a5a;
-  --stance-neutral-soft: #eceae4;
+  /* 观点依据三档：判断的是「能不能核对」，不是立场倾向 */
+  --evidence-strong: #75aa86;
+  --evidence-weak: #e1ce9b;
+  --evidence-missing: #9eaf94;
 
-  /* 链接 */
-  --link: #1a5fd0;
-  --link-hover: #0f3f94;
+  /* 通用语义色，沿用 shadcn 的变量名，组件不用改 */
+  --background: var(--room-bg);
+  --foreground: var(--room-ink);
+  --card: var(--room-panel-2);
+  --card-foreground: var(--room-ink);
+  --popover: var(--room-panel-2);
+  --popover-foreground: var(--room-ink);
+  --primary: var(--room-gold);
+  --primary-foreground: #1b1712;
+  --secondary: #2a362b;
+  --secondary-foreground: var(--room-ink);
+  --muted: #253023;
+  --muted-foreground: var(--room-ink-soft);
+  --accent: #2c3a2e;
+  --accent-foreground: var(--room-ink);
+  --destructive: #c98572;
+  --border: var(--room-line);
+  --input: var(--room-line);
+  --ring: var(--room-gold);
 
   --radius: 0.625rem;
   --font-sans:
     Inter, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'Geist Variable', sans-serif;
+  /* 档案标题用衬线，和原型一致 */
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
 }
 
 body {
@@ -95,23 +111,20 @@ body {
     @apply font-sans;
   }
   a {
-    color: var(--link);
+    color: var(--room-gold);
   }
   a:hover {
-    color: var(--link-hover);
+    color: var(--room-gold-soft);
   }
 
-  /* 立场配色：组件只写 data-stance，再引用 var(--stance) / var(--stance-soft) */
-  [data-stance='pro'] {
-    --stance: var(--stance-pro);
-    --stance-soft: var(--stance-pro-soft);
+  /* 依据三档：组件只写 data-evidence，再引用 var(--evidence) */
+  [data-evidence='strong'] {
+    --evidence: var(--evidence-strong);
   }
-  [data-stance='con'] {
-    --stance: var(--stance-con);
-    --stance-soft: var(--stance-con-soft);
+  [data-evidence='weak'] {
+    --evidence: var(--evidence-weak);
   }
-  [data-stance='neutral'] {
-    --stance: var(--stance-neutral);
-    --stance-soft: var(--stance-neutral-soft);
+  [data-evidence='missing'] {
+    --evidence: var(--evidence-missing);
   }
 }

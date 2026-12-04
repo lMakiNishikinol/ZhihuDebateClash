@@ -10,9 +10,10 @@
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
+  z-index: 10;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  background: var(--primary);
+  background: var(--room-gold);
   color: var(--primary-foreground);
   font-size: 14px;
   font-weight: 600;
@@ -25,86 +26,21 @@
   outline-offset: 3px;
 }
 
-/* 原型：padding 18px 40px，白底，下边框 */
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 40px;
-  border-bottom: 1px solid var(--border);
-  background: var(--card);
-}
-
-.brand {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.brandName {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.brandNote {
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-
-.nav {
-  display: flex;
-  gap: 24px;
-  font-size: 15px;
-}
-
-.navLink {
-  color: var(--link);
-  text-decoration: none;
-}
-
-.navLink:hover {
-  color: var(--link-hover);
-}
-
-.navLink:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
-
-.navLink[aria-current='page'] {
-  color: var(--foreground);
-  font-weight: 600;
-}
-
-.navMuted {
-  color: var(--muted-foreground);
-  cursor: not-allowed;
-}
-
 .main {
   flex: 1;
   width: 100%;
+  min-width: 0;
 }
 
 .footer {
   padding: 16px 40px 24px;
-  color: var(--muted-foreground);
+  border-top: 1px solid var(--room-line);
+  color: var(--room-ink-soft);
   font-size: 12px;
   line-height: 1.6;
 }
 
 @media (max-width: 40rem) {
-  .header {
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 16px;
-  }
-
-  .nav {
-    gap: 16px;
-    font-size: 14px;
-  }
-
   .footer {
     padding-inline: 16px;
   }
