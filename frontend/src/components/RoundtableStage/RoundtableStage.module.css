@@ -1,0 +1,227 @@
+.stage {
+  position: relative;
+  min-height: 650px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 75%, #48534a, #20312e 46%, #111c1c 90%);
+}
+.window {
+  position: absolute;
+  left: 6%;
+  top: 8%;
+  width: 88%;
+  height: 65%;
+  border: 9px solid #2a3d39;
+  background:
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 13px,
+      #def3ec12 14px 15px,
+      transparent 16px 28px
+    ),
+    linear-gradient(135deg, #1c3034, #344e51 52%, #1e3031);
+  box-shadow: inset 0 0 70px #09110f77;
+}
+.window i,
+.window b {
+  position: absolute;
+  background: #263a35;
+}
+.window i {
+  left: 48%;
+  width: 8px;
+  height: 100%;
+}
+.window b {
+  top: 48%;
+  height: 8px;
+  width: 100%;
+}
+.lamp {
+  position: absolute;
+  top: 60px;
+  left: calc(50% - 40px);
+  width: 80px;
+  height: 25px;
+  border-radius: 80px 80px 6px 6px;
+  background: linear-gradient(#b0a17b, #68634d);
+  box-shadow: 0 16px 60px 24px #ebc48655;
+}
+.lamp::before {
+  content: '';
+  position: absolute;
+  left: 39px;
+  bottom: 25px;
+  width: 2px;
+  height: 70px;
+  background: #777a6d;
+}
+.top {
+  position: absolute;
+  inset: 24px 5% auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: #afc1b0;
+}
+.seats {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.seat {
+  position: absolute;
+  bottom: 19%;
+  width: 29%;
+  height: 40%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transition: transform 0.2s;
+  color: #35493b;
+}
+.seat:disabled {
+  cursor: default;
+}
+.seat:not(:disabled):hover,
+.seat[aria-pressed='true'] {
+  transform: translateY(-8px);
+}
+.seat[aria-pressed='true'] .bubble {
+  outline: 3px solid #d4b87e;
+}
+.seat0 {
+  left: 3%;
+}
+.seat1 {
+  left: 35.5%;
+  bottom: 23%;
+}
+.seat2 {
+  right: 3%;
+}
+.seat img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 8px #0009);
+}
+.bubble {
+  position: absolute;
+  bottom: 94%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 165px;
+  padding: 13px;
+  background: #eeeddf;
+  border-radius: 8px;
+  text-align: left;
+  box-shadow: 0 10px 25px #0005;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 45%;
+  border-width: 8px 7px 0;
+  border-style: solid;
+  border-color: #eeeddf transparent transparent;
+}
+.bubble strong {
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.bubble > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.table {
+  position: absolute;
+  bottom: -24%;
+  left: -6%;
+  width: 112%;
+  height: 44%;
+  border-radius: 50% 50% 0 0;
+  border: 2px solid #b3916a80;
+  background: radial-gradient(ellipse at 50% 0, #876749, #5d4637 48%, #322822 90%);
+  box-shadow:
+    0 -6px #352b24,
+    0 -12px 30px #030907aa;
+  z-index: 3;
+}
+.table span {
+  position: absolute;
+  top: 19%;
+  width: 100%;
+  text-align: center;
+  font-size: 10px;
+  color: #d7c7a9;
+  letter-spacing: 0.12em;
+}
+.table i,
+.table b {
+  position: absolute;
+  width: 25px;
+  height: 10px;
+  border-radius: 50%;
+  border: 3px solid #806b54;
+  background: #c0ab89;
+  top: 16%;
+}
+.table i {
+  left: 22%;
+}
+.table b {
+  right: 22%;
+}
+.foot {
+  position: absolute;
+  bottom: 22px;
+  left: 5%;
+  right: 5%;
+  color: #e5d9c2;
+  font-size: 10px;
+  z-index: 4;
+}
+@media (max-width: 1100px) {
+  .bubble {
+    width: 130px;
+    padding: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .stage {
+    min-height: 420px;
+  }
+  .bubble {
+    width: 100px;
+    padding: 9px;
+  }
+  .bubble strong {
+    font-size: 11px;
+  }
+  .bubble > span {
+    font-size: 10px;
+    -webkit-line-clamp: 2;
+  }
+  .top span:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seat {
+    transition: none;
+  }
+}

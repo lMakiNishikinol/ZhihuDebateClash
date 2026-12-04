@@ -1,6 +1,8 @@
 import axios from 'axios'
+import { apiBaseUrl } from '@/config/env'
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  timeout: 10_000,
+  baseURL: apiBaseUrl,
+  timeout: 30_000,
+  withCredentials: true,
 })

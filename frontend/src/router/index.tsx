@@ -14,7 +14,7 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     hydrateFallbackElement: <></>,
     children: [
-      { index: true, element: <></> },
+      { index: true, element: <HomePage /> },
       { path: 'home', element: <HomePage /> },
       { path: 'about', element: <AboutPage /> },
       {

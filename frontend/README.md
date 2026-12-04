@@ -13,13 +13,51 @@ npm run dev
 
 | 路径             | 用途                                        |
 | ---------------- | ------------------------------------------- |
-| `/`              | 空白入口                                    |
-| `/home`          | Home 测试页，链接至 About                   |
+| `/`              | 正式产品首页：议题搜索、后端推荐与圆桌分析  |
+| `/home`          | 产品首页别名                                |
 | `/about`         | About 测试页，链接至 Home                   |
 | `/throw`         | Loader 抛出带类型的测试错误，验证路由错误页 |
 | 任意未匹配的路径 | 404 页                                      |
 
 `npm run typecheck` 单独检查类型。`npm run build` 检查类型并输出 `dist/`，`npm run preview` 可预览该产物。依赖更新后随变更提交 `package-lock.json`。
+
+## 圆桌联调
+
+后端在独立终端启动：
+
+```powershell
+cd backend
+npm ci
+$env:MOCK_MODE='true'
+npm run dev
+```
+
+前端在另一个终端启动：
+
+```powershell
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+打开 `http://127.0.0.1:5173/`。Vite 将 `/api` 代理到 `http://localhost:8787`。
+推荐调用 `GET /api/recommendations/questions?limit=4`；提交调用
+`POST /api/roundtables/analyze/jobs`，请求体为 `{ query, retrievalBudget: 30 }`；
+随后每约 1800ms 调用 `GET /api/roundtables/analyze/jobs/:jobId`。
+请求默认 30 秒超时并携带 Cookie，但当前不提供登录入口。
+
+推荐以接口返回为准，网络失败才使用明确标注的本地备用议题。Mock、Live 和 Fallback
+均在结果中显示；Mock 后端来源指向知乎首页，只能验证链路，不能验证真实原文。
+观点、子观点和论据均以各自的 `sourceIds` 关联来源，缺失时显示“暂无来源依据”。
+圆桌保留三个可读席位，全部观点通过列表选择；选择其他观点后会同步到圆桌。
+
+新搜索或离开页面会中止旧前端请求、清理定时器，并通过任务序号阻止迟到结果覆盖。
+后端任务不会因此取消。临时网络错误会退避到 3～5 秒，连续第 6 次失败后显示重试；
+不会自动重复发送创建任务请求。后端业务错误和成功／失败终态会立即停止轮询。
+
+生产部署需配置同源 `/api` 反向代理，或构建前配置公开的 `VITE_API_BASE_URL`；
+`vite preview` 和现有 Nginx 占位配置均不能替代实际的生产 API 反向代理。
+任何后端密钥都不能放到 `VITE_*` 或前端源码中。
 
 ## 开发检查与格式化
 

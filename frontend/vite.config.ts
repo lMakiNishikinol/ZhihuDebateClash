@@ -4,6 +4,8 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  server: { proxy: { '/api': { target: 'http://localhost:8787', changeOrigin: true } } },
+
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
