@@ -4,55 +4,96 @@ import type { ApiErrorCode, ApiErrorDescriptor } from '@/types/api'
 /**
  * 错误码到面向用户文案的映射。
  *
- * 约定：不把内部异常、上游原始报错或凭证信息展示给用户；
- * 断言不出原因的错误一律走兜底文案，不猜测具体成因。
+ * 依据交接文档第 9 节：「前端展示 error.message，根据 code 决定是否显示
+ * 重新提交、重新登录或稍后重试；不要直接展示 details」。
+ * 这里统一给出标题、说明和是否提供重试入口，页面不自行拼接。
  */
 const DESCRIPTORS: Record<ApiErrorCode, ApiErrorDescriptor> = {
-  INVALID_INPUT: {
+  INVALID_REQUEST: {
     title: '输入有误',
-    description: '请检查提交的议题或链接格式后重试。',
+    description: '请检查提问内容或参数后重新提交。',
     retryable: false,
   },
-  PRESET_NOT_FOUND: {
-    title: '预制议题不存在',
-    description: '该演示议题可能已被移除，请返回议题入口重新选择。',
+  NO_ZHIHU_RESULTS: {
+    title: '没有找到相关内容',
+    description: '换一种问法，或换一个更具体的角度再试。',
     retryable: false,
   },
-  RATE_LIMITED: {
+  ZHIHU_RATE_LIMITED: {
     title: '请求过于频繁',
-    description: '上游接口暂时限制了访问频率，请稍后再试。',
+    description: '知乎接口暂时限制了访问频率，请稍后再试。',
     retryable: true,
   },
-  UPSTREAM_UNAVAILABLE: {
-    title: '内容暂时不可用',
-    description: '内容服务没有正常返回，请稍后重试。',
+  ZHIHU_NOT_CONFIGURED: {
+    title: '后端尚未配置知乎凭证',
+    description: '后端缺少 Access Secret，暂时无法请求知乎内容。',
+    retryable: false,
+  },
+  ZHIHU_NOT_LOGGED_IN: {
+    title: '需要登录知乎',
+    description: '该功能依赖知乎账号授权，请先完成登录。',
+    retryable: false,
+  },
+  ZHIHU_SESSION_EXPIRED: {
+    title: '登录已过期',
+    description: '登录状态失效了，请重新登录。',
+    retryable: false,
+  },
+  ZHIHU_AUTH_FAILED: {
+    title: '知乎授权异常',
+    description: '后端调用知乎授权失败，请联系维护者检查凭证配置。',
+    retryable: false,
+  },
+  ZHIHU_OAUTH_NOT_CONFIGURED: {
+    title: '暂不支持知乎登录',
+    description: '后端还没有配置 OAuth 应用信息，登录入口暂不可用。',
+    retryable: false,
+  },
+  ZHIHU_OAUTH_CODE_MISSING: {
+    title: '登录回调不完整',
+    description: '回调里缺少授权码，请重新发起登录。',
+    retryable: false,
+  },
+  ANALYSIS_JOB_NOT_FOUND: {
+    title: '分析任务不存在',
+    description: '任务可能已过期或被清理，请重新提交提问。',
+    retryable: false,
+  },
+  ANALYSIS_JOB_QUEUE_FULL: {
+    title: '任务队列已满',
+    description: '当前分析任务较多，请稍后再提交。',
     retryable: true,
   },
-  UPSTREAM_TIMEOUT: {
-    title: '内容响应超时',
-    description: '内容服务响应过慢，请稍后重试或换一个议题。',
-    retryable: true,
+  ANALYSIS_JOB_TIMEOUT: {
+    title: '分析超时',
+    description: '任务执行超过了后端限制，请重新提交或缩小检索预算。',
+    retryable: false,
+  },
+  ANALYSIS_JOB_INTERRUPTED: {
+    title: '任务被中断',
+    description: '后端服务重启导致原任务中断，请重新提交。',
+    retryable: false,
   },
   INTERNAL_ERROR: {
     title: '服务暂时异常',
-    description: '服务端处理失败，请稍后重试。',
+    description: '后端处理失败，请稍后重试。',
     retryable: true,
   },
   INVALID_RESPONSE: {
     title: '返回内容无法解析',
     description:
-      '服务返回的不是约定的 JSON。后端可能未启动，或接口路径与 VITE_API_BASE_URL 不一致；请确认后端就绪后再重试。',
+      '服务返回的不是约定的 JSON。后端可能未启动，或接口路径与 VITE_API_BASE_URL 不一致；请确认后端就绪后再试。',
     retryable: false,
   },
   ENDPOINT_NOT_FOUND: {
     title: '接口不存在',
     description:
-      '请求的接口返回 404。后端可能还没有实现该路由，或反向代理没有转发 API 请求；请确认后端已部署该接口。',
+      '请求的接口返回 404。后端可能还没有该路由，或开发代理没有转发 /api；请确认后端已启动。',
     retryable: false,
   },
   NETWORK_ERROR: {
     title: '无法连接服务',
-    description: '请检查网络，或确认后端服务已经启动。',
+    description: '请检查网络，或确认后端服务（默认 8787 端口）已经启动。',
     retryable: true,
   },
   REQUEST_TIMEOUT: {

@@ -28,14 +28,21 @@ export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError
 }
 
-/** 契约草案中的 HTTP 状态码到错误码的映射。 */
+/**
+ * 后端未给出可识别的 `error.code` 时，按 HTTP 状态码兜底。
+ *
+ * 注意：后端的业务 404 一定带 `error.code`（`NO_ZHIHU_RESULTS` /
+ * `ANALYSIS_JOB_NOT_FOUND`），因此没有 code 的 404 只可能是路由不存在或反代没转发，
+ * 这里映射成 `ENDPOINT_NOT_FOUND` 而不是「没搜到内容」。
+ */
 const STATUS_TO_CODE: Record<number, ApiErrorCode> = {
-  400: 'INVALID_INPUT',
-  404: 'PRESET_NOT_FOUND',
-  429: 'RATE_LIMITED',
+  400: 'INVALID_REQUEST',
+  401: 'ZHIHU_NOT_LOGGED_IN',
+  404: 'ENDPOINT_NOT_FOUND',
+  429: 'ZHIHU_RATE_LIMITED',
   500: 'INTERNAL_ERROR',
-  502: 'UPSTREAM_UNAVAILABLE',
-  504: 'UPSTREAM_TIMEOUT',
+  503: 'ZHIHU_NOT_CONFIGURED',
+  504: 'ANALYSIS_JOB_TIMEOUT',
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -43,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * 读取后端约定的错误体 `{ error: { code, message } }`。
+ * 读取后端约定的错误体 `{ error: { code, message, details } }`。
  *
  * 上游返回 HTML、纯文本或空响应时不能假定结构，因此逐层做类型判断。
  */
@@ -66,14 +73,14 @@ function statusToCode(status: number | undefined): ApiErrorCode {
   const known = STATUS_TO_CODE[status]
   if (known) return known
 
-  return status >= 500 ? 'INTERNAL_ERROR' : 'INVALID_INPUT'
+  return status >= 500 ? 'INTERNAL_ERROR' : 'INVALID_REQUEST'
 }
 
 /**
  * 把任意异常归一化成 `ApiError`。
  *
  * 判定顺序按「信息量从高到低」：已是 ApiError → Axios 取消/超时 → 无响应
- * （网络层失败）→ 后端错误体 → HTTP 状态码 → 兜底未知错误。
+ * （网络层失败）→ 后端错误体里的 code → HTTP 状态码 → 兜底未知错误。
  */
 export function toApiError(error: unknown): ApiError {
   if (isApiError(error)) return error

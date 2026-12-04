@@ -1,9 +1,12 @@
-import { Moon, Sun } from 'lucide-react'
+import { useEffect } from 'react'
+import { LogOut, Moon, Sun } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
+import { getZhihuLoginUrl } from '@/api/auth'
 import { Button } from '@/components/ui/Button/Button'
 import { env } from '@/config/env'
 import { APP_NAME, PRIMARY_NAV_ITEMS } from '@/constants/app'
 import { useTheme } from '@/hooks/useTheme'
+import { useAuthStore } from '@/stores/auth/useAuthStore'
 import styles from './MainLayout.module.css'
 
 /**
@@ -11,10 +14,18 @@ import styles from './MainLayout.module.css'
  *
  * 只负责骨架层面的结构与导航，不做页面级视觉；
  * 页面通过 `Outlet` 注入，错误由根路由的 `errorElement` 接管。
+ *
+ * 登录入口是「可选增强」：后端没配置 OAuth 时 `oauthAvailable` 为 false，
+ * 这里不显示入口，不影响搜索与推荐主流程（交接文档 7.1、10）。
  */
 export function MainLayout() {
   const { resolved, toggleMode } = useTheme()
+  const { status, user, oauthAvailable, refresh, logout } = useAuthStore()
   const isDark = resolved === 'dark'
+
+  useEffect(() => {
+    if (status === 'unknown') void refresh()
+  }, [status, refresh])
 
   return (
     <div className={styles.shell}>
@@ -38,10 +49,33 @@ export function MainLayout() {
 
           <div className={styles.actions}>
             {env.useMockApi ? (
-              <span className={styles.modeFlag} title="没有配置后端时默认使用本地演示数据">
+              <span className={styles.modeFlag} title="正在使用前端离线演示数据，不请求后端">
                 演示模式
               </span>
             ) : null}
+
+            {status === 'authenticated' && user ? (
+              <>
+                <span className={styles.userName} title={user.headline}>
+                  {user.fullname}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    void logout()
+                  }}
+                >
+                  <LogOut aria-hidden="true" />
+                  退出
+                </Button>
+              </>
+            ) : status === 'anonymous' && oauthAvailable ? (
+              <Button asChild variant="outline" size="sm">
+                <a href={getZhihuLoginUrl()}>登录知乎</a>
+              </Button>
+            ) : null}
+
             <Button
               variant="ghost"
               size="icon"
@@ -59,7 +93,7 @@ export function MainLayout() {
       </main>
 
       <footer className={styles.footer}>
-        <p>本项目展示的观点为演示性归纳，不代表知乎全部观点；来源以原回答为准。</p>
+        <p>本项目展示的观点由 AI 从来源摘要归纳，不代表知乎全部观点；内容以原文链接为准。</p>
       </footer>
     </div>
   )

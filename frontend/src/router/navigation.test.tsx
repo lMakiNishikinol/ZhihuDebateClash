@@ -5,61 +5,62 @@ import { ErrorPage } from '@/pages/ErrorPage/ErrorPage'
 import { fallbackRoutes } from './routes/fallback'
 import { topicRoutes } from './routes/topic'
 
+const QUESTION = '大学毕业后应该考研还是工作？'
+
 /**
- * 把数据适配器固定成替身。
+ * 把议题域适配器固定成替身。
  *
- * 页面与 Store 走 `@/api/topic` 的装配入口，若不在这里替换，
- * 开发者本地建了 `.env.local`（`VITE_USE_MOCK_API=false`）后测试会去打真实接口。
+ * 页面与 Store 走 `@/api/topic` 的装配点，若不在这里替换，
+ * 开发者本地连了真后端后测试会真的发请求与轮询。
  */
 vi.mock('@/api/topic', () => ({
   topicApi: {
-    getHealth: async () => ({ status: 'ok' }),
-    getPresets: async () => ({
-      items: [
+    getRecommendedTopics: async () => ({
+      topics: [
         {
-          id: 'demo-ai-junior-dev',
-          title: 'AI 编程助手普及后，初级开发者还需要从零写业务代码吗？',
-          url: 'https://www.zhihu.com/question/0000000001',
+          id: encodeURIComponent('大学毕业后应该考研还是工作？'),
+          title: '大学毕业后应该考研还是工作？',
+          url: null,
           type: 'question',
         },
       ],
-      dataOrigin: 'preset',
+      origin: 'live',
+      oauthAvailable: false,
     }),
-    searchTopics: async () => ({ items: [], dataOrigin: 'preset' }),
-    createDiscussion: async () => ({
+    analyzeTopic: async () => ({
       topic: {
-        id: 'demo-ai-junior-dev',
-        title: 'AI 编程助手普及后，初级开发者还需要从零写业务代码吗？',
-        url: 'https://www.zhihu.com/question/0000000001',
+        id: encodeURIComponent('大学毕业后应该考研还是工作？'),
+        title: '大学毕业后应该考研还是工作？',
+        url: null,
         type: 'question',
       },
-      dataOrigin: 'preset',
+      dataOrigin: 'live',
       sources: [
         {
-          id: 's-1',
-          url: 'https://www.zhihu.com/question/0000000001/answer/0000000011',
-          summary: '测试来源摘要：工具降低了实现门槛。',
+          id: 'src-1',
+          url: 'https://www.zhihu.com/question/0000000001/answer/11',
+          summary: '测试来源摘要：学历是筛选器。',
         },
         {
-          id: 's-2',
-          url: 'https://www.zhihu.com/question/0000000001/answer/0000000012',
-          summary: '测试来源摘要：岗位产出结构会变化。',
+          id: 'src-2',
+          url: 'https://www.zhihu.com/question/0000000002/answer/21',
+          summary: '测试来源摘要：工作后再深造更高效。',
         },
       ],
       perspectives: [
         {
-          id: 'p-1',
-          label: '门槛下降，判断力变贵',
-          text: '实现成本下降，判断成本上升。',
-          sourceIds: ['s-1'],
-          origin: 'human',
+          id: 'vp-1',
+          label: '先补齐门槛再进入',
+          text: '目标岗位设置学历门槛时，读研直接解除限制。',
+          sourceIds: ['src-1'],
+          origin: 'ai',
           uncertainty: null,
         },
         {
-          id: 'p-2',
-          label: '岗位结构变化',
-          text: '岗位内容先于岗位数量发生变化。',
-          sourceIds: ['s-2'],
+          id: 'vp-2',
+          label: '先工作再回炉',
+          text: '带着真实问题回学校，选题质量更高。',
+          sourceIds: ['src-2'],
           origin: 'ai',
           uncertainty: null,
         },
@@ -75,8 +76,8 @@ afterEach(() => {
 })
 
 /**
- * 路由级联调测试：用内存路由跑通「议题入口 → 圆桌讨论 → 选观点 → 看来源」。
- * 数据由上面的替身提供，不依赖后端，也不依赖本地 `.env` 配置。
+ * 路由级联调测试：用内存路由跑通「推荐问题 → 分析结果 → 切观点 → 看来源」。
+ * 数据由上面的替身提供，不依赖后端。
  */
 function renderApp(initialPath: string) {
   const router = createMemoryRouter(
@@ -98,19 +99,17 @@ describe('站点路由', () => {
   it('从议题入口进入讨论页，切换观点后能看到对应来源', async () => {
     renderApp('/')
 
-    const topicLink = await screen.findByText(
-      'AI 编程助手普及后，初级开发者还需要从零写业务代码吗？',
-    )
+    const topicLink = await screen.findByText(QUESTION)
     fireEvent.click(topicLink)
 
-    // 讨论页默认选中第一条观点，并展示数据来源标注。
-    expect(await screen.findByRole('heading', { name: '门槛下降，判断力变贵' })).toBeDefined()
-    expect(screen.getByText('演示数据')).toBeDefined()
-    expect(screen.getByText('测试来源摘要：工具降低了实现门槛。')).toBeDefined()
+    // 讨论页默认选中第一条观点，并展示来源标注与来源摘要。
+    expect(await screen.findByRole('heading', { name: '先补齐门槛再进入' })).toBeDefined()
+    expect(screen.getByText('实时数据')).toBeDefined()
+    expect(screen.getByText('测试来源摘要：学历是筛选器。')).toBeDefined()
 
-    fireEvent.click(screen.getByRole('button', { name: /岗位结构变化/ }))
+    fireEvent.click(screen.getByRole('button', { name: /先工作再回炉/ }))
 
-    expect(await screen.findByText('测试来源摘要：岗位产出结构会变化。')).toBeDefined()
+    expect(await screen.findByText('测试来源摘要：工作后再深造更高效。')).toBeDefined()
   })
 
   it('未匹配路径渲染 404 错误页而不是空白', async () => {

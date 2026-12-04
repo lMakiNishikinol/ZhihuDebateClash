@@ -3,11 +3,28 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
+/** 后端默认地址；改后端端口时同步改这里，或直接改后端 .env 的 PORT。 */
+const BACKEND_ORIGIN = 'http://127.0.0.1:8787'
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  /**
+   * 开发期把 `/api` 反代到后端。
+   *
+   * 走反代而不是直连，可以让前端的 `/api` 请求保持同源：
+   * 不需要在 URL 里写后端地址，Cookie 也能正常收发。
+   */
+  server: {
+    proxy: {
+      '/api': {
+        target: BACKEND_ORIGIN,
+        changeOrigin: true,
+      },
     },
   },
   css: {

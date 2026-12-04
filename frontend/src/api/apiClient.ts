@@ -8,10 +8,14 @@ import { API_TIMEOUT_MS } from '@/constants/api'
  *
  * 业务代码禁止使用 `fetch`，也不应自行新建 Axios 实例（见 `eslint.config.js`）。
  * 各业务域在 `@/api/<domain>` 内部调用它，页面与 Store 只依赖域模块。
+ *
+ * `withCredentials` 必须为 true：知乎 OAuth 会话保存在 HttpOnly Cookie 中，
+ * 前后端分域部署时浏览器只有在允许携带 Cookie 时才会带上它（交接文档 4.2）。
  */
 export const apiClient = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: API_TIMEOUT_MS,
+  withCredentials: true,
 })
 
 /**

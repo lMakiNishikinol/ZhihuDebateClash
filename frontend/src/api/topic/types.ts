@@ -1,33 +1,37 @@
 import type { DataOrigin } from '@/types/api'
 
 /**
- * 议题域的类型与适配器契约。
+ * 页面展示用的议题域模型。
  *
- * 字段严格对齐《前后端开发任务与协作清单》第 5 节接口契约草案，
- * 该草案尚未与后端冻结；后端修改字段时同步调整本文件。
+ * 这是「视图模型」：后端的 DTO（`@/api/roundtable/types`）由
+ * `./adapter.ts` 映射成这里更窄的结构，页面只依赖本文件。
+ *
+ * 本轮只换数据层、页面结构暂不改，因此这里的形状仍是
+ * `Topic / Perspective / Discussion` 这一套；后端新增的
+ * 子观点、论据、条件与风险暂时不进入视图模型。
  */
 
-/** 内容来源：预制、实时或缓存。共享类型定义在 `@/types/api`，此处重新导出。 */
 export type { DataOrigin }
 
-/** 议题类型。`article` 不能直接用于问题回答接口，展示时需区分。 */
-export type TopicType = 'question' | 'article'
+export type TopicType = 'question'
 
+/** 议题：`id` 承载经过 URL 编码的提问文本，用于 `/topic/:topicId` 路由。 */
 export interface Topic {
   id: string
   title: string
-  url: string
+  /** 知乎原问题链接；推荐接口未返回时为 null。 */
+  url: string | null
   type: TopicType
 }
 
-/** 来源：只提供摘要与原文链接，不默认存在答主姓名或全文。 */
+/** 来源：只提供摘要与原文链接。 */
 export interface Source {
   id: string
   url: string
   summary: string
 }
 
-/** 观点产生方式：人工归纳、AI 归纳或原摘要。 */
+/** 观点产生方式。后端只做 AI 归纳，因此目前只会出现 `ai`。 */
 export type PerspectiveOrigin = 'human' | 'ai' | 'summary'
 
 export interface Perspective {
@@ -37,23 +41,15 @@ export interface Perspective {
   /** 必须能在同一次响应的 `sources` 中找到。 */
   sourceIds: string[]
   origin: PerspectiveOrigin
-  /** 摘要不足以支撑该观点时的说明；没有不确定性时为 `null`。 */
+  /** 置信度不足时的说明；没有不确定性时为 `null`。 */
   uncertainty: string | null
 }
 
-/** 关系类型。 */
+/** 关系类型。后端目前不提供观点关系，`edges` 恒为空数组。 */
 export type EdgeRelation = 'support' | 'challenge' | 'refine'
 
-/** 边可信状态。`inferred` 必须显式标注不确定，不得伪装成事实。 */
 export type VerificationStatus = 'verified' | 'inferred'
 
-/**
- * 观点关系图的边。
- *
- * 注意：`edges` 是前端提案字段，**不在**当前接口契约草案内，
- * 需要与后端确认后再从服务端返回；在此之前只能由演示数据提供。
- * 由于后端尚不返回该字段，类型上按可选处理，消费方必须用 `?? []` 兜底。
- */
 export interface Edge {
   from: string
   to: string
@@ -62,46 +58,38 @@ export interface Edge {
   verificationStatus: VerificationStatus
 }
 
-/** 一次讨论的完整结果。`topic`、`dataOrigin`、`sources`、`perspectives`、`notice` 必填。 */
+/** 一次分析的展示结果。 */
 export interface Discussion {
   topic: Topic
   dataOrigin: DataOrigin
   sources: Source[]
   perspectives: Perspective[]
-  /** 前端提案字段，后端未接入前可能缺失。 */
+  /** 后端不提供关系数据；保留字段是为了页面结构与后续扩展。 */
   edges?: Edge[]
   notice: string | null
 }
 
-export interface TopicListResponse {
-  items: Topic[]
-  dataOrigin?: DataOrigin
+/** 推荐问题列表的展示结构。 */
+export interface RecommendedTopics {
+  topics: Topic[]
+  origin: DataOrigin | null
+  /** 后端是否配置了知乎 OAuth；为 false 时页面不显示登录入口。 */
+  oauthAvailable: boolean
 }
 
-export interface HealthResponse {
-  status: string
-}
-
-/**
- * 创建讨论的请求体。
- *
- * 契约要求 `presetId` 与 `questionUrl` 恰好一个非空；
- * 这里的类型只做文档约束，运行期校验由后端负责。
- */
-export interface CreateDiscussionRequest {
-  presetId?: string
-  questionUrl?: string
+export interface RequestOptions {
+  signal?: AbortSignal
 }
 
 /**
- * 议题域的数据适配器契约。
+ * 议题域的视图适配器契约。
  *
- * 真实请求实现与演示数据实现都满足该接口，`@/api/topic` 按配置二选一注入，
- * 页面与 Store 只依赖这个契约，不感知数据来源。
+ * 实现方负责把后端的推荐问题与异步分析任务包装成页面能直接用的结构，
+ * 页面与 Store 不感知轮询、任务状态或 URL 编码细节。
  */
 export interface TopicApi {
-  getHealth: () => Promise<HealthResponse>
-  getPresets: () => Promise<TopicListResponse>
-  searchTopics: (query: string) => Promise<TopicListResponse>
-  createDiscussion: (request: CreateDiscussionRequest) => Promise<Discussion>
+  getRecommendedTopics: (
+    options?: { limit?: number } & RequestOptions,
+  ) => Promise<RecommendedTopics>
+  analyzeTopic: (topicId: string, options?: RequestOptions) => Promise<Discussion>
 }

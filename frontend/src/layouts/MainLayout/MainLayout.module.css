@@ -94,6 +94,15 @@
   white-space: nowrap;
 }
 
+.userName {
+  max-width: 9rem;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .main {
   flex: 1;
   width: 100%;
