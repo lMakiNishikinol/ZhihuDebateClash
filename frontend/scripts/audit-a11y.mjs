@@ -14,7 +14,10 @@ const topic = '年轻人第一份工作应该选稳定的还是有机会的'
 
 /* ── 1. 减少动态 ───────────────────────────────────── */
 const browser = await chromium.launch({ channel: 'chrome' })
-const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } })
+const reduced = await browser.newContext({
+  reducedMotion: 'reduce',
+  viewport: { width: 1440, height: 900 },
+})
 const page = await reduced.newPage()
 
 const ANIMATED = {
@@ -50,7 +53,9 @@ for (const [route, entries] of [
       return { name: cs.animationName, duration: cs.animationDuration }
     }, pseudo)
     const stopped = info.name === 'none' || parseFloat(info.duration) === 0
-    rows.push(`${stopped ? 'ok  ' : 'FAIL'} 减少动态 · ${label} animation=${info.name}/${info.duration}`)
+    rows.push(
+      `${stopped ? 'ok  ' : 'FAIL'} 减少动态 · ${label} animation=${info.name}/${info.duration}`,
+    )
   }
 }
 
@@ -97,7 +102,9 @@ for (const [label, fgName, bgName] of PAIRS) {
     continue
   }
   const r = ratio(fg, bg)
-  contrast.push(`${r >= 4.5 ? 'ok  ' : r >= 3 ? 'warn' : 'FAIL'} ${label} ${r.toFixed(2)}:1（${fg} on ${bg}）`)
+  contrast.push(
+    `${r >= 4.5 ? 'ok  ' : r >= 3 ? 'warn' : 'FAIL'} ${label} ${r.toFixed(2)}:1（${fg} on ${bg}）`,
+  )
 }
 
 console.log(rows.join('\n'))
