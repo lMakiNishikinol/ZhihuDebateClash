@@ -7,6 +7,7 @@ import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
 import { Button } from '@/components/ui/Button/Button'
 import { APP_NAME, KANSHAN_GIFS } from '@/constants/app'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
@@ -29,6 +30,7 @@ import styles from './RoomPage.module.css'
 export function RoomPage() {
   const { topicId, viewpointId } = useParams()
   const query = useRoomQuery(topicId)
+  useDocumentTitle(query)
   // 分析阶段文案统一从 store 读，页面不再自己维护一份映射
   const stageLabel = useTopicStageLabel()
 

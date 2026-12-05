@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router'
 import { KANSHAN_GIFS } from '@/constants/app'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useTopicStore } from '@/stores/topic/useTopicStore'
 import styles from './LobbyPage.module.css'
 
@@ -18,6 +19,8 @@ const SEATS = ['l', 'r', 'c'] as const
  * 桌子数量等于接口实际返回的条数，不补假桌；没有议题时就说没有。
  */
 export function LobbyPage() {
+  useDocumentTitle('走进观点的大厅')
+
   const recommendations = useTopicStore((state) => state.recommendations)
   const isLoading = useTopicStore((state) => state.isLoadingRecommendations)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
