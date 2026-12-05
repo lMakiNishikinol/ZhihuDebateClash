@@ -49,7 +49,7 @@ export function KanshanChat({ topic, viewpointLabel }: KanshanChatProps) {
         />
         <div className={styles.who}>
           <b>看山</b>
-          <span>在听「{viewpointLabel}」</span>
+          <span>关于「{viewpointLabel}」</span>
         </div>
         {messages.length > 0 ? (
           <button type="button" className={styles.clear} onClick={clear}>
@@ -70,9 +70,7 @@ export function KanshanChat({ topic, viewpointLabel }: KanshanChatProps) {
             loading="lazy"
             decoding="async"
           />
-          <p className={styles.bubble}>
-            这一桌只聊「{viewpointLabel}」：依据、条件、风险都可以问。
-          </p>
+          <p className={styles.bubble}>想追问这个观点的哪一部分？</p>
         </li>
 
         {messages.map((message) => (
@@ -112,7 +110,7 @@ export function KanshanChat({ topic, viewpointLabel }: KanshanChatProps) {
 
       <form className={styles.composer} onSubmit={submit}>
         <label className={styles.srOnly} htmlFor="kanshan-input">
-          对看山说
+          写下追问
         </label>
         <Input
           id="kanshan-input"
@@ -121,7 +119,7 @@ export function KanshanChat({ topic, viewpointLabel }: KanshanChatProps) {
           value={draft}
           maxLength={300}
           autoComplete="off"
-          placeholder="问它一句…"
+          placeholder="写下你的问题"
           onChange={(event) => setDraft(event.target.value)}
         />
         <Button type="submit" size="sm" className={styles.send} disabled={!draft.trim()}>
@@ -129,7 +127,7 @@ export function KanshanChat({ topic, viewpointLabel }: KanshanChatProps) {
         </Button>
       </form>
 
-      <p className={styles.note}>SESSION ONLY · REPLIES PENDING</p>
+      <p className={styles.note}>问题会保存在这一桌。自动回复暂未开放。</p>
     </div>
   )
 }

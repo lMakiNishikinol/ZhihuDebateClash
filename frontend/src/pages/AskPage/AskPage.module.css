@@ -42,7 +42,7 @@
     var(--hall-ink) 74%,
     transparent 96%
   );
-  opacity: 0.42;
+  opacity: 0.22;
 }
 
 .glow {
@@ -125,6 +125,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--hall-ink);
+  font-family: var(--font-serif);
 }
 
 .brandSub {
@@ -173,21 +174,16 @@
   border-radius: 50%;
   background:
     radial-gradient(
-      38% 34% at 42% 28%,
-      color-mix(in oklab, var(--hall-gold) 14%, transparent),
-      transparent 72%
+      ellipse at 42% 22%,
+      color-mix(in oklab, var(--hall-gold) 38%, transparent),
+      transparent 68%
     ),
-    repeating-radial-gradient(
-      50% 50% at 44% 36%,
-      color-mix(in oklab, var(--hall-gold) 5%, transparent) 0 1px,
-      transparent 1px 11px
+    linear-gradient(
+      145deg,
+      transparent,
+      color-mix(in oklab, var(--hall-wall-deep) 75%, transparent)
     ),
-    radial-gradient(
-      56% 52% at 44% 36%,
-      color-mix(in oklab, var(--room-table) 62%, var(--hall-gold)) 0%,
-      var(--room-table) 58%,
-      color-mix(in oklab, var(--room-table) 52%, var(--hall-wall-deep)) 100%
-    );
+    var(--roundtable-wood) center / cover var(--hall-wall-deep);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 32%, transparent),
     inset 0 0 0 7px color-mix(in oklab, var(--hall-wall-deep) 48%, transparent),
@@ -213,18 +209,11 @@
   transform: translateX(-50%);
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: 10.5px;
-  letter-spacing: 0.28em;
-  color: var(--hall-gold);
-  opacity: 0.86;
-}
-
 .title {
-  margin: 16px 0 0;
-  font-size: clamp(30px, 3.2vw, 44px);
-  font-weight: 500;
+  margin: 30px 0 0;
+  font-size: clamp(32px, 4vw, 54px);
+  font-family: var(--font-serif);
+  font-weight: 600;
   line-height: 1.24;
   letter-spacing: 0.02em;
   color: var(--hall-ink);
@@ -233,7 +222,7 @@
 .lead {
   max-width: 520px;
   margin: 18px 0 0;
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.95;
   color: var(--hall-ink-soft);
   text-wrap: pretty;
@@ -251,15 +240,16 @@
   flex: 1;
   height: 52px;
   padding: 0 18px;
-  font-size: 14px;
+  font-size: 15px;
+  caret-color: var(--hall-gold);
   color: var(--hall-ink);
-  background: color-mix(in oklab, var(--hall-panel) 82%, transparent);
-  border: 1px solid color-mix(in oklab, var(--hall-line) 96%, transparent);
-  border-radius: 10px;
+  background: var(--hall-panel);
+  border: 1px solid color-mix(in oklab, var(--hall-gold) 35%, var(--hall-line));
+  border-radius: 5px;
 }
 
 .input::placeholder {
-  color: color-mix(in oklab, var(--hall-ink-soft) 72%, transparent);
+  color: var(--hall-ink-soft);
 }
 
 .input:focus-visible {
@@ -271,12 +261,13 @@
 .submit {
   height: 52px;
   padding: 0 26px;
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 650;
   letter-spacing: 0.06em;
   color: var(--hall-wall-deep);
   background: var(--hall-gold);
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
 }
 
 .submit:hover {
@@ -285,7 +276,9 @@
 
 .submit[aria-disabled='true'] {
   cursor: default;
-  opacity: 0.42;
+  color: var(--hall-ink-soft);
+  background: var(--hall-panel);
+  border-color: var(--hall-line);
 }
 
 .count {
@@ -303,11 +296,20 @@
   border-top: 1px solid color-mix(in oklab, var(--hall-line) 78%, transparent);
 }
 
+.candidatesHeading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+}
+
 .candidatesTitle {
   margin: 0;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.24em;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--hall-ink-soft);
 }
 
@@ -322,12 +324,13 @@
 .candidate {
   display: block;
   padding: 13px 16px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--hall-ink);
   text-align: left;
   text-decoration: none;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-bottom-color: var(--hall-line);
+  border-radius: 0;
   transition:
     background var(--ease-out-spring),
     border-color var(--ease-out-spring);
@@ -335,8 +338,14 @@
 
 .candidate::after {
   float: right;
-  color: var(--hall-ink-soft);
-  content: '↗';
+  width: 0.45em;
+  height: 0.45em;
+  margin: 0.52em 0.2em 0 0.8em;
+  color: var(--hall-gold);
+  content: '';
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
 }
 
 .candidate:hover {

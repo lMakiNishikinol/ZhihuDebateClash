@@ -12,7 +12,7 @@ import type { TopicStatus } from '@/stores/topic/useTopicStore'
 export type PageMode = 'entry' | 'loading' | 'overview' | 'error'
 
 /** 错误面板建议的主操作 */
-export type ErrorAction = 'retry' | 'login' | 'wait' | 'none'
+export type ErrorAction = 'retry' | 'login' | 'wait' | 'edit' | 'none'
 
 export interface PageStateInput {
   status: TopicStatus
@@ -74,7 +74,7 @@ const ERROR_COPY: Record<string, ErrorCopy> = {
   NO_ZHIHU_RESULTS: {
     title: '没有找到相关讨论',
     hint: '换个更具体的问法，或换成推荐问题试试。',
-    action: 'retry',
+    action: 'edit',
   },
   ANALYSIS_JOB_TIMEOUT: {
     title: '分析超时',

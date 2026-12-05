@@ -1,17 +1,19 @@
 import { useMemo } from 'react'
 import { useTopicStore } from '@/stores/topic/useTopicStore'
-import { toRoundtableView } from '@/utils/roundtableViewModel'
+import { sourcesOfSubViewpoints, toRoundtableView } from '@/utils/roundtableViewModel'
+import type { ViewpointView } from '@/utils/roundtableViewModel'
 
 /** 把路由里的 topicId 解成可读的提问文本；非法百分号编码按原文处理。 */
-export function useRoomQuery(topicId: string | undefined): string {
+export function useRoomQuery(pathname: string): string {
   return useMemo(() => {
+    const topicId = pathname.split('/')[2]
     if (!topicId) return ''
     try {
       return decodeURIComponent(topicId).trim()
     } catch {
       return topicId.trim()
     }
-  }, [topicId])
+  }, [pathname])
 }
 
 /** 分析结果转成视图模型。store 不变就不重算，避免下游 memo 全部失效。 */
@@ -24,18 +26,8 @@ export function useRoomView() {
 
 /** 座位数据：第 1 层是主观点，第 2 层是某个观点下的子观点。 */
 export function useRoomSeats(
-  focus:
-    | { subViewpoints: { id: string; label: string; summary: string; sources: unknown[] }[] }
-    | undefined,
-  viewpoints:
-    | {
-        id: string
-        label: string
-        headline: string
-        sourceCount: number
-        subViewpoints: unknown[]
-      }[]
-    | undefined,
+  focus: Pick<ViewpointView, 'subViewpoints'> | undefined,
+  viewpoints: ViewpointView[] | undefined,
 ) {
   return useMemo(() => {
     if (focus) {
@@ -43,7 +35,7 @@ export function useRoomSeats(
         id: sub.id,
         label: sub.label,
         bubble: sub.summary,
-        sourceCount: sub.sources.length,
+        sourceCount: sourcesOfSubViewpoints([sub]).length,
         childCount: 0,
       }))
     }

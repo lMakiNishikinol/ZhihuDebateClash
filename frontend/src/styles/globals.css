@@ -5,42 +5,46 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * 配色取自圆桌递进原型（docs/frontend-layout/scroll-demo/）的计算样式：
- * 大厅是暖黑墙板 + 红毯过道，房间是暗绿黑 + 金色灯。两处共用一个暗色底，
- * 但用不同的强调色，所以分成 --hall-* 与 --room-* 两组。
- * 组件里只允许引用变量，不要写 hex。
- */
+/* 大厅与房间以深绿为底，暖金标记正在阅读的观点。 */
 :root {
   color-scheme: dark;
 
   /* 大厅：长廊墙板、红毯、金字 */
-  --hall-wall: #1b1712;
-  --hall-wall-deep: #12100c;
-  --hall-panel: #241d16;
-  --hall-carpet: #4a2320;
-  --hall-line: #3a2f24;
-  --hall-gold: #e1ce9b;
-  --hall-ink: #efe9dc;
-  --hall-ink-soft: #a79b86;
+  --hall-wall: #20392e;
+  --hall-wall-deep: #101d17;
+  --hall-panel: #284339;
+  --hall-carpet: #633039;
+  --hall-line: #456053;
+  --hall-gold: #edc48e;
+  --hall-ink: #fff0db;
+  --hall-ink-soft: #c0cebf;
 
   /* 房间：暗绿黑、吊灯光、桌面 */
-  --room-bg: #172019;
-  --room-panel: #1d2733;
-  --room-panel-2: #202b21;
-  --room-line: #3b4a3e;
-  --room-ink: #e8ead9;
-  --room-ink-soft: #a9b3a0;
-  --room-gold: #e1ce9b;
-  --room-gold-soft: #f1e3b5;
-  --room-table: #6b5033;
-  --room-shadow: #0a0d0a;
-  --room-beam: #f1e3b5;
+  --room-bg: #14271f;
+  --room-panel: #182d25;
+  --room-panel-2: #254237;
+  --room-line: #516b5b;
+  --room-ink: #f5ecd9;
+  --room-ink-soft: #c5cabb;
+  --room-gold: var(--hall-gold);
+  --room-gold-soft: #ffe0af;
+  --room-table: #6a4230;
+  --room-shadow: #0b1110;
+  --room-beam: #f8be83;
+  --room-archive: #28382c;
+  --room-archive-line: #52644d;
+  --room-archive-ink: #e2e9d8;
+  --room-selected: #3c4a31;
+  /* Poly Haven Dark Wood (CC0): https://polyhaven.com/a/dark_wood */
+  --roundtable-wood: url('/static/images/salon/dark-wood.webp');
+  /* Poly Haven CC0: dark_paneled_wood 与 quatrefoil_jacquard_fabric */
+  --salon-paneling: url('/static/images/salon/wood-paneling.webp');
+  --salon-jacquard: url('/static/images/salon/jacquard.webp');
 
   /* 观点依据三档：判断的是「能不能核对」，不是立场倾向 */
-  --evidence-strong: #75aa86;
-  --evidence-weak: #e1ce9b;
-  --evidence-missing: #9eaf94;
+  --evidence-strong: #9cc9b0;
+  --evidence-weak: #d9ac80;
+  --evidence-missing: #a5b3c3;
 
   /* 通用语义色，沿用 shadcn 的变量名，组件不用改 */
   --background: var(--room-bg);
@@ -50,7 +54,7 @@
   --popover: var(--room-panel-2);
   --popover-foreground: var(--room-ink);
   --primary: var(--room-gold);
-  --primary-foreground: #1b1712;
+  --primary-foreground: var(--hall-wall-deep);
   --secondary: #2a362b;
   --secondary-foreground: var(--room-ink);
   --muted: #253023;
@@ -66,12 +70,25 @@
   --font-sans:
     Inter, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'Geist Variable', sans-serif;
   /* 档案标题用衬线，和原型一致 */
-  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
+  --font-serif: 'Jiaofeng Serif', 'Songti SC', 'STSong', 'Noto Serif SC', SimSun, Georgia, serif;
+}
+
+@font-face {
+  font-family: 'Jiaofeng Serif';
+  src: url('/static/fonts/jiaofeng-serif-semibold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+::selection {
+  color: var(--primary-foreground);
+  background: var(--room-gold);
 }
 
 @theme inline {
@@ -147,6 +164,10 @@ body {
 
 /* 减少动态效果：全局兜底，局部规则可再精细覆盖 */
 @media (prefers-reduced-motion: reduce) {
+  img[src^='/static/images/kanshan/'] {
+    content: url('/static/images/kanshan/still.webp');
+  }
+
   *,
   *::before,
   *::after {

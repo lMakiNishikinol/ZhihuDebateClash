@@ -4,7 +4,7 @@ import type { DataOrigin, EdgeRelation, PerspectiveOrigin, VerificationStatus } 
 export const DATA_ORIGIN_TEXT: Record<DataOrigin, { label: string; description: string }> = {
   preset: {
     label: '演示数据',
-    description: '内容为预制示例，观点由人工或 AI 归纳，不代表知乎全部观点。',
+    description: '这批内容来自预设示例。',
   },
   live: {
     label: '实时数据',

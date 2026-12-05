@@ -3,16 +3,16 @@ import styles from './AnalysisModeBadge.module.css'
 
 const MODE_TEXT: Record<AnalysisMode, { label: string; description: string }> = {
   mock: {
-    label: 'Mock 示例数据',
-    description: '本次分析由后端 Mock 生成，只用于演示流程，不代表对这个问题做过实时检索。',
+    label: '演示数据',
+    description: '这桌使用演示数据。',
   },
   live: {
-    label: '实时分析',
-    description: '本次分析来自实时检索，观点由 AI 归纳，判断请以来源原文为准。',
+    label: '实时检索',
+    description: '根据本次检索找到的资料归纳。',
   },
   fallback: {
-    label: '降级分析',
-    description: '本次检索不完整，观点可能只覆盖部分来源，判断请以来源原文为准。',
+    label: '部分来源',
+    description: '本次检索只取得部分资料。',
   },
 }
 

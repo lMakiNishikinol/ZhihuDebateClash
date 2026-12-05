@@ -23,34 +23,45 @@ const browser = await chromium.launch({ channel: 'chrome' })
 /* 桌面：换层、左栏两 tab、罗盘直达 */
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 await page.goto(url(room), { waitUntil: 'networkidle' })
-await page.waitForTimeout(2600)
-
-await page.locator('a:text-matches("展开 \\\\d+ 个子观点")').first().click()
-await page.waitForTimeout(1200)
-ok('展开子观点进第 2 层', path(page.url()) === `${room}/v1`, path(page.url()))
-ok('第 2 层显示子观点标签', (await page.getByText(/第 2 层 · .+ 的子观点/).count()) > 0)
-
-await page.locator('a:text-matches("上一层")').first().click()
-await page.waitForTimeout(1200)
-ok('上一层回到第 1 层', path(page.url()) === room, path(page.url()))
-
+const archive = page.locator('#room-archive')
+await archive.getByRole('heading', { name: '本桌观点总览' }).waitFor()
+const seats = page.getByRole('button', { name: /选择观点：/ })
+ok(
+  '进入议题时三席未预选',
+  (await seats.count()) === 3 && (await page.locator('li[data-active="true"]').count()) === 0,
+)
+await page.getByRole('button', { name: '选择观点：先工作' }).click()
+await archive.getByRole('heading', { name: '先工作' }).waitFor()
+ok('点击中间席位只换档案', path(page.url()) === room)
+await page.getByRole('button', { name: '子观点树' }).click()
+await page.getByRole('button', { name: /^视情况\s*1$/ }).click()
+await archive.getByRole('heading', { name: '视情况' }).waitFor()
+ok('子观点树只选观点', path(page.url()) === room)
+await page.getByRole('button', { name: '观点罗盘' }).click()
+await page.getByRole('link', { name: /^优先考研，/ }).click()
+await archive.getByRole('heading', { name: '优先考研 · 子观点总览' }).waitFor()
+ok('罗盘进入主观点分支并显示总览', path(page.url()) === room + '/v1')
+await page.getByRole('button', { name: '选择观点：学历门槛' }).click()
+await archive.getByRole('heading', { name: '学历门槛' }).waitFor()
+ok(
+  '子观点档案与席位同时切换',
+  (await page.getByRole('button', { name: '选择观点：学历门槛' }).getAttribute('aria-pressed')) ===
+    'true',
+)
 await page.getByRole('tab', { name: '看山对话' }).click()
-await page.waitForTimeout(300)
-ok('看山对话可打开', (await page.locator('#kanshan-input').count()) === 1)
-await page.getByRole('tab', { name: '查看观点' }).click()
-await page.waitForTimeout(300)
-ok('切回查看观点', (await page.locator('#room-archive h2').count()) === 1)
-
-const center = page.locator('#room-nav g[role="link"]').first()
-await center.click()
-await page.waitForTimeout(1000)
-ok('点罗盘中心回议题全景', path(page.url()) === room, path(page.url()))
-
-const sector = page.locator('#room-nav path[role="link"]').first()
-const href = decodeURIComponent((await sector.getAttribute('data-href')) ?? '')
-await sector.click()
-await page.waitForTimeout(1000)
-ok('罗盘色块直达该层', path(page.url()) === href, path(page.url()))
+ok('选择席位后可打开看山对话', (await page.locator('#kanshan-input').count()) === 1)
+await page.getByRole('link', { name: /回到议题全景/ }).click()
+await archive.getByRole('heading', { name: '本桌观点总览' }).waitFor()
+const childSector = page.getByRole('link', { name: /^实践反馈，/ })
+const childBounds = await childSector.boundingBox()
+if (!childBounds) throw new Error('子观点扇区没有渲染')
+// 环形扇区的矩形中心落在内圈，点击外环的弧线内侧。
+await childSector.click({ position: { x: childBounds.width / 2, y: childBounds.height - 8 } })
+await archive.getByRole('heading', { name: '实践反馈' }).waitFor()
+ok(
+  '罗盘直达另一分支的指定子观点',
+  path(page.url()) === room + '/v2' && new URL(page.url()).search === '?seat=sv2',
+)
 await page.close()
 
 /* 窄屏：抽屉、遮罩、Esc */

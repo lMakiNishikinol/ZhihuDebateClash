@@ -63,7 +63,6 @@ export function useRoomAnalysis(
     mode,
     depth,
     focus,
-    archiveViewpoint: focus ?? viewpoints[0],
     errorCopy: toErrorCopy(error),
     progressView: toProgressView(progress),
     submitQuery,

@@ -1,9 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
-import { NavLink, useParams } from 'react-router'
+import { useCallback, useState } from 'react'
+import { NavLink, useLocation, useParams } from 'react-router'
+import { getZhihuLoginUrl } from '@/api/auth'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
 import { KanshanChat } from '@/components/KanshanChat/KanshanChat'
 import { evidenceOf } from '@/utils/evidence'
+import { firstSentence, sourcesOfSubViewpoints } from '@/utils/roundtableViewModel'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
 import { BookOpen, Compass } from 'lucide-react'
@@ -14,7 +16,7 @@ import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
 import { useRoomPanels } from '@/hooks/useRoomPanels'
-import { useTopicStageLabel, useTopicStore } from '@/stores/topic/useTopicStore'
+import { useTopicStageLabel } from '@/stores/topic/useTopicStore'
 
 import styles from './RoomPage.module.css'
 
@@ -30,46 +32,50 @@ import styles from './RoomPage.module.css'
  * - `Compass`：观点罗盘。
  */
 export function RoomPage() {
-  const { topicId, viewpointId } = useParams()
-  const query = useRoomQuery(topicId)
+  const { viewpointId } = useParams()
+  const location = useLocation()
+  const query = useRoomQuery(location.pathname)
   useDocumentTitle(query)
   // 分析阶段文案统一从 store 读，页面不再自己维护一份映射
   const stageLabel = useTopicStageLabel()
 
   const view = useRoomView()
-  const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
-    useRoomAnalysis(query, viewpointId, view)
+  const { mode, depth, focus, errorCopy, progressView, submitQuery, cancel } = useRoomAnalysis(
+    query,
+    viewpointId,
+    view,
+  )
   const seats = useRoomSeats(focus, view?.viewpoints)
   const basePath = `/topic/${encodeURIComponent(query)}`
-  const speakerIndex = Math.max(
-    0,
-    archiveViewpoint ? (view?.viewpoints ?? []).indexOf(archiveViewpoint) : 0,
-  )
-  const speakerSrc = KANSHAN_GIFS[speakerIndex % KANSHAN_GIFS.length]
   const panels = useRoomPanels()
-  const { showArchive, toggleArchive } = panels
-  const recommendations = useTopicStore((state) => state.recommendations)
-  const tableIndex = Math.max(
-    1,
-    (recommendations?.items ?? []).findIndex((item) => item.title === query) + 1,
-  )
-  const archiveSources = useMemo(() => {
-    if (!archiveViewpoint) return []
-    const merged = archiveViewpoint.subViewpoints.flatMap((sub) => [
-      ...sub.sources,
-      ...sub.arguments.flatMap((argument) => argument.sources),
-    ])
-    return [...new Map(merged.map((source) => [source.id, source])).values()]
-  }, [archiveViewpoint])
-  const [pickedState, setPickedState] = useState<{ layer?: string; id: string } | null>(null)
-  const picked = pickedState && pickedState.layer === viewpointId ? pickedState.id : null
-  // 罗盘/子观点树里点一个观点：切选中，并且顺手把档案展开，保证点击一定有反馈
+  const { openArchive, toggleNav, compact } = panels
+  const [selection, setSelection] = useState<{ locationKey: string; id: string | null }>()
+  const routeSeat = new URLSearchParams(location.search).get('seat')
+  const selectedId = selection?.locationKey === location.key ? selection.id : routeSeat
+  const activeSeat = seats.find((seat) => seat.id === selectedId)
+  const archiveTab = activeSeat ? panels.archiveTab : 'view'
+  const archiveSub = focus?.subViewpoints.find((sub) => sub.id === activeSeat?.id)
+  const archiveViewpoint = focus
+    ? undefined
+    : view?.viewpoints.find((item) => item.id === activeSeat?.id)
+  const archiveSources = archiveSub
+    ? sourcesOfSubViewpoints([archiveSub])
+    : (archiveViewpoint?.sources ?? [])
+  const speakerIndex = seats.findIndex((seat) => seat.id === activeSeat?.id)
+  const speakerSrc = KANSHAN_GIFS[Math.max(speakerIndex, 0) % KANSHAN_GIFS.length]
   const pick = useCallback(
-    (id: string) => {
-      setPickedState({ layer: viewpointId, id })
-      if (!showArchive) toggleArchive()
+    (id: string | null) => {
+      setSelection({ locationKey: location.key, id })
+      openArchive()
     },
-    [viewpointId, showArchive, toggleArchive],
+    [location.key, openArchive],
+  )
+  const onCompassNavigate = useCallback(
+    (hasSeat: boolean) => {
+      if (hasSeat) openArchive()
+      else if (compact) toggleNav()
+    },
+    [compact, openArchive, toggleNav],
   )
   const navRoot = {
     id: 'root',
@@ -82,7 +88,7 @@ export function RoomPage() {
       children: viewpoint.subViewpoints.map((sub) => ({
         id: sub.id,
         label: sub.label,
-        evidence: evidenceOf(sub.sources.length),
+        evidence: evidenceOf(sourcesOfSubViewpoints([sub]).length),
         children: [] as never[],
       })),
     })),
@@ -103,20 +109,15 @@ export function RoomPage() {
         </nav>
         <span className={styles.roomBrand}>
           {APP_NAME}
-          <small>ROUND TABLE</small>
+          <small>观点圆桌</small>
         </span>
       </header>
 
       <div className={styles.crumbs}>
-        <NavLink
-          className={styles.crumbUp}
-          to={depth > 1 ? `/topic/${encodeURIComponent(query)}` : '/'}
-        >
-          ↑ {depth > 1 ? '上一层' : '大厅'}
+        <NavLink className={styles.crumbUp} to="/">
+          ↑ 大厅
         </NavLink>
-        <NavLink className={styles.crumbLink} to="/">
-          {query}
-        </NavLink>
+        <span className={styles.crumbLink}>{query}</span>
         {focus ? (
           <>
             <span className={styles.crumbSep} aria-hidden="true">
@@ -140,16 +141,23 @@ export function RoomPage() {
         <section className={styles.errorBox} role="alert">
           <h1 className={styles.stageTitle}>{query}</h1>
           <p className={styles.errorTitle}>{errorCopy.title}</p>
+          {errorCopy.hint ? <p className={styles.errorHint}>{errorCopy.hint}</p> : null}
           <div className={styles.errorActions}>
+            {errorCopy.action === 'retry' ? (
+              <Button onClick={() => submitQuery(query)}>重新提交</Button>
+            ) : null}
+            {errorCopy.action === 'login' ? (
+              <Button asChild>
+                <a href={getZhihuLoginUrl()}>登录知乎</a>
+              </Button>
+            ) : null}
             <Button
-              onClick={() => {
-                submitQuery(query)
-              }}
+              asChild
+              variant={
+                errorCopy.action === 'retry' || errorCopy.action === 'login' ? 'outline' : 'default'
+              }
             >
-              重新提交
-            </Button>
-            <Button asChild variant="outline">
-              <NavLink to="/">回到大厅</NavLink>
+              <NavLink to={'/ask?q=' + encodeURIComponent(query)}>修改问题</NavLink>
             </Button>
           </div>
         </section>
@@ -173,7 +181,7 @@ export function RoomPage() {
             />
           ) : null}
 
-          {panels.showArchive && archiveViewpoint ? (
+          {panels.showArchive ? (
             <aside id="room-archive" className={styles.archive} aria-label="观点档案">
               <button
                 className={styles.archiveClose}
@@ -187,8 +195,8 @@ export function RoomPage() {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={panels.archiveTab === 'view'}
-                  data-active={panels.archiveTab === 'view' ? 'true' : undefined}
+                  aria-selected={archiveTab === 'view'}
+                  data-active={archiveTab === 'view' ? 'true' : undefined}
                   onClick={() => panels.setArchiveTab('view')}
                 >
                   查看观点
@@ -196,55 +204,64 @@ export function RoomPage() {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={panels.archiveTab === 'chat'}
-                  data-active={panels.archiveTab === 'chat' ? 'true' : undefined}
+                  aria-selected={archiveTab === 'chat'}
+                  disabled={!activeSeat}
+                  data-active={archiveTab === 'chat' ? 'true' : undefined}
                   onClick={() => panels.setArchiveTab('chat')}
                 >
                   看山对话
                 </button>
               </div>
 
-              {panels.archiveTab === 'chat' ? (
-                <KanshanChat key={query} topic={query} viewpointLabel={archiveViewpoint.label} />
-              ) : (
+              {archiveTab === 'chat' && activeSeat ? (
+                <KanshanChat key={query} topic={query} viewpointLabel={activeSeat.label} />
+              ) : activeSeat ? (
                 <>
                   <p className={styles.archiveLayer}>
-                    {focus ? `第 ${depth} 层 · ${focus.label} 的子观点` : `第 ${depth} 层 / 主观点`}
+                    {focus ? focus.label + '的子观点' : '主观点'}
                   </p>
-                  <h2 className={styles.archiveTitle}>{archiveViewpoint.headline}</h2>
-                  <p className={styles.archiveBody}>{archiveViewpoint.summary}</p>
-
+                  <h2 className={styles.archiveTitle} aria-live="polite">
+                    {activeSeat.label}
+                  </h2>
+                  <p className={styles.archiveBody}>
+                    {archiveSub?.summary ?? archiveViewpoint?.summary}
+                  </p>
                   <div className={styles.speaker}>
-                    {focus ? (
-                      <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
-                    ) : (
-                      <NavLink
-                        className={styles.speakerLink}
-                        to={`${basePath}/${archiveViewpoint.id}`}
-                        aria-label={`查看观点：${archiveViewpoint.label}`}
-                      >
-                        <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
-                      </NavLink>
-                    )}
+                    <SpeakerFace src={speakerSrc} label={activeSeat.label} />
                   </div>
-
                   <div className={styles.archiveSection}>
-                    <h3 className={styles.archiveSectionTitle}>原文与上下文</h3>
-                    <SourceList sources={archiveSources} emptyHint="这条归还没有可核查的来源。" />
+                    <h3 className={styles.archiveSectionTitle}>来源与摘要</h3>
+                    <SourceList sources={archiveSources} />
                   </div>
-
-                  {!focus && archiveViewpoint.subViewpoints.length > 0 ? (
-                    <Button asChild variant="outline" className={styles.archiveAction}>
-                      <NavLink to={`/topic/${encodeURIComponent(query)}/${archiveViewpoint.id}`}>
-                        进入这个观点的下一层 →
-                      </NavLink>
-                    </Button>
-                  ) : null}
-                  {focus ? (
-                    <Button asChild variant="outline" className={styles.archiveAction}>
-                      <NavLink to={`/topic/${encodeURIComponent(query)}`}>← 回到主观点</NavLink>
-                    </Button>
-                  ) : null}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={styles.archiveAction}
+                    onClick={() => pick(null)}
+                  >
+                    返回本层总览
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <h2 className={styles.archiveTitle}>
+                    {focus ? focus.label + ' · 子观点总览' : '本桌观点总览'}
+                  </h2>
+                  {focus?.summary ? <p className={styles.archiveBody}>{focus.summary}</p> : null}
+                  {seats.length ? (
+                    <ul className={styles.archiveSeats}>
+                      {seats.map((seat) => (
+                        <li key={seat.id}>
+                          <Button type="button" variant="ghost" onClick={() => pick(seat.id)}>
+                            <strong>{seat.label}</strong>
+                            <span>{firstSentence(seat.bubble)}</span>
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={styles.archiveBody}>这一层还没有可查看的观点。</p>
+                  )}
                 </>
               )}
             </aside>
@@ -254,11 +271,9 @@ export function RoomPage() {
             containerRef={parallax.ref}
             query={query}
             seats={seats}
-            basePath={`/topic/${encodeURIComponent(query)}`}
-            focusId={focus ? viewpointId : undefined}
             depth={depth}
-            activeId={picked ?? focus?.id ?? null}
-            tableIndex={tableIndex}
+            activeId={activeSeat?.id}
+            onSelect={pick}
             summary={view.summary}
             mode={view.mode}
           />
@@ -267,8 +282,10 @@ export function RoomPage() {
             <DiscussionNav
               className={styles.navDrawer}
               root={navRoot}
-              selectedId={picked ?? focus?.id ?? null}
+              selectedId={activeSeat?.id ?? null}
+              focusId={focus?.id}
               onSelect={pick}
+              onNavigate={onCompassNavigate}
               basePath={basePath}
               onClose={panels.toggleNav}
             />
@@ -286,18 +303,24 @@ export function RoomPage() {
         onClick={panels.toggleArchive}
       >
         <BookOpen aria-hidden="true" size={18} />
+        <span className={styles.panelToggleLabel} aria-hidden="true">
+          档案
+        </span>
       </button>
       <button
         type="button"
         className={styles.panelToggle}
         data-side="right"
         data-on={panels.showNav ? 'on' : 'off'}
-        aria-label="讨论导航"
+        aria-label="讨论罗盘"
         aria-expanded={panels.showNav}
         aria-controls="room-nav"
         onClick={panels.toggleNav}
       >
         <Compass aria-hidden="true" size={18} />
+        <span className={styles.panelToggleLabel} aria-hidden="true">
+          罗盘
+        </span>
       </button>
     </div>
   )
@@ -318,7 +341,7 @@ function SpeakerFace({ src, label }: { src: string; label: string }) {
       />
       <div className={styles.speakerText}>
         <b>{label}</b>
-        <span>当前观点的讲述者</span>
+        <span>当前席位</span>
       </div>
     </>
   )

@@ -5,6 +5,8 @@
   min-height: 0;
   border-left: 1px solid var(--room-line);
   background: color-mix(in oklab, var(--room-panel-2) 55%, var(--room-bg));
+  background: var(--room-panel);
+  scrollbar-color: var(--room-line) transparent;
 }
 
 .heading {
@@ -87,18 +89,18 @@
 
 .sector {
   cursor: pointer;
-  fill: var(--evidence, var(--room-line));
+  fill: color-mix(in oklab, var(--evidence, var(--room-line)) 42%, var(--room-panel));
   stroke: var(--room-bg);
-  stroke-width: 1.2;
-  opacity: 0.78;
+  stroke-width: 2;
+  opacity: 1;
   transition:
-    opacity 200ms ease,
+    fill 220ms ease,
     stroke 200ms ease;
 }
 
 .sector:hover,
 .sector[data-active='true'] {
-  opacity: 1;
+  fill: color-mix(in oklab, var(--evidence, var(--room-line)) 78%, var(--room-panel));
   stroke: var(--room-gold-soft);
   stroke-width: 3;
 }
@@ -140,6 +142,13 @@
 .tools button:hover {
   border-color: var(--room-gold);
   color: var(--room-gold);
+}
+
+.compassHint {
+  margin: 0;
+  color: var(--room-ink-soft);
+  font-size: 12px;
+  text-align: center;
 }
 
 .legend {
@@ -198,8 +207,13 @@
   cursor: pointer;
 }
 
-.treeLine button:hover {
+.treeLine button:enabled:hover {
   background: color-mix(in oklab, var(--room-line) 40%, transparent);
+}
+
+.treeLine button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .treeLine button[data-current='true'] {
@@ -233,7 +247,7 @@
   padding-top: 12px;
   border-top: 1px solid var(--room-line);
   color: var(--room-ink-soft);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .branchList {
@@ -241,8 +255,12 @@
   gap: 8px;
 }
 
-.branchList :is(a, button) {
+.branchList button {
+  height: auto;
+  white-space: normal;
   display: grid;
+  justify-content: stretch;
+  justify-items: start;
   gap: 2px;
   padding: 10px 12px;
   transition:
@@ -250,7 +268,7 @@
     border-color var(--ease-out-spring),
     background var(--ease-out-spring);
   border: 1px solid var(--room-line);
-  border-radius: 8px;
+  border-radius: 4px;
   background: color-mix(in oklab, var(--room-panel-2) 70%, transparent);
   color: var(--room-ink);
   font: inherit;
@@ -258,20 +276,20 @@
   cursor: pointer;
 }
 
-.branchList :is(a, button):hover {
+.branchList button:hover {
   background: color-mix(in oklab, var(--room-panel-2) 88%, transparent);
   border-color: color-mix(in oklab, var(--room-gold) 72%, transparent);
   transform: translateY(-1px);
 }
 
-.branchList :is(a, button)[data-current='true'] {
+.branchList button[data-current='true'] {
+  background: var(--room-selected);
   border-color: var(--room-gold);
-  box-shadow: inset 3px 0 0 var(--room-gold);
 }
 
 .branchList small {
-  color: var(--room-ink-soft);
   font-size: 10px;
+  color: var(--evidence, var(--room-ink-soft));
 }
 
 .branchList b {

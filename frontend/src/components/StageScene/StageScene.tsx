@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { NavLink } from 'react-router'
+import { Button } from '@/components/ui/Button/Button'
 import type { AnalysisMode } from '@/api/roundtable/types'
 import { AnalysisModeBadge } from '@/components/AnalysisModeBadge/AnalysisModeBadge'
 import { KANSHAN_GIFS } from '@/constants/app'
@@ -20,15 +20,10 @@ interface StageSceneProps {
   containerRef: React.RefObject<HTMLDivElement | null>
   query: string
   seats: StageSeat[]
-  /** 议题的地址前缀，用于拼第 2 层链接 */
-  basePath: string
-  /** 当前处在第 2 层时的观点 id */
-  focusId?: string
   depth: number
   /** 当前选中的观点 id，用于舞台上高亮 */
   activeId?: string | null
-  /** 这张桌在大厅里的序号，对应原型左上角的 TABLE NN */
-  tableIndex?: number
+  onSelect: (id: string) => void
   /** 议题级 AI 归纳；渲染时必须自带「AI 归纳」标注 */
   summary?: string
   /** 本次分析来源，必须一眼可辨 */
@@ -47,10 +42,8 @@ export const StageScene = memo(function StageScene({
   containerRef,
   query,
   seats,
-  basePath,
-  focusId,
   activeId = null,
-  tableIndex = 1,
+  onSelect,
   depth = 1,
   summary,
   mode,
@@ -64,9 +57,6 @@ export const StageScene = memo(function StageScene({
         <i className={styles.lampCone} />
       </span>
 
-      <span className={styles.sceneLabel} aria-hidden="true">
-        灯下圆桌 / TABLE {String(tableIndex).padStart(2, '0')}
-      </span>
       <span className={styles.rays} aria-hidden="true" />
       <span className={styles.dust} aria-hidden="true" />
 
@@ -99,9 +89,12 @@ export const StageScene = memo(function StageScene({
               <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
                 {seat.bubble}
               </p>
-              <NavLink
+              <Button
+                type="button"
+                variant="ghost"
                 className={styles.dog}
-                to={focusId ? `${basePath}/${focusId}` : `${basePath}/${seat.id}`}
+                onClick={() => onSelect(seat.id)}
+                aria-pressed={seat.id === activeId}
                 aria-label={`选择观点：${seat.label}`}
               >
                 <img
@@ -114,11 +107,9 @@ export const StageScene = memo(function StageScene({
                   decoding="async"
                 />
                 <span className={styles.dogName}>{seat.label}</span>
-              </NavLink>
+              </Button>
               {seat.childCount > 0 ? (
-                <NavLink className={styles.expand} to={`${basePath}/${seat.id}`}>
-                  展开 {seat.childCount} 个子观点
-                </NavLink>
+                <span className={styles.expand}>{seat.childCount} 个子观点</span>
               ) : null}
             </li>
           ))}

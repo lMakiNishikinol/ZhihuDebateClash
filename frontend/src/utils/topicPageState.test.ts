@@ -72,7 +72,7 @@ describe('toErrorCopy', () => {
   })
 
   it('高频错误码给出下一步动作', () => {
-    expect(toErrorCopy(new ApiError('NO_ZHIHU_RESULTS', '没搜到')).action).toBe('retry')
+    expect(toErrorCopy(new ApiError('NO_ZHIHU_RESULTS', '没搜到')).action).toBe('edit')
     expect(toErrorCopy(new ApiError('ZHIHU_RATE_LIMITED', '限流')).action).toBe('wait')
     expect(toErrorCopy(new ApiError('ZHIHU_NOT_CONFIGURED', '未配置')).action).toBe('none')
     expect(toErrorCopy(new ApiError('ZHIHU_SESSION_EXPIRED', '过期')).action).toBe('login')

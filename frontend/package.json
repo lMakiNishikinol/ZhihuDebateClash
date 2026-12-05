@@ -21,7 +21,8 @@
     "verify:page": "node scripts/verify-page.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "smoke:interactions": "node scripts/smoke-interactions.mjs",
-    "audit:a11y": "node scripts/audit-a11y.mjs"
+    "audit:a11y": "node scripts/audit-a11y.mjs",
+    "test:integration": "node scripts/test-integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

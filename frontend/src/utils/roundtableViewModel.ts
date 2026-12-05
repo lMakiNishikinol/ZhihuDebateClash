@@ -63,6 +63,14 @@ export interface SubViewpointView {
   confidence: number
 }
 
+export function sourcesOfSubViewpoints(subViewpoints: SubViewpointView[]): SourceRef[] {
+  const sources = subViewpoints.flatMap((sub) => [
+    ...sub.sources,
+    ...sub.arguments.flatMap((argument) => argument.sources),
+  ])
+  return [...new Map(sources.map((source) => [source.id, source])).values()]
+}
+
 export interface ViewpointView {
   id: string
   label: string
@@ -74,6 +82,7 @@ export interface ViewpointView {
   subViewpoints: SubViewpointView[]
   /** 该观点下所有去重来源的条数，供「N 条依据」这类文案使用 */
   sourceCount: number
+  sources: SourceRef[]
   confidence: number
 }
 
@@ -131,7 +140,7 @@ export function sourceRefOf(source: Source): SourceRef {
 }
 
 /** 取第一句作为总览卡片标题，避免长段落挤爆卡片 */
-function firstSentence(text: string, maxLength = 40): string {
+export function firstSentence(text: string, maxLength = 40): string {
   const trimmed = text.trim()
   const match = trimmed.match(/^[^。！？.!?\n]+/)
   const sentence = match ? match[0] : trimmed
@@ -230,6 +239,7 @@ function toViewpointView(
     headline: firstSentence(viewpoint.summary),
     subViewpoints,
     sourceCount: usedIds.size,
+    sources: [...usedIds].map((id) => sourceMap.get(id)!),
     confidence: viewpoint.confidence,
   }
 }

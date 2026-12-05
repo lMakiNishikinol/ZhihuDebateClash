@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/Button/Button'
 import type { ProgressView } from '@/utils/roundtableViewModel'
 import styles from './AnalysisLoading.module.css'
@@ -16,7 +17,7 @@ interface AnalysisLoadingProps {
 /**
  * 分析进行中的右侧面板。
  *
- * 「已收集 N / M 条来源」只在收集来源的阶段展示，避免让用户误以为条数是完成百分比；
+ * 「已找到 N / M 条来源」只在收集来源的阶段展示，避免让用户误以为条数是完成百分比；
  * 进入 `analyzing` 阶段后改为不确定态动画。
  */
 export function AnalysisLoading({ query, stageLabel, progress, onCancel }: AnalysisLoadingProps) {
@@ -25,8 +26,6 @@ export function AnalysisLoading({ query, stageLabel, progress, onCancel }: Analy
 
   return (
     <div className={styles.panel} aria-live="polite" aria-busy="true">
-      <p className={styles.eyebrow}>ROUND TABLE / CONNECTING</p>
-
       <div className={styles.orbit} aria-hidden="true">
         <span className={styles.ring} data-ring="1" />
         <span className={styles.ring} data-ring="2" />
@@ -35,13 +34,7 @@ export function AnalysisLoading({ query, stageLabel, progress, onCancel }: Analy
         <span className={styles.core} />
       </div>
 
-      <h1 className={styles.title}>
-        正在把这个问题
-        <br />
-        <em>放上圆桌。</em>
-      </h1>
-
-      <p className={styles.stage}>{stageLabel ?? '正在准备圆桌'}</p>
+      <h1 className={styles.title}>{stageLabel ?? '正在准备圆桌'}</h1>
 
       <blockquote className={styles.query}>{query}</blockquote>
 
@@ -53,15 +46,20 @@ export function AnalysisLoading({ query, stageLabel, progress, onCancel }: Analy
         <span className={styles.bar} style={showCount ? { width: `${ratio * 100}%` } : undefined} />
       </div>
 
-      <p className={styles.meta}>
-        {showCount
-          ? `已收集 ${progress.collected} / 目标 ${progress.target} 条来源`
-          : 'SETTING THE TABLE'}
-      </p>
+      {showCount ? (
+        <p className={styles.meta}>{`已收集 ${progress.collected} / ${progress.target} 条来源`}</p>
+      ) : null}
 
       {onCancel ? (
-        <Button variant="ghost" size="sm" onClick={onCancel}>
-          停止这次分析
+        <Button asChild variant="ghost" size="sm">
+          <NavLink
+            to={'/ask?q=' + encodeURIComponent(query)}
+            onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onCancel()
+            }}
+          >
+            取消并返回提问
+          </NavLink>
         </Button>
       ) : null}
     </div>

@@ -103,7 +103,7 @@ describe('圆桌递进路由', () => {
 
     // 议题列表为空，但长廊与提问入口都还在，用户不至于卡死
     expect(await screen.findByRole('heading', { level: 1, name: '走进观点的大厅' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /说说你想问的/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /带个问题来/ })).toBeTruthy()
     expect(await screen.findByRole('alert')).toBeTruthy()
   })
 
@@ -122,56 +122,69 @@ describe('圆桌递进路由', () => {
   it('提问页可以直接提交一个问题', async () => {
     renderAt('/ask')
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: '把你想问的，放上圆桌' }),
-    ).toBeTruthy()
-    expect(screen.getByLabelText('争议性问题')).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: '你想聊什么？' })).toBeTruthy()
+    expect(screen.getByLabelText('问题或知乎链接')).toBeTruthy()
   })
 
-  it('房间第 1 层用同一个问题重新分析，并给出展开子观点的入口', async () => {
-    renderAt(`/topic/${encodeURIComponent(QUERY)}`)
-
-    expect(await screen.findByRole('heading', { level: 1, name: QUERY })).toBeTruthy()
-    expect(screen.getByRole('complementary', { name: '观点档案' })).toBeTruthy()
-    expect(screen.getByRole('complementary', { name: '观点导航' })).toBeTruthy()
-    expect(screen.getAllByRole('link', { name: /展开 \d+ 个子观点/ }).length).toBeGreaterThan(0)
+  it('进入房间先呈现全部主观点，点席位只打开自己的档案', async () => {
+    const room = '/topic/' + encodeURIComponent(QUERY)
+    const router = renderAt(room)
+    expect(await screen.findByRole('heading', { name: '本桌观点总览' })).toBeTruthy()
+    const seats = screen.getAllByRole('button', { name: /选择观点：/ })
+    expect(seats).toHaveLength(3)
+    expect(seats.every((seat) => seat.getAttribute('aria-pressed') === 'false')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: '选择观点：先工作' }))
+    expect(await screen.findByRole('heading', { name: '先工作' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe(room)
     expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
   })
 
-  it('点罗盘色块会直接换到那一层，档案跟着切', async () => {
-    const router = renderAt(`/topic/${encodeURIComponent(QUERY)}`)
-    await screen.findByRole('heading', { level: 1, name: QUERY })
-
-    // 色块现在是链接语义：点了就换层，不再只是高亮
-    const sectors = screen.getAllByRole('link', { name: /，/ })
-    expect(sectors.length).toBeGreaterThan(0)
-    fireEvent.click(sectors[0]!)
-
-    expect(await screen.findByText(/第 2 层 · .+ 的子观点/)).toBeTruthy()
-    expect(decodeURIComponent(router.state.location.pathname)).toBe(`/topic/${QUERY}/v1`)
-    // 左栏跟着换成这一层的观点
-    expect(screen.getByRole('complementary', { name: '观点档案' })).toBeTruthy()
+  it('罗盘进入主观点分支时显示子观点总览', async () => {
+    const room = '/topic/' + encodeURIComponent(QUERY)
+    const router = renderAt(room)
+    await screen.findByRole('heading', { name: '本桌观点总览' })
+    fireEvent.click(screen.getByRole('link', { name: /^优先考研，/ }))
+    expect(await screen.findByRole('heading', { name: '优先考研 · 子观点总览' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe(room + '/v1')
   })
 
-  it('左栏讲述者与右栏观点列表都是链接，点了能直接换观点', async () => {
-    renderAt(`/topic/${encodeURIComponent(QUERY)}`)
-    await screen.findByRole('heading', { level: 1, name: QUERY })
-
-    // 左栏：讲述者头像 + 观点名整块可点，指向这个观点自己那一层
-    const speaker = await screen.findByRole('link', { name: /查看观点：/ })
-    expect(speaker.getAttribute('href')).toBe(`/topic/${encodeURIComponent(QUERY)}/v1`)
-
-    // 右栏：当前桌的观点每条都是链接，不用先选中再翻
-    const branches = screen.getAllByRole('link', { name: /进入观点：/ })
-    expect(branches.length).toBeGreaterThan(0)
-    expect(branches[0]!.getAttribute('href')).toMatch(/^\/topic\/[^/]+\/[^/]+$/)
+  it('同层树节点与右栏列表只选观点', async () => {
+    const room = '/topic/' + encodeURIComponent(QUERY)
+    const router = renderAt(room)
+    await screen.findByRole('heading', { name: '本桌观点总览' })
+    fireEvent.click(screen.getByRole('button', { name: '查看档案：视情况' }))
+    expect(await screen.findByRole('heading', { name: '视情况' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '子观点树' }))
+    fireEvent.click(screen.getByRole('button', { name: /^先工作\s*1$/ }))
+    expect(await screen.findByRole('heading', { name: '先工作' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe(room)
   })
 
-  it('第 2 层换入子观点，并能退回主观点', async () => {
-    renderAt(`/topic/${encodeURIComponent(QUERY)}/v1`)
-
-    expect(await screen.findByText(/第 2 层 · .+ 的子观点/)).toBeTruthy()
-    expect(screen.getByRole('link', { name: '← 回到主观点' })).toBeTruthy()
+  it('罗盘直达非首个子观点，随后仍能在原地选择另一席', async () => {
+    const initial = succeededJob(QUERY)
+    const branch = initial.result.viewpoints[1]!
+    const firstChild = branch.subViewpoints[0]!
+    const secondChild = { ...firstChild, id: 'second-sub', label: '行业机会' }
+    api.createAnalysisJob.mockResolvedValue({
+      ...initial,
+      result: {
+        ...initial.result,
+        viewpoints: initial.result.viewpoints.map((item) =>
+          item.id === branch.id ? { ...item, subViewpoints: [firstChild, secondChild] } : item,
+        ),
+      },
+    })
+    const room = '/topic/' + encodeURIComponent(QUERY)
+    const router = renderAt(room)
+    await screen.findByRole('heading', { name: '本桌观点总览' })
+    fireEvent.click(screen.getByRole('link', { name: /^行业机会，/ }))
+    expect(await screen.findByRole('heading', { name: '行业机会' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe(room + '/v2')
+    expect(router.state.location.search).toBe('?seat=second-sub')
+    const location = router.state.location
+    fireEvent.click(screen.getByRole('button', { name: '选择观点：实践反馈' }))
+    expect(await screen.findByRole('heading', { name: '实践反馈' })).toBeTruthy()
+    expect(router.state.location).toBe(location)
   })
 
   it('窄屏下两侧栏默认收起，点开一个另一边让位', async () => {
@@ -198,7 +211,7 @@ describe('圆桌递进路由', () => {
       fireEvent.click(screen.getByRole('button', { name: '观点档案' }))
       expect(await screen.findByRole('complementary', { name: '观点档案' })).toBeTruthy()
 
-      fireEvent.click(screen.getByRole('button', { name: '讨论导航' }))
+      fireEvent.click(screen.getByRole('button', { name: '讨论罗盘' }))
       expect(await screen.findByRole('complementary', { name: '观点导航' })).toBeTruthy()
       expect(screen.queryByRole('complementary', { name: '观点档案' })).toBeNull()
     } finally {
@@ -211,8 +224,9 @@ describe('圆桌递进路由', () => {
     renderAt(`/topic/${encodeURIComponent(QUERY)}`)
     await screen.findByRole('heading', { level: 1, name: QUERY })
 
+    fireEvent.click(screen.getByRole('button', { name: '选择观点：先工作' }))
     fireEvent.click(screen.getByRole('tab', { name: '看山对话' }))
-    const input = await screen.findByLabelText('对看山说')
+    const input = await screen.findByLabelText('写下追问')
     fireEvent.change(input, { target: { value: '依据是什么？' } })
     fireEvent.click(screen.getByRole('button', { name: '发送' }))
 
@@ -220,7 +234,7 @@ describe('圆桌递进路由', () => {
     expect(window.sessionStorage.getItem(`kanshan-chat:${QUERY}`)).toContain('依据是什么')
 
     fireEvent.click(screen.getByRole('tab', { name: '查看观点' }))
-    expect(screen.queryByLabelText('对看山说')).toBeNull()
+    expect(screen.queryByLabelText('写下追问')).toBeNull()
   })
 
   it('罗盘中心点一下回到议题全景（第 1 层）', async () => {
@@ -231,7 +245,7 @@ describe('圆桌递进路由', () => {
     expect(decodeURIComponent(center.getAttribute('data-href') ?? '')).toBe(`/topic/${QUERY}`)
 
     fireEvent.click(center)
-    expect(await screen.findByRole('heading', { level: 1, name: QUERY })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: '本桌观点总览' })).toBeTruthy()
     expect(decodeURIComponent(router.state.location.pathname)).toBe(`/topic/${QUERY}`)
   })
 

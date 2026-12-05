@@ -14,13 +14,9 @@ interface SourceListProps {
  * 来源列表。
  *
  * 每条都给出可点击的知乎原文与展示域名；摘要是归纳内容，
- * 因此标题明确写「归为依据」，不冒充作者原话。
+ * 摘要与原文链接分别展示。
  */
-export function SourceList({
-  sources,
-  emptyHint = '这条归还没有可核查的来源。',
-  heading,
-}: SourceListProps) {
+export function SourceList({ sources, emptyHint = '暂无来源链接。', heading }: SourceListProps) {
   return (
     <div className={styles.wrapper}>
       {heading ? <h3 className={styles.heading}>{heading}</h3> : null}

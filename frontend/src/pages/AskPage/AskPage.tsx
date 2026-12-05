@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/Input/Input'
 import { APP_NAME } from '@/constants/app'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useTopicStore } from '@/stores/topic/useTopicStore'
+import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
+import { recommendationModeToOrigin } from '@/utils/dataOrigin'
 import styles from './AskPage.module.css'
 
 /**
@@ -47,7 +49,7 @@ export function AskPage() {
       <header className={styles.topbar}>
         <NavLink className={styles.brand} to="/">
           <strong className={styles.brandName}>{APP_NAME}</strong>
-          <span className={styles.brandSub}>ROUND TABLE</span>
+          <span className={styles.brandSub}>观点圆桌</span>
         </NavLink>
         <nav className={styles.nav} aria-label="主导航">
           <NavLink className={styles.navLink} to="/">
@@ -74,13 +76,12 @@ export function AskPage() {
           <span className={styles.motifSeat} />
         </div>
 
-        <p className={styles.eyebrow}>TABLE 00 / 空桌</p>
-        <h1 className={styles.title}>把你想问的，放上圆桌</h1>
-        <p className={styles.lead}>写下一个有争议的问题，或者贴上知乎链接。</p>
+        <h1 className={styles.title}>你想聊什么？</h1>
+        <p className={styles.lead}>写一个问题，或粘贴知乎链接。</p>
 
         <form className={styles.form} onSubmit={onSubmit}>
           <label className={styles.srOnly} htmlFor="question">
-            争议性问题
+            问题或知乎链接
           </label>
           <Input
             id="question"
@@ -109,7 +110,10 @@ export function AskPage() {
 
         {recommendations && recommendations.items.length > 0 ? (
           <div className={styles.candidates}>
-            <h2 className={styles.candidatesTitle}>或者，从这些议题开始</h2>
+            <div className={styles.candidatesHeading}>
+              <h2 className={styles.candidatesTitle}>也可以从这些问题开始</h2>
+              <DataSourceBadge origin={recommendationModeToOrigin(recommendations.mode)} />
+            </div>
             <ul className={styles.candidateList}>
               {recommendations.items.map((item) => (
                 <li key={item.title}>

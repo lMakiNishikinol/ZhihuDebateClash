@@ -32,6 +32,7 @@
   margin-inline: auto;
   color: var(--room-gold);
   font-family: var(--font-serif);
+  font-weight: 600;
   font-size: 20px;
   letter-spacing: 0.2em;
 }
@@ -111,7 +112,10 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border-right: 1px solid var(--room-line);
+  color: var(--room-ink);
+  background: var(--room-archive);
+  border-right: 1px solid var(--room-archive-line);
+  scrollbar-color: var(--room-archive-line) transparent;
 }
 
 .archiveClose {
@@ -133,17 +137,18 @@
 
 .archiveLayer {
   margin: 0;
-  color: var(--room-ink-soft);
+  color: var(--room-gold);
   font-size: 11px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.03em;
 }
 
 .archiveTitle {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 26px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.35;
+  text-wrap: pretty;
 }
 
 .archiveBody {
@@ -176,14 +181,17 @@
 .archiveSection {
   display: grid;
   gap: 8px;
+  --card: color-mix(in oklab, var(--room-archive) 85%, var(--room-gold));
+  --border: var(--room-archive-line);
+  --muted-foreground: var(--room-archive-ink);
 }
 
 .archiveSectionTitle {
   margin: 0;
-  color: var(--room-ink-soft);
-  font-size: 11px;
+  color: var(--room-archive-ink);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
 }
 
 .archiveAction {
@@ -261,27 +269,10 @@
   margin-left: 8px;
 }
 
-/* ==== 去 AI 味：颗粒、字阶 ==== */
-.stage::after,
-.archive::after,
-.nav::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.05;
-  pointer-events: none;
-  background-image: repeating-radial-gradient(
-    circle at 0 0,
-    var(--room-ink) 0 1px,
-    transparent 1px 3px
-  );
-  background-size: 3px 3px;
-}
 .archiveBody {
-  font-family: var(--font-serif);
+  color: var(--room-archive-ink);
   font-size: 14px;
-  line-height: 1.9;
+  line-height: 1.85;
 }
 @media (prefers-reduced-motion: reduce) {
 }
@@ -291,9 +282,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  background: color-mix(in oklab, var(--room-bg) 62%, transparent);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--room-bg);
 }
 .toggles button,
 .roomNav a,
@@ -376,33 +365,6 @@
 /* 光束变亮后标题区让位：压一层暗底 + 提亮说明文字，保证可读 */
 .stageTitle {
   text-shadow: 0 2px 18px color-mix(in oklab, black 55%, transparent);
-}
-
-/* ==== 进门推镜：从俯视滑到桌前（点击大厅桌子后的过渡）==== */
-.layout,
-.errorBox,
-[data-room] {
-  animation: dolly-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes dolly-in {
-  from {
-    transform: perspective(1600px) translateY(46px) scale(1.14) rotateX(6deg);
-    filter: blur(6px);
-    opacity: 0;
-  }
-  to {
-    transform: perspective(1600px) translateY(0) scale(1) rotateX(0);
-    filter: blur(0);
-    opacity: 1;
-  }
-}
-@keyframes light-up {
-  from {
-    filter: brightness(0.4);
-  }
-  to {
-    filter: brightness(1);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -563,13 +525,14 @@
     bottom: 0;
     z-index: 20;
     width: min(320px, 84vw);
-    background: var(--room-bg);
+    background: var(--room-panel);
     box-shadow: 0 0 48px color-mix(in oklab, var(--room-shadow) 72%, transparent);
   }
 
   .archive {
     left: 0;
-    border-right: 1px solid var(--room-line);
+    background: var(--room-archive);
+    border-right: 1px solid var(--room-archive-line);
   }
 
   .navDrawer {
@@ -627,7 +590,7 @@
   gap: 6px;
   padding: 3px 30px 3px 3px;
   margin-top: 4px;
-  background: color-mix(in oklab, var(--room-panel-2) 62%, transparent);
+  background: color-mix(in oklab, var(--room-archive-line) 24%, var(--room-archive));
   border: 1px solid color-mix(in oklab, var(--room-line) 76%, transparent);
   border-radius: 8px;
 }
@@ -666,7 +629,7 @@
   border-radius: 4px;
 }
 
-/* 左右下角的圆形图标开关：只画图标，名字给读屏 */
+/* 桌面保留图标，窄屏加短标签。 */
 .panelToggle {
   position: absolute;
   bottom: 20px;
@@ -716,9 +679,29 @@
   outline-offset: 3px;
 }
 
+.panelToggleLabel {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .panelToggle {
     bottom: 16px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    width: auto;
+    min-width: 44px;
+    padding-inline: 12px;
+    background: var(--room-panel-2);
+  }
+
+  .panelToggle[data-on='off'] {
+    opacity: 1;
+  }
+
+  .panelToggleLabel {
+    display: inline;
+    font-size: 12px;
   }
 
   .panelToggle[data-side='left'] {
@@ -728,4 +711,46 @@
   .panelToggle[data-side='right'] {
     right: 16px;
   }
+}
+
+.archiveSeats {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archiveSeats button {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  color: var(--room-archive-ink);
+  white-space: normal;
+  text-align: left;
+  border: 1px solid var(--room-archive-line);
+  border-radius: 4px;
+}
+
+.archiveSeats button:hover {
+  background: var(--room-selected);
+  border-color: var(--room-gold);
+}
+
+.archiveSeats strong {
+  font-weight: 600;
+  color: var(--room-gold-soft);
+}
+
+.archiveSeats span {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.archiveTabs button:disabled {
+  cursor: default;
+  opacity: 0.62;
 }
