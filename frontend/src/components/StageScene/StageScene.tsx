@@ -124,6 +124,8 @@ export const StageScene = memo(function StageScene({
 
       <span className={styles.vignette} aria-hidden="true" />
 
+      <span className={styles.grain} aria-hidden="true" />
+
       <div className={styles.sceneFooter} aria-hidden="true">
         <span>观点探索 / {depth}</span>
         <span>灯下圆桌</span>

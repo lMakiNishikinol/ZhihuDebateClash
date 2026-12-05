@@ -58,6 +58,7 @@ export function LobbyPage() {
       <div className={styles.corridor}>
         <span className={styles.carpet} aria-hidden="true" />
         <span className={styles.sconces} aria-hidden="true" />
+        <span className={styles.grain} aria-hidden="true" />
 
         <section className={styles.intro} aria-labelledby="hall-title">
           <p className={styles.eyebrow}>THE DISCUSSION HALL</p>

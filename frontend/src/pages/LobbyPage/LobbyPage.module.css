@@ -458,3 +458,14 @@
     transition: none;
   }
 }
+
+/* 胶片颗粒：暗部大渐变在 8bit 屏上会出条带，压一层噪点就平了 */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="180" height="180" filter="url(%23n)"/></svg>');
+  mix-blend-mode: overlay;
+  opacity: 0.045;
+}

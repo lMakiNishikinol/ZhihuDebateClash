@@ -62,3 +62,17 @@ npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v
 三页都在 `src/pages/` 下，舞台在 `src/components/StageScene/`，导航在 `src/components/DiscussionNav/`，
 颜色只走 `globals.css` 的 `--hall-*` / `--room-*` / `--evidence-*`，接口在 `src/api/roundtable/`。
 改完页面记得 `npm run verify:page`——没有截图与元素断言就不算改完。
+
+## 六、性能实测（生产构建 + `vite preview`，1440×900）
+
+| 页面 | FCP | DCL | DOM 节点 | 首屏图片 | 已传资源 |
+| --- | --- | --- | --- | --- | --- |
+| 大厅 `/` | 212ms | 127ms | 96 | 14 张（6 个看山文件，余为复用） | 811KB（几乎全是看山 WebP） |
+| 提问 `/ask` | 96ms | 60ms | 52 | 0 | 忽略不计 |
+| 房间 `/topic/:q` | 96ms | 54ms | 228 | 4 | 527KB |
+
+- 大厅首屏体积就是看山素材本身（6 个动画 WebP 合计 980KB），`loading="lazy"` 让一屏外的桌子延后加载；
+  桌子行再加 `content-visibility: auto`，滚出视口的子树连动画解码都省掉。
+- 房间页 DOM 228 个节点，其中罗盘 72 根刻度线是纯 SVG `<line>`，不参与布局计算以外的开销。
+- 页面之间是路由级 `React.lazy` 分包：`LobbyPage` / `AskPage` / `RoomPage` 各自 2–10KB（gzip）。
+
