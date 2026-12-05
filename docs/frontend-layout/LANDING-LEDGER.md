@@ -48,15 +48,15 @@
 ```bash
 cd Zhihu_hackathon/frontend
 npm run check          # tsc --noEmit + eslint --max-warnings 0 + prettier --check
-npm test               # 44 项（6 个文件）
-npm run build          # entry gzip 98KB / RoomPage 10KB
+npm test               # 45 项（6 个文件）
+npm run build          # entry gzip 98KB / RoomPage 11KB
 npm run check:bundle   # PASS（看山素材 6 个 980KB）
 npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v）
 ```
 
-- 截图：`frontend/artifacts/page-checks/<时间戳>/`
+- 截图：`frontend/artifacts/page-checks/<时间戳>/`（四条路由各一张，最后一次 `2026-12-05T04-04-29-972Z`）
 - 真接口联调：后端 `MOCK_MODE=true` 起在 8787，前端 `VITE_USE_MOCK_API=false` 跑 `/` 与 `/topic/...` 均 PASS
-- 响应式：1024×768、1280×800 三页横向溢出 0（`overflow` 实测）
+- 响应式：1440 / 1280 / 1024 / 900 / 768 五档，三页横向溢出均为 0（`overflow` 实测）；窄屏两侧栏是抽屉，默认收起
 - 事实口径：`MOCK_MODE=true` 的运行会用 `Mock 来源` 标注；联调时后端返回什么就渲染什么，不补假数据
 
 ## 五、一句话交接
