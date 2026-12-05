@@ -364,7 +364,7 @@
   stroke-width: 2;
 }
 
-/* 相关帖子位留空时的无字装饰：一条轨道，铺满栏宽，极淡 */
+/* 相关帖子位留空时的无字装饰：一条轨道，铺满栏宽，极淡，缓慢自转 */
 .ornament {
   display: grid;
   place-items: center;
@@ -379,4 +379,18 @@
   max-width: 300px;
   height: auto;
   aspect-ratio: 1;
+  transform-origin: 50% 50%;
+  animation: ornament-spin 120s linear infinite;
+}
+
+@keyframes ornament-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament svg {
+    animation: none;
+  }
 }
