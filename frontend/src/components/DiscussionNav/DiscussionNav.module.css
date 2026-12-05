@@ -285,3 +285,10 @@
     transition: none;
   }
 }
+
+/* 罗盘占满栏宽（原型就是满栏双环） */
+.compass {
+  width: 100%;
+  max-width: 270px;
+  margin: 4px auto 0;
+}

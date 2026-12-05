@@ -6,7 +6,7 @@ import { evidenceOf } from '@/utils/evidence'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
 import { Button } from '@/components/ui/Button/Button'
-import { APP_NAME } from '@/constants/app'
+import { APP_NAME, KANSHAN_GIFS } from '@/constants/app'
 import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
@@ -166,8 +166,24 @@ export function RoomPage() {
               <p className={styles.archiveBody}>{archiveViewpoint.summary}</p>
 
               <dl className={styles.speaker}>
-                <dt>讲述者</dt>
-                <dd>{archiveViewpoint.label}</dd>
+                <img
+                  className={styles.speakerAvatar}
+                  src={
+                    KANSHAN_GIFS[
+                      (archiveViewpoint ? (view?.viewpoints ?? []).indexOf(archiveViewpoint) : 0) %
+                        KANSHAN_GIFS.length
+                    ]
+                  }
+                  alt=""
+                  width={200}
+                  height={200}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className={styles.speakerText}>
+                  <b>{archiveViewpoint.label}</b>
+                  <span>当前观点的讲述者</span>
+                </div>
               </dl>
 
               <div className={styles.archiveSection}>

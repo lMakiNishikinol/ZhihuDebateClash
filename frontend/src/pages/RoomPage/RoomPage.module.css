@@ -1234,3 +1234,52 @@
   border-color: var(--room-gold);
   box-shadow: 0 10px 22px color-mix(in oklab, black 40%, transparent);
 }
+
+/* ==== 左栏排版：标题降到 22px 减少三行断行，讲述者改为头像行 ==== */
+.archiveTitle {
+  font-size: 22px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.speakerAvatar {
+  width: 46px;
+  height: 60px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px color-mix(in oklab, black 45%, transparent));
+}
+.speakerText {
+  display: grid;
+  gap: 2px;
+}
+.speakerText b {
+  color: var(--room-gold);
+  font-size: 14px;
+  font-weight: 500;
+}
+.speakerText span {
+  color: var(--room-ink-soft);
+  font-size: 11px;
+}
+.expand {
+  margin-top: 14px;
+}
+
+/* 桌子压低、收窄：让「展开子观点」整排露在桌沿之上 */
+.table {
+  bottom: 58px;
+  width: 58%;
+  max-width: 520px;
+  height: 124px;
+}
+.seats {
+  margin-bottom: -44px;
+}
+.floorLine {
+  display: none;
+}
