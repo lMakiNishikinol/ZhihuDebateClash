@@ -161,7 +161,7 @@ export function RoomPage() {
         <section className={styles.errorBox} role="alert">
           <h1 className={styles.stageTitle}>{query}</h1>
           <p className={styles.errorTitle}>{errorCopy.title}</p>
-          {errorCopy.hint ? <p className={styles.note}>{errorCopy.hint}</p> : null}
+          {errorCopy.hint ? <p className={styles.errorHint}>{errorCopy.hint}</p> : null}
           <div className={styles.errorActions}>
             <Button
               onClick={() => {

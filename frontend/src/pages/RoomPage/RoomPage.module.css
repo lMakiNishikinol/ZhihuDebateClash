@@ -204,9 +204,21 @@
 
 .errorBox {
   display: grid;
-  gap: 8px;
-  max-width: 720px;
-  padding: 40px;
+  flex: 1;
+  gap: 14px;
+  place-content: center;
+  justify-items: center;
+  height: calc(100dvh - 112px);
+  min-height: 0;
+  padding: 0 24px;
+  text-align: center;
+  background:
+    radial-gradient(
+      62% 44% at 50% -6%,
+      color-mix(in oklab, var(--room-beam) 10%, transparent),
+      transparent 64%
+    ),
+    var(--room-bg);
 }
 
 .errorTitle {
@@ -521,4 +533,26 @@
 .speakerLink:focus-visible {
   outline: 2px solid var(--room-gold);
   outline-offset: 2px;
+}
+
+.errorHint {
+  max-width: 440px;
+  margin: 0;
+  color: color-mix(in oklab, var(--room-ink-soft) 92%, transparent);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.errorTitle {
+  margin: 0;
+  color: var(--room-gold);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+
+.errorActions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
 }

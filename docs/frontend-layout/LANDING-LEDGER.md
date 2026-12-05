@@ -16,6 +16,7 @@
 | 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 左栏讲述者、右栏「当前桌的观点」每一条都是链接，直达该观点那一层；罗盘点色块 = 选中 + 展开左栏 |
 | 提问入口 | `RoomPage.tsx` | 左栏底部「就这个话题再问一句」→ `/ask?q=<当前议题>`，预填可改 |
 | 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
+| 错误与空态 | src/pages/RoomPage/RoomPage.module.css | 后端不可用/请求失败时同样是整屏居中：议题 + 错误标题 + 提示 + 「重新提交 / 回到大厅」；大厅降级为空桌与一句说明 |
 | 数据可信 | `src/components/SourceList/` `DataSourceBadge` `WarningBanner` | 来源列表可回溯到 url；Mock / 预制标 `Mock 来源`；AI 归纳提示走接口 `warnings` |
 | 依据层数 | `src/utils/evidence.ts` | `≥2 绿 / 1 金 / 0 灰`，只表达「依据充分度」，不叫可信度、不当正确率 |
 | 窄屏 | 三个页面 CSS | ≤1200 侧栏 264/288、舞台字号与看山一起收；1024×768 / 1280×800 横向溢出均为 0 |
