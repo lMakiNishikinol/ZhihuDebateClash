@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@/hooks/useTheme'
@@ -120,6 +120,21 @@ describe('圆桌递进路由', () => {
     expect(screen.getByRole('complementary', { name: '观点导航' })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /展开 \d+ 个子观点/ }).length).toBeGreaterThan(0)
     expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
+  })
+
+  it('在罗盘上点一个观点会选中它，并展开观点档案', async () => {
+    renderAt(`/topic/${encodeURIComponent(QUERY)}`)
+    await screen.findByRole('heading', { level: 1, name: QUERY })
+
+    // 先收起左栏，确认点色块能把它带回来（点击必须有可见反馈）
+    await fireEvent.click(screen.getByRole('button', { name: '观点档案' }))
+    expect(screen.queryByRole('complementary', { name: '观点档案' })).toBeNull()
+
+    const sector = screen.getAllByRole('button', { name: /，/ })[0]!
+    await fireEvent.click(sector)
+
+    expect(await screen.findByRole('complementary', { name: '观点档案' })).toBeTruthy()
+    expect(sector.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('第 2 层换入子观点，并能退回主观点', async () => {

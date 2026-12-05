@@ -12,11 +12,9 @@ export function useRoomPanels() {
   const [showArchive, setShowArchive] = useState(true)
   const [showNav, setShowNav] = useState(true)
   const [navTab, setNavTab] = useState<NavTab>('compass')
-  const [askOpen, setAskOpen] = useState(false)
 
   const toggleArchive = useCallback(() => setShowArchive((value) => !value), [])
   const toggleNav = useCallback(() => setShowNav((value) => !value), [])
-  const toggleAsk = useCallback(() => setAskOpen((value) => !value), [])
   const selectCompass = useCallback(() => setNavTab('compass'), [])
   const selectTree = useCallback(() => setNavTab('tree'), [])
 
@@ -26,10 +24,8 @@ export function useRoomPanels() {
       showArchive,
       showNav,
       navTab,
-      askOpen,
       toggleArchive,
       toggleNav,
-      toggleAsk,
       selectCompass,
       selectTree,
     }),
@@ -37,10 +33,8 @@ export function useRoomPanels() {
       showArchive,
       showNav,
       navTab,
-      askOpen,
       toggleArchive,
       toggleNav,
-      toggleAsk,
       selectCompass,
       selectTree,
     ],

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button/Button'
 import { Input } from '@/components/ui/Input/Input'
 import { APP_NAME } from '@/constants/app'
@@ -13,7 +13,9 @@ import styles from './AskPage.module.css'
  * 由房间页发起真实分析；空输入时按钮不可用，不弹提示。
  */
 export function AskPage() {
-  const [draft, setDraft] = useState('')
+  const [params] = useSearchParams()
+  // 从圆桌页「就这个话题再问一句」带过来的问题，先填进输入框，用户可以改
+  const [draft, setDraft] = useState(() => params.get('q')?.slice(0, 300) ?? '')
   const recommendations = useTopicStore((state) => state.recommendations)
   const isLoading = useTopicStore((state) => state.isLoadingRecommendations)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)

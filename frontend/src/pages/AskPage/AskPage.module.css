@@ -96,6 +96,14 @@
     0 20px 34px color-mix(in oklab, var(--hall-wall-deep) 74%, transparent);
 }
 
+.motifTable::after {
+  position: absolute;
+  inset: 26%;
+  content: '';
+  border: 1px solid color-mix(in oklab, var(--hall-gold) 30%, transparent);
+  border-radius: 50%;
+}
+
 .motifSeat {
   position: absolute;
   bottom: -20px;

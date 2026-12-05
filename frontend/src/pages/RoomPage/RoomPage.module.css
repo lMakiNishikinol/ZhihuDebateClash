@@ -153,12 +153,12 @@
 }
 
 .speaker {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--room-line);
-  border-radius: 8px;
+  padding: 12px 0 0;
+  border-top: 1px solid color-mix(in oklab, var(--room-line) 72%, transparent);
 }
 
 .speaker dt {
@@ -193,12 +193,6 @@
   color: var(--room-gold);
 }
 
-.archiveNote {
-  margin: auto 0 0;
-  color: var(--room-ink-soft);
-  font-size: 11px;
-}
-
 .stageTitle {
   margin: 0;
   font-family: var(--font-serif);
@@ -206,184 +200,6 @@
   font-weight: 400;
   line-height: 1.3;
   text-align: center;
-}
-
-.stageHint {
-  margin: 0;
-  color: var(--room-ink-soft);
-  font-size: 12px;
-  text-align: center;
-}
-
-.bubbleTag {
-  color: var(--room-ink-soft);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-
-.nav {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border-left: 1px solid var(--room-line);
-}
-
-.navTabs {
-  display: flex;
-  gap: 6px;
-}
-
-.navTab {
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--room-line);
-  border-radius: 6px;
-  background: none;
-  color: var(--room-ink-soft);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.navTab[aria-selected='true'] {
-  border-color: var(--room-gold);
-  color: var(--room-gold);
-}
-
-.compass {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-
-.compassSvg {
-  width: 100%;
-  max-width: 220px;
-  transition: transform 200ms ease;
-}
-
-.compassControls {
-  display: flex;
-  gap: 6px;
-}
-
-.compassControls button {
-  min-width: 34px;
-  height: 28px;
-  border: 1px solid var(--room-line);
-  border-radius: 5px;
-  background: none;
-  color: var(--room-ink-soft);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.compassControls button:hover {
-  border-color: var(--room-gold);
-  color: var(--room-gold);
-}
-
-.legend {
-  display: grid;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--room-ink-soft);
-  font-size: 11px;
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--evidence, var(--room-line));
-}
-
-.legendNote {
-  margin: 0;
-  color: var(--room-ink-soft);
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-.tree {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.treeLink {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--room-line);
-  border-radius: 6px;
-  color: var(--room-ink);
-  font-size: 12px;
-  text-decoration: none;
-}
-
-.treeLink span {
-  color: var(--room-ink-soft);
-}
-
-.treeLink:hover {
-  border-color: var(--room-gold);
-}
-
-.navList {
-  display: grid;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.navListTitle {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  color: var(--room-ink-soft);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-.navList ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.navItem {
-  display: grid;
-  gap: 2px;
-  padding: 8px 10px;
-  border: 1px solid var(--room-line);
-  border-radius: 6px;
-}
-
-.navItemLabel {
-  color: var(--room-ink);
-  font-size: 12px;
-}
-
-.navItemMeta {
-  color: var(--room-ink-soft);
-  font-size: 10px;
 }
 
 .errorBox {
@@ -412,9 +228,6 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .compassSvg {
-    transition: none;
-  }
 }
 
 @media (max-width: 80rem){
@@ -430,10 +243,6 @@
     border: 0;
     border-top: 1px solid var(--room-line);
   }
-
-  .seats {
-    flex-wrap: wrap;
-  }
 }
 .askButton {
   min-height: 46px;
@@ -446,23 +255,6 @@
 }
 .askButton:hover {
   background: var(--room-gold-soft);
-}
-.askPanel {
-  padding: 10px 12px;
-  border: 1px solid var(--room-gold);
-  border-radius: 8px;
-  color: var(--room-ink);
-  font-size: 12px;
-  line-height: 1.7;
-}
-.askPanel p {
-  margin: 0;
-}
-.archiveNote {
-  margin-top: 8px;
-}
-.compassSvg {
-  max-width: 100%;
 }
 .crumbs > div {
   margin-left: 8px;
@@ -485,24 +277,12 @@
   );
   background-size: 3px 3px;
 }
-.stageHint {
-  font-size: 14px;
-  line-height: 1.7;
-}
 .archiveBody {
   font-family: var(--font-serif);
   font-size: 14px;
   line-height: 1.9;
 }
 @media (prefers-reduced-motion: reduce){
-  .dogImg {
-    filter: none;
-  }
-}
-/* 罗盘扇区加缝隙与描边，单色时也读得清边界 */
-.compassSvg path {
-  stroke: var(--room-bg);
-  stroke-width: 1.5;
 }
 
 /* ==== 苹果味：磨砂材质、8pt 节奏、44px 触控目标、弹性曲线 ==== */
@@ -525,10 +305,6 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-}
-.compassControls button {
-  min-width: 44px;
-  height: 44px;
 }
 .expand,
 .archiveAction,
@@ -572,10 +348,6 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .rays,
-  .dust {
-    animation: none;
-  }
   .lamp,
   .rays,
   .seats,
@@ -586,12 +358,6 @@
   .askButton {
     transition: none;
     transform: none;
-  }
-  .seats {
-    transform: none;
-  }
-  .table {
-    transform: translateX(-50%);
   }
 }
 @keyframes rays-breathe {
@@ -609,10 +375,6 @@
 /* 光束变亮后标题区让位：压一层暗底 + 提亮说明文字，保证可读 */
 .stageTitle {
   text-shadow: 0 2px 18px color-mix(in oklab, black 55%, transparent);
-}
-.stageHint {
-  color: color-mix(in oklab, var(--room-ink) 78%, transparent);
-  text-shadow: 0 1px 6px color-mix(in oklab, black 65%, transparent);
 }
 
 /* ==== 进门推镜：从俯视滑到桌前（点击大厅桌子后的过渡）==== */
@@ -642,40 +404,12 @@
   }
 }
 
-/* 罗盘扇区可点 */
-.compassSlice {
-  cursor: pointer;
-  transition:
-    opacity 200ms ease,
-    stroke-width 200ms ease;
-}
-.compassSlice:hover {
-  opacity: 0.92;
-}
-.compassSlice:focus-visible {
-  outline: none;
-  stroke: var(--room-gold-soft);
-  stroke-width: 3;
-}
-
 @media (prefers-reduced-motion: reduce){
   .layout,
   .errorBox,
   .stage {
     animation: none;
   }
-}
-
-/* ==== 罗盘：去掉选中后的浏览器方框 ==== */
-.sector:focus,
-.sector:focus-visible {
-  outline: none;
-  stroke: var(--room-gold-soft);
-  stroke-width: 3;
-  filter: brightness(1.18);
-}
-.compass svg :focus {
-  outline: none;
 }
 
 /* ==== 整屏房间：三栏各自滚动，页面不滚（原型 calc(100dvh-120px)）==== */
@@ -698,9 +432,6 @@
 .crumbs {
   flex: none;
 }
-.navTab {
-  min-height: 44px;
-}
 
 /* ==== 左栏排版：标题降到 22px 减少三行断行，讲述者改为头像行 ==== */
 .archiveTitle {
@@ -710,9 +441,11 @@
 }
 .speaker {
   display: flex;
-  align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid color-mix(in oklab, var(--room-line) 72%, transparent);
 }
 .speakerAvatar {
   width: 46px;

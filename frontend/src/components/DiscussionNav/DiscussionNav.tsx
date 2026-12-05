@@ -154,7 +154,7 @@ export const DiscussionNav = memo(function DiscussionNav({
                 <i data-evidence="missing" /> 待补充
               </span>
             </div>
-            <p className={styles.note}>浅金描边是选中观点，点击色块可切换。</p>
+            <p className={styles.note}>点色块选中观点，左侧档案会跟着换。</p>
           </>
         ) : (
           <div className={styles.tree}>

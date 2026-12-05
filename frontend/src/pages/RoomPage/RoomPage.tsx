@@ -34,6 +34,8 @@ export function RoomPage() {
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
     useRoomAnalysis(query, viewpointId, view)
   const seats = useRoomSeats(focus, view?.viewpoints)
+  const panels = useRoomPanels()
+  const { showArchive, toggleArchive } = panels
   const recommendations = useTopicStore((state) => state.recommendations)
   const tableIndex = Math.max(
     1,
@@ -49,9 +51,13 @@ export function RoomPage() {
   }, [archiveViewpoint])
   const [pickedState, setPickedState] = useState<{ layer?: string; id: string } | null>(null)
   const picked = pickedState && pickedState.layer === viewpointId ? pickedState.id : null
-  const setPicked = useCallback(
-    (id: string) => setPickedState({ layer: viewpointId, id }),
-    [viewpointId],
+  // 罗盘/子观点树里点一个观点：切选中，并且顺手把档案展开，保证点击一定有反馈
+  const pick = useCallback(
+    (id: string) => {
+      setPickedState({ layer: viewpointId, id })
+      if (!showArchive) toggleArchive()
+    },
+    [viewpointId, showArchive, toggleArchive],
   )
   const navRoot = {
     id: 'root',
@@ -70,8 +76,6 @@ export function RoomPage() {
     })),
   }
 
-  const panels = useRoomPanels()
-  const toggleArchive = panels.toggleArchive
   const openArchive = useCallback(() => toggleArchive(), [toggleArchive])
   const parallax = usePointerParallax()
 
@@ -226,21 +230,9 @@ export function RoomPage() {
                 </Button>
               ) : null}
 
-              <Button
-                className={styles.askButton}
-                onClick={panels.toggleAsk}
-                aria-expanded={panels.askOpen}
-              >
-                {panels.askOpen ? '收起询问' : '向这只看山询问'}
+              <Button asChild className={styles.askButton}>
+                <NavLink to={`/ask?q=${encodeURIComponent(query)}`}>就这个话题再问一句</NavLink>
               </Button>
-              {panels.askOpen ? (
-                <div className={styles.askPanel} role="status">
-                  <p>
-                    这里会是和「{archiveViewpoint.label}
-                    」的对话。模型接口还没接，所以现在只有这句说明。
-                  </p>
-                </div>
-              ) : null}
             </aside>
           ) : null}
 
@@ -260,7 +252,7 @@ export function RoomPage() {
             <DiscussionNav
               root={navRoot}
               selectedId={picked ?? focus?.id ?? null}
-              onSelect={setPicked}
+              onSelect={pick}
               onClose={panels.toggleNav}
             />
           ) : null}
