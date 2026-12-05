@@ -1,7 +1,15 @@
+/* 舞台：吊灯在上、问题居中、看山围桌；窄屏改成沿桌沿的两列座位。 */
+
 .stage {
+  /* 桌面露出的高度：座位靠桌面底边落座，不压到桌面 */
+  --table-band: clamp(52px, 10vh, 96px);
+  --head-pad: clamp(44px, 11vh, 152px);
+  --table-h: clamp(300px, 44vh, 440px);
+
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: clamp(440px, 68dvh, 820px);
   overflow: hidden;
   isolation: isolate;
   background:
@@ -51,9 +59,10 @@
   pointer-events: none;
 }
 
+/* 灯绳跟着标题上边距收放，矮屏时灯整体退到上沿，不压标题 */
 .lampCord {
   width: 1px;
-  height: 74px;
+  height: clamp(16px, calc(var(--head-pad) * 0.46), 74px);
   background: linear-gradient(
     180deg,
     transparent,
@@ -62,8 +71,8 @@
 }
 
 .lampShade {
-  width: 92px;
-  height: 30px;
+  width: clamp(64px, 7vw, 92px);
+  height: clamp(22px, 2.4vw, 30px);
   border-radius: 46px 46px 8px 8px;
   background: linear-gradient(
     180deg,
@@ -76,7 +85,7 @@
 }
 
 .lampBulb {
-  width: 44px;
+  width: clamp(32px, 3.4vw, 44px);
   height: 9px;
   margin-top: -4px;
   border-radius: 50%;
@@ -89,9 +98,9 @@
 
 .lampCone {
   position: absolute;
-  top: 104px;
-  width: 560px;
-  height: 460px;
+  top: clamp(52px, calc(var(--head-pad) * 0.72), 104px);
+  width: min(560px, 76vw);
+  height: clamp(280px, 52vh, 460px);
   background: linear-gradient(
     180deg,
     color-mix(in oklab, var(--room-beam) 26%, transparent),
@@ -102,6 +111,13 @@
   mask-image: radial-gradient(ellipse at 50% 18%, var(--room-ink), transparent 72%);
   opacity: 0.7;
   animation: lamp-on 670ms var(--ease-out-spring) both;
+}
+
+/* 矮屏（横屏手机、贴边窗口）：吊灯让位给标题，只留一层天光 */
+@media (max-height: 560px) {
+  .lamp {
+    display: none;
+  }
 }
 
 /* ── 光与尘 ─────────────────────────────────────────── */
@@ -176,7 +192,7 @@
 .stageHead {
   position: relative;
   z-index: 3;
-  padding: 152px 40px 0;
+  padding: var(--head-pad) clamp(16px, 4vw, 40px) 0;
   text-align: center;
 }
 
@@ -191,40 +207,27 @@
   color: color-mix(in oklab, var(--room-ink-soft) 82%, transparent);
 }
 
-.inlineAction {
-  padding: 0;
-  font: inherit;
-  letter-spacing: 0.12em;
-  color: var(--room-gold);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid color-mix(in oklab, var(--room-gold) 40%, transparent);
-}
-
-.inlineAction:hover {
-  color: var(--room-gold-soft);
-}
-
 .stageTitle {
-  max-width: 780px;
-  margin: 16px auto 0;
-  font-size: clamp(22px, 2.65vw, 38px);
+  max-width: 24ch;
+  margin: 14px auto 0;
+  font-size: clamp(20px, 2.55vw, 38px);
   font-family: var(--font-serif);
   font-weight: 600;
   line-height: 1.36;
   letter-spacing: 0.01em;
   color: var(--room-ink);
+  text-shadow: 0 2px 18px color-mix(in oklab, black 55%, transparent);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .stageSummary {
-  max-width: 660px;
-  margin: 14px auto 0;
+  max-width: 62ch;
+  margin: 12px auto 0;
   color: color-mix(in oklab, var(--room-ink-soft) 94%, transparent);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.85;
+  font-size: clamp(13px, 0.95vw, 14px);
+  line-height: 1.8;
   text-wrap: pretty;
 }
 
@@ -241,56 +244,42 @@
   border-radius: 3px;
 }
 
-/* ── 桌面场景 ───────────────────────────────────────── */
+/* ── 桌边 ───────────────────────────────────────────── */
 
+/* 座位在正常流里：内容多就往下长，矮屏在舞台内部滚动，不再被裁 */
 .stageFloor {
   position: relative;
-  flex: 1;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  margin-top: auto;
+  padding: 0 clamp(12px, 3vw, 40px) var(--table-band);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: color-mix(in oklab, var(--room-gold) 34%, transparent) transparent;
 }
 
 .seats {
-  position: absolute;
-  right: 0;
-  bottom: 128px;
-  left: 0;
-  z-index: 3;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: clamp(8px, 1.6vw, 22px);
   align-items: end;
   justify-content: center;
-  margin: 0;
-  padding: 0 32px;
+  width: 100%;
+  max-width: 1180px;
+  margin: auto auto 0;
+  padding: 12px 0 0;
   list-style: none;
 }
 
-/* 一层只有一个人时，他是这一层的全部内容，给他更宽的座位 */
+/* 一层只有一两个人时，别让他们被拉成整行的大块 */
 .seats[data-count='1'] {
   grid-auto-columns: minmax(0, 360px);
-  padding: 0 40px;
 }
 
 .seats[data-count='2'] {
-  grid-auto-columns: minmax(0, 210px);
-  padding: 0 40px;
-}
-
-/* 一个人的一层：让他坐得靠前一点，话说得完整一点 */
-.seats[data-count='1'] .dogImg {
-  width: 188px;
-}
-
-.seats[data-count='1'] .bubble {
-  max-width: 360px;
-  font-size: 13px;
-  line-height: 1.75;
-}
-
-.seats[data-count='2'] .dogImg {
-  width: 158px;
+  grid-auto-columns: minmax(0, 260px);
 }
 
 .seat {
@@ -302,46 +291,80 @@
   min-width: 0;
 }
 
+/* 选中的席位落一圈暖光，和罗盘的暖金描边对得上 */
+.seat[data-active='true']::before {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  width: 132%;
+  height: 84px;
+  content: '';
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    color-mix(in oklab, var(--room-gold) 20%, transparent),
+    transparent 70%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 .bubble {
+  position: relative;
   width: 100%;
-  max-width: 208px;
-  max-height: 7.2rem;
-  min-height: 62px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: color-mix(in oklab, var(--room-gold) 40%, transparent) transparent;
-  scrollbar-width: thin;
+  max-width: 220px;
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px 12px 9px;
   font-size: 13px;
   font-weight: 500;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--room-ink);
   text-align: left;
   background: var(--room-panel);
   border: 1px solid var(--room-line);
-  border-radius: 5px;
+  border-radius: 6px;
   box-shadow: 0 8px 20px color-mix(in oklab, var(--room-shadow) 28%, transparent);
   transition:
     background-color 260ms ease,
-    border-color 260ms ease;
+    border-color 260ms ease,
+    box-shadow 260ms ease;
 }
 
-.seat::after {
+/* 指向看山的话锋，让气泡落在桌边而不是浮在半空 */
+.bubble::after {
   position: absolute;
-  bottom: 26px;
+  bottom: -5px;
   left: 50%;
-  width: 108px;
-  height: 16px;
+  width: 8px;
+  height: 8px;
   content: '';
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklab, var(--room-shadow) 78%, transparent),
-    transparent 100%
-  );
-  filter: blur(5px);
-  transform: translateX(-50%);
-  pointer-events: none;
+  background: inherit;
+  border-right: 1px solid var(--room-line);
+  border-bottom: 1px solid var(--room-line);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.bubbleMeta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 7px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--room-ink-soft) 88%, transparent);
+}
+
+.bubbleMeta::before {
+  width: 6px;
+  height: 6px;
+  content: '';
+  background: var(--evidence);
+  border-radius: 50%;
+}
+
+.seats[data-count='1'] .bubble {
+  max-width: 380px;
 }
 
 .dog {
@@ -353,6 +376,7 @@
   align-items: center;
   min-width: 0;
   max-width: 100%;
+  min-height: 44px;
   height: auto;
   padding: 0;
   white-space: normal;
@@ -360,7 +384,7 @@
 }
 
 .dogImg {
-  width: clamp(96px, 10vw, 140px);
+  width: clamp(72px, 8.6vw, 140px);
   height: auto;
   filter: drop-shadow(0 16px 16px color-mix(in oklab, var(--room-shadow) 58%, transparent));
   transition:
@@ -368,21 +392,31 @@
     filter var(--ease-out-spring);
 }
 
+.seats[data-count='1'] .dogImg {
+  width: clamp(96px, 12vw, 188px);
+}
+
+.seats[data-count='2'] .dogImg {
+  width: clamp(88px, 10vw, 158px);
+}
+
 .dog:hover {
   background: transparent;
 }
 
-.dog:hover .dogImg {
-  transform: translateY(-4px);
-  filter: drop-shadow(0 20px 20px color-mix(in oklab, var(--room-shadow) 62%, transparent))
-    brightness(1.06);
+@media (hover: hover) {
+  .dog:hover .dogImg {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 20px 20px color-mix(in oklab, var(--room-shadow) 62%, transparent))
+      brightness(1.06);
+  }
 }
 
 .dogName {
   max-width: 100%;
   overflow-wrap: anywhere;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   color: var(--room-ink);
   background: color-mix(in oklab, var(--room-panel-2) 90%, transparent);
@@ -400,6 +434,10 @@
   box-shadow: 0 10px 24px color-mix(in oklab, var(--room-shadow) 45%, transparent);
 }
 
+.seat[data-active='true'] .bubble::after {
+  border-color: var(--room-gold);
+}
+
 .seat[data-active='true'] .dogName {
   color: var(--room-shadow);
   background: var(--room-gold);
@@ -408,21 +446,16 @@
 
 .expand {
   margin-top: 2px;
-  white-space: nowrap;
-  padding: 6px 12px;
+  padding: 4px 10px;
   font-size: 11px;
   letter-spacing: 0.04em;
+  white-space: nowrap;
   color: var(--room-ink-soft);
-  border: 1px solid transparent;
 }
 
 .note {
-  position: absolute;
-  right: 32px;
-  bottom: 210px;
-  left: 32px;
-  z-index: 3;
-  margin: 0;
+  margin: auto;
+  padding: 24px 8px;
   font-size: 13px;
   color: var(--room-ink-soft);
   text-align: center;
@@ -431,7 +464,7 @@
 @keyframes layer-in {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.9) rotate(7deg);
+    transform: translateY(18px) scale(0.94);
   }
 
   to {
@@ -440,25 +473,9 @@
   }
 }
 
-@keyframes layer-back {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.88) rotate(-7deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* 换层：座位像桌面转了一下，重新落座；往深处走与退回用相反方向 */
+/* 换层：座位像桌面转了一下，重新落座 */
 .seats {
-  animation: layer-in 560ms var(--ease-out-spring) both;
-}
-
-.seats[data-depth='1'] {
-  animation-name: layer-back;
+  animation: layer-in 520ms var(--ease-out-spring) both;
 }
 
 /* ── 桌子：占据前景下缘，只露上弧 ────────────────────── */
@@ -466,10 +483,10 @@
 .table {
   position: absolute;
   right: -20%;
-  bottom: -344px;
+  bottom: calc(var(--table-band) - var(--table-h));
   left: -20%;
   z-index: 2;
-  height: 440px;
+  height: var(--table-h);
   border-radius: 50%;
   background:
     radial-gradient(
@@ -495,74 +512,6 @@
     color-mix(in oklab, var(--room-shadow) 30%, transparent),
     transparent 68%
   );
-}
-
-.floor {
-  display: none;
-}
-
-.floorLine {
-  display: none;
-}
-
-/* ── 降级 ───────────────────────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-  .dust,
-  .seats {
-    animation: none;
-  }
-
-  .dogImg,
-  .expand {
-    transition: none;
-  }
-}
-
-@media (max-width: 1200px) {
-  .stageHead {
-    padding-top: 116px;
-  }
-
-  .stageTitle {
-    max-width: 92%;
-    font-size: clamp(18px, 1.9vw, 24px);
-  }
-
-  .seats {
-    bottom: 100px;
-    gap: 10px;
-    padding: 0 16px;
-  }
-
-  .bubble {
-    padding: 8px 10px;
-    font-size: 11px;
-    line-height: 1.6;
-  }
-
-  .dogImg {
-    width: clamp(72px, 8vw, 116px);
-  }
-
-  .dogName,
-  .expand {
-    font-size: 10.5px;
-  }
-
-  .expand {
-    padding: 5px 8px;
-  }
-}
-
-@media (max-width: 1180px) {
-  .stageHead {
-    padding-top: 128px;
-  }
-
-  .seats {
-    bottom: 112px;
-  }
 }
 
 /* 胶片颗粒：暗部大渐变在 8bit 屏上会出条带，压一层噪点就平了 */
@@ -599,10 +548,110 @@
   }
 }
 
+/* ── 窄屏：两列落座，气泡可读 ───────────────────────── */
+
+@media (max-width: 640px) {
+  .stage {
+    --table-band: 56px;
+    --head-pad: clamp(36px, 9vh, 88px);
+  }
+
+  .stageTitle {
+    max-width: 26ch;
+    font-size: clamp(19px, 5.4vw, 24px);
+  }
+
+  .stageSummary {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .stageFloor {
+    padding-inline: 14px;
+  }
+
+  .seats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+    padding-top: 16px;
+  }
+
+  /* 奇数个观点时，最后一个占满一行，收窄居中，像独自坐在桌头 */
+  .seats > .seat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 220px);
+  }
+
+  .seats[data-count='1'],
+  .seats[data-count='2'] {
+    grid-auto-columns: auto;
+  }
+
+  .bubble,
+  .seats[data-count='1'] .bubble {
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .dogImg,
+  .seats[data-count='1'] .dogImg,
+  .seats[data-count='2'] .dogImg {
+    width: clamp(64px, 20vw, 92px);
+  }
+
+  .seat::before {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .dust,
+  .seats,
   .lampBulb,
   .lampCone,
   .rays {
     animation: none;
+  }
+
+  .dogImg {
+    transition: none;
+  }
+
+  .dog:hover .dogImg {
+    transform: none;
+  }
+}
+
+/* 手机再收一档：首屏尽量把问题、摘要和全部席位一起交代完 */
+@media (max-width: 640px) {
+  .stage {
+    --head-pad: 26px;
+    --table-band: 56px;
+  }
+
+  .stageTitle {
+    margin-top: 10px;
+  }
+
+  .stageSummary {
+    margin-top: 10px;
+  }
+
+  .seats {
+    row-gap: 10px;
+    padding-top: 12px;
+  }
+
+  .dogImg,
+  .seats[data-count='1'] .dogImg,
+  .seats[data-count='2'] .dogImg {
+    width: clamp(60px, 18vw, 84px);
+  }
+
+  .expand {
+    padding-block: 2px;
   }
 }

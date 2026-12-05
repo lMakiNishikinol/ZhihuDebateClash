@@ -88,6 +88,9 @@ export const StageScene = memo(function StageScene({
             >
               <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
                 {seat.bubble}
+                <span className={styles.bubbleMeta}>
+                  {seat.sourceCount > 0 ? `${seat.sourceCount} 条来源` : '暂无来源'}
+                </span>
               </p>
               <Button
                 type="button"
