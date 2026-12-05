@@ -61,8 +61,17 @@ export function AskPage() {
         </nav>
       </header>
 
+      <span className={styles.floor} aria-hidden="true" />
+      <span className={styles.glow} aria-hidden="true" />
+      <span className={styles.dust} aria-hidden="true" />
+
       <section className={styles.content}>
         <div className={styles.motif} aria-hidden="true">
+          <span className={styles.motifPendant}>
+            <i className={styles.motifCord} />
+            <i className={styles.motifShade} />
+            <i className={styles.motifCone} />
+          </span>
           <span className={styles.motifTable} />
           <span className={styles.motifSeat} />
         </div>

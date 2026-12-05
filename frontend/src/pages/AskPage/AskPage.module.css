@@ -12,6 +12,93 @@
     var(--hall-wall-deep);
 }
 
+/* 与大厅同款：地砖、天光、浮尘 */
+.floor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--hall-line) 92%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--hall-line) 92%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 132px,
+    132px 100%;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--hall-ink) 18%,
+    var(--hall-ink) 74%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--hall-ink) 18%,
+    var(--hall-ink) 74%,
+    transparent 96%
+  );
+  opacity: 0.42;
+}
+
+.glow {
+  position: fixed;
+  top: -14vh;
+  left: 50%;
+  z-index: 0;
+  width: 90vw;
+  height: 60vh;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 50% at 50% 38%,
+    color-mix(in oklab, var(--hall-gold) 10%, transparent),
+    transparent 72%
+  );
+  transform: translateX(-50%);
+}
+
+.dust {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      1.4px 1.4px at 22% 30%,
+      color-mix(in oklab, var(--hall-gold) 46%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.1px 1.1px at 68% 46%,
+      color-mix(in oklab, var(--hall-gold) 34%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.6px 1.6px at 42% 68%,
+      color-mix(in oklab, var(--hall-gold) 38%, transparent),
+      transparent 60%
+    );
+  opacity: 0.7;
+  animation: ask-drift 30s linear infinite;
+}
+
+@keyframes ask-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 6px, 0);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: translate3d(-8px, -12px, 0);
+    opacity: 0.85;
+  }
+}
+
 .topbar {
   position: sticky;
   top: 0;
@@ -291,5 +378,63 @@
 @media (max-width: 900px) {
   .steps {
     display: none;
+  }
+}
+
+/* 空桌头顶的一盏小灯：灯绳、灯罩，光落在桌面上 */
+.motifPendant {
+  position: absolute;
+  top: -132px;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%);
+}
+
+.motifCord {
+  display: block;
+  width: 1px;
+  height: 92px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--hall-line) 100%, transparent)
+  );
+}
+
+.motifCone {
+  position: absolute;
+  top: 100px;
+  width: 130px;
+  height: 120px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 14%, transparent),
+    transparent 86%
+  );
+  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
+  filter: blur(9px);
+  opacity: 0.65;
+}
+
+.motifShade {
+  display: block;
+  width: 34px;
+  height: 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 34%, var(--hall-wall)),
+    color-mix(in oklab, var(--hall-wall-deep) 88%, var(--hall-gold))
+  );
+  border-radius: 18px 18px 3px 3px;
+  box-shadow:
+    inset 0 -2px 4px color-mix(in oklab, var(--hall-gold) 50%, transparent),
+    0 16px 40px color-mix(in oklab, var(--hall-gold) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust {
+    animation: none;
   }
 }
