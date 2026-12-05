@@ -19,7 +19,7 @@
 | 错误与空态 | src/pages/RoomPage/RoomPage.module.css | 后端不可用/请求失败时同样是整屏居中：议题 + 错误标题 + 提示 + 「重新提交 / 回到大厅」；大厅降级为空桌与一句说明 |
 | 数据可信 | `src/components/SourceList/` `DataSourceBadge` `WarningBanner` | 来源列表可回溯到 url；Mock / 预制标 `Mock 来源`；AI 归纳提示走接口 `warnings` |
 | 依据层数 | `src/utils/evidence.ts` | `≥2 绿 / 1 金 / 0 灰`，只表达「依据充分度」，不叫可信度、不当正确率 |
-| 窄屏 | 三个页面 CSS + src/hooks/useRoomPanels.ts | ≤1200 侧栏 264/288、舞台字号与看山一起收；≤1024 两侧栏改成盖在舞台上的抽屉，默认收起、一次只开一边（matchMedia 只读一次）；1024/900/768 三档横向溢出均为 0 |
+| 窄屏 | 三个页面 CSS + src/hooks/useRoomPanels.ts | ≤1200 侧栏 264/288、舞台字号与看山一起收；≤1024 两侧栏改成盖在舞台上的抽屉：默认收起、一次只开一边、带遮罩、Esc 可收（matchMedia 只读一次）；1024/900/768 三档横向溢出均为 0 |
 | 动效降级 | `globals.css` + 各 module | 全局 `prefers-reduced-motion` 兜底；浮尘、换层、缩放位移逐处关闭 |
 | 长页面性能 | `LobbyPage.module.css` | 桌子行 `content-visibility: auto` + `contain-intrinsic-size`，一屏外的看山动画不解码 |
 
@@ -41,7 +41,6 @@
 2. `DiscussionNav` 的子观点树仍是「选中」语义，子节点没有链接（没有对应路由）。
 3. 舞台气泡长文本目前整段展开，极长文本（>80 字）会把座位顶得很高，没有折叠交互。
 4. 同页旋转换层没做：现在是「座位整桌重排 + 一次进入动画」近似原型的椭圆旋出旋入。
-5. 窄屏抽屉没有背景遮罩与 Esc 关闭，只能点顶栏开关或栏内的 ×。
 
 
 ## 四、验证口径（最后一次全量）

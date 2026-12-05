@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 export type NavTab = 'compass' | 'tree'
 
@@ -36,12 +36,25 @@ export function useRoomPanels() {
     if (compact) setShowArchive(false)
   }, [compact])
 
+  // 抽屉是模态性质的：Esc 收起，键盘用户不必去摸顶栏
+  useEffect(() => {
+    if (!compact) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setShowArchive(false)
+      setShowNav(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [compact])
+
   const selectCompass = useCallback(() => setNavTab('compass'), [])
   const selectTree = useCallback(() => setNavTab('tree'), [])
 
   // 回调身份稳定，房间页与子组件的 memo 才真正生效
   return useMemo(
     () => ({
+      compact,
       showArchive,
       showNav,
       navTab,
@@ -50,6 +63,6 @@ export function useRoomPanels() {
       selectCompass,
       selectTree,
     }),
-    [showArchive, showNav, navTab, toggleArchive, toggleNav, selectCompass, selectTree],
+    [compact, showArchive, showNav, navTab, toggleArchive, toggleNav, selectCompass, selectTree],
   )
 }

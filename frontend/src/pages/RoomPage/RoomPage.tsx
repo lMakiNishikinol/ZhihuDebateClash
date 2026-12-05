@@ -183,6 +183,18 @@ export function RoomPage() {
           data-archive={panels.showArchive ? 'on' : 'off'}
           data-nav={panels.showNav ? 'on' : 'off'}
         >
+          {panels.compact && (panels.showArchive || panels.showNav) ? (
+            <button
+              type="button"
+              className={styles.scrim}
+              aria-label="关闭侧栏"
+              onClick={() => {
+                if (panels.showArchive) panels.toggleArchive()
+                if (panels.showNav) panels.toggleNav()
+              }}
+            />
+          ) : null}
+
           {panels.showArchive && archiveViewpoint ? (
             <aside id="room-archive" className={styles.archive} aria-label="观点档案">
               <button
