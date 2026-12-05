@@ -378,6 +378,7 @@
 
 .expand {
   margin-top: 2px;
+  white-space: nowrap;
   padding: 6px 12px;
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -489,6 +490,50 @@
   .dogImg,
   .expand {
     transition: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .stageHead {
+    padding-top: 116px;
+  }
+
+  .stageTitle {
+    max-width: 92%;
+    font-size: clamp(18px, 1.9vw, 24px);
+  }
+
+  .seats {
+    bottom: 100px;
+    gap: 10px;
+    padding: 0 16px;
+  }
+
+  .bubble {
+    display: -webkit-box;
+    padding: 8px 10px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .dogImg {
+    width: clamp(72px, 8vw, 116px);
+  }
+
+  .dogName,
+  .expand {
+    font-size: 10.5px;
+  }
+
+  .expand {
+    padding: 5px 8px;
+  }
+
+  .sceneFooter {
+    font-size: 10px;
   }
 }
 

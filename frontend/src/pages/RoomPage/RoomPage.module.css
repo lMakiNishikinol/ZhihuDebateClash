@@ -481,3 +481,18 @@
   outline: 2px solid var(--room-gold);
   outline-offset: 2px;
 }
+
+/* 1280 以下的笔记本：两侧收窄，舞台优先 */
+@media (max-width: 1200px) {
+  .layout {
+    grid-template-columns: 264px minmax(0, 1fr) 288px;
+  }
+
+  .layout[data-archive='off'] {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+
+  .layout[data-nav='off'] {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+}
