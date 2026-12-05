@@ -1,413 +1,442 @@
+/* 大厅长廊：照原型 01-lobby —— 暗绿墙板、110px 见方的地砖格、中间一条红毯。 */
+
 .hall {
-  overflow-x: clip;
   min-height: 100dvh;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 96px, var(--hall-line) 96px 97px),
-    var(--hall-wall);
+  background: var(--hall-wall-deep);
   color: var(--hall-ink);
 }
 
-/* —— 顶栏 —— */
+/* ── 顶栏 ───────────────────────────────────────────── */
 
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 20;
   display: flex;
+  gap: 40px;
   align-items: center;
-  gap: 32px;
-  padding: 18px 40px;
-  border-bottom: 1px solid var(--hall-line);
-  background: color-mix(in oklab, var(--hall-wall-deep) 92%, transparent);
-  backdrop-filter: blur(6px);
+  height: 70px;
+  padding: 0 28px;
+  background: color-mix(in oklab, var(--hall-wall-deep) 88%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--hall-line) 70%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 .brand {
   display: flex;
+  gap: 10px;
   align-items: center;
-  gap: 12px;
+  text-decoration: none;
 }
 
 .brandName {
-  color: var(--hall-gold);
-  font-family: var(--font-serif);
-  font-size: 22px;
-  letter-spacing: 0.08em;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--hall-ink);
 }
 
 .brandSub {
-  color: var(--hall-ink-soft);
+  display: grid;
+  padding-left: 10px;
   font-size: 9px;
-  line-height: 1.5;
-  letter-spacing: 0.18em;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  color: var(--hall-ink-soft);
+  border-left: 1px solid color-mix(in oklab, var(--hall-line) 90%, transparent);
+}
+
+.brandSub small {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  opacity: 0.7;
 }
 
 .nav {
   display: flex;
-  gap: 24px;
-  font-size: 14px;
+  gap: 26px;
 }
 
 .navLink {
-  color: var(--hall-ink-soft);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--hall-gold);
   text-decoration: none;
 }
 
-.navLink:hover,
 .navLink[aria-current='page'] {
-  color: var(--hall-gold);
+  color: var(--hall-ink);
 }
 
-.tag {
+.search {
   display: flex;
-  align-items: center;
   gap: 8px;
+  align-items: center;
   margin-left: auto;
-  color: var(--hall-ink-soft);
-  font-size: 12px;
-}
-
-.tag i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--hall-gold);
-}
-
-.tagLink {
-  color: var(--hall-gold);
+  padding: 8px 16px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--hall-ink);
   text-decoration: none;
+  border: 1px solid color-mix(in oklab, var(--hall-gold) 34%, transparent);
+  border-radius: 999px;
+  transition:
+    background var(--ease-out-spring),
+    border-color var(--ease-out-spring);
 }
 
-/* —— 长廊 —— */
+.search:hover {
+  background: color-mix(in oklab, var(--hall-gold) 12%, transparent);
+  border-color: color-mix(in oklab, var(--hall-gold) 58%, transparent);
+}
+
+/* ── 长廊 ───────────────────────────────────────────── */
 
 .corridor {
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 0 40px 64px;
-  background: linear-gradient(
+  position: relative;
+  padding: 0 0 140px;
+  overflow: hidden;
+  background-image:
+    linear-gradient(
       180deg,
-      transparent 0 120px,
-      color-mix(in oklab, var(--hall-carpet) 55%, transparent) 120px 100%
-    )
-    center / 260px 100% no-repeat;
+      color-mix(in oklab, var(--hall-wall-deep) 30%, transparent),
+      color-mix(in oklab, var(--hall-wall-deep) 92%, transparent) 62%
+    ),
+    linear-gradient(
+      color-mix(in oklab, var(--hall-line) 62%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--hall-line) 62%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 100%,
+    100% 132px,
+    132px 100%;
 }
 
+/* 壁灯：每 236px 一盏，左右各一列 */
+.sconces {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 4px at 32px 50%, var(--hall-gold) 0 3px, transparent 4px),
+    radial-gradient(circle 26px at 32px 50%, color-mix(in oklab, var(--hall-gold) 22%, transparent), transparent 100%),
+    radial-gradient(circle 4px at calc(100% - 32px) 50%, var(--hall-gold) 0 3px, transparent 4px),
+    radial-gradient(circle 26px at calc(100% - 32px) 50%, color-mix(in oklab, var(--hall-gold) 22%, transparent), transparent 100%);
+  background-size: 100% 236px;
+  background-repeat: repeat-y;
+  opacity: 0.72;
+}
+
+/* 红毯：占中间一列，带菱格与金边 */
+.carpet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: 246px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 27px,
+      color-mix(in oklab, var(--hall-gold) 7%, transparent) 27px 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 27px,
+      color-mix(in oklab, var(--hall-gold) 7%, transparent) 27px 28px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--hall-carpet) 42%, var(--hall-wall-deep)),
+      color-mix(in oklab, var(--hall-carpet) 82%, var(--hall-wall-deep)) 22%,
+      var(--hall-carpet) 50%,
+      color-mix(in oklab, var(--hall-carpet) 82%, var(--hall-wall-deep)) 78%,
+      color-mix(in oklab, var(--hall-carpet) 42%, var(--hall-wall-deep))
+    );
+  border-right: 1px solid color-mix(in oklab, var(--hall-gold) 26%, transparent);
+  border-left: 1px solid color-mix(in oklab, var(--hall-gold) 26%, transparent);
+  transform: translateX(-50%);
+}
+
+/* ── 开场 ───────────────────────────────────────────── */
+
 .intro {
-  display: grid;
-  gap: 14px;
-  max-width: 520px;
-  padding: 72px 0 48px;
+  position: relative;
+  z-index: 3;
+  max-width: 560px;
+  padding: 88px 0 32px 108px;
 }
 
 .eyebrow {
   margin: 0;
-  color: var(--hall-gold);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.28em;
+  color: var(--hall-gold);
+  opacity: 0.86;
 }
 
 .title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 52px;
-  font-weight: 400;
+  margin: 18px 0 0;
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 500;
+  line-height: 1.16;
   letter-spacing: 0.02em;
-  line-height: 1.15;
+  color: var(--hall-ink);
 }
 
 .lead {
-  margin: 0;
+  max-width: 380px;
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.9;
   color: var(--hall-ink-soft);
-  font-size: 14px;
-  line-height: 1.8;
 }
 
 .scrollHint {
-  margin: 8px 0 0;
-  color: var(--hall-gold);
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  display: inline-flex;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding-bottom: 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  color: color-mix(in oklab, var(--hall-ink) 76%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--hall-gold) 42%, transparent);
 }
 
-.tables {
-  display: grid;
-  gap: 56px;
+.counter {
+  position: absolute;
+  top: 96px;
+  right: 52px;
+  z-index: 3;
   margin: 0;
-  padding: 0;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--hall-ink-soft);
+}
+
+.counter b {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--hall-ink);
+  letter-spacing: 0.04em;
+}
+
+/* ── 桌子 ───────────────────────────────────────────── */
+
+.rows {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  width: min(100%, 1360px);
+  padding: 24px 0 40px;
+  margin: 0 auto;
   list-style: none;
 }
 
-.tableItem {
+.row {
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr) 246px minmax(0, 1fr);
+  align-items: center;
+  min-height: 372px;
 }
 
-/* 左右交错，模仿原型里桌子沿地毯两两排布 */
-.tableItem:nth-child(odd) {
-  transform: translateX(-18%);
+.row[data-side='left'] .block {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: 30px;
 }
 
-.tableItem:nth-child(even) {
-  transform: translateX(18%);
+.row[data-side='right'] .block {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: 30px;
 }
 
-.tableLabel {
-  margin: 0;
-  color: var(--hall-ink-soft);
+.block {
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  text-decoration: none;
+}
+
+.tableMeta {
   font-size: 10px;
   letter-spacing: 0.24em;
+  color: var(--hall-gold);
+  opacity: 0.82;
 }
 
 .tableTitle {
-  max-width: 22ch;
+  max-width: 340px;
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.6;
+  color: var(--hall-ink);
+  text-wrap: balance;
 }
 
-.tableLink {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
+.tableHint {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
   color: var(--hall-ink-soft);
-  font-size: 12px;
-  text-decoration: none;
+  transition: color var(--ease-out-spring);
 }
 
-.tableDisc {
+.block:hover .tableHint,
+.block:focus-visible .tableHint {
+  color: var(--hall-gold);
+}
+
+/* 桌面：俯视的圆，桌心是 ROUND TABLE 的圈 */
+.tableTop {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 260px;
-  height: 260px;
+  width: 248px;
+  height: 248px;
+  margin-top: 14px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 42%, var(--hall-panel) 0 46%, transparent 47%),
     radial-gradient(
-      circle at 50% 46%,
-      color-mix(in oklab, var(--room-table) 70%, transparent) 0 56%,
-      transparent 57%
-    ),
-    radial-gradient(circle at 50% 50%, transparent 0 62%, var(--hall-line) 63% 64%, transparent 65%);
-  transition: transform 220ms ease;
+      54% 52% at 44% 34%,
+      color-mix(in oklab, var(--room-table) 58%, var(--hall-gold)) 0%,
+      color-mix(in oklab, var(--room-table) 88%, var(--hall-gold)) 34%,
+      var(--room-table) 62%,
+      color-mix(in oklab, var(--room-table) 58%, var(--hall-wall-deep)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--hall-gold) 30%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 34%, transparent),
+    inset 0 0 0 8px color-mix(in oklab, var(--hall-wall-deep) 46%, transparent),
+    0 26px 34px color-mix(in oklab, var(--hall-wall-deep) 78%, transparent),
+    0 6px 12px color-mix(in oklab, var(--hall-wall-deep) 88%, transparent);
+  transition:
+    transform var(--ease-out-spring),
+    box-shadow var(--ease-out-spring);
 }
 
-.tableLink:hover .tableDisc,
-.tableLink:focus-visible .tableDisc {
-  transform: scale(1.04);
+.block:hover .tableTop,
+.block:focus-visible .tableTop {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 54%, transparent),
+    inset 0 0 0 9px color-mix(in oklab, var(--hall-wall-deep) 34%, transparent),
+    0 26px 46px color-mix(in oklab, var(--hall-wall-deep) 72%, transparent);
 }
 
-.tableDiscInner {
-  color: var(--hall-gold);
+.tableCenter {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
   font-size: 9px;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.34em;
+  color: color-mix(in oklab, var(--hall-ink) 82%, transparent);
 }
 
-.tableEnter {
-  color: var(--hall-gold);
+.tableRing {
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in oklab, var(--hall-gold) 52%, transparent);
+  border-radius: 50%;
 }
 
-.tableLink:focus-visible {
-  outline: 2px solid var(--hall-gold);
-  outline-offset: 6px;
-  border-radius: 8px;
+.dog {
+  position: absolute;
+  z-index: 2;
+  width: 86px;
+  height: auto;
+  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--hall-wall-deep) 70%, transparent));
+  transition: transform var(--ease-out-spring);
+}
+
+.dog[data-seat='l'] {
+  top: 2px;
+  left: -34px;
+}
+
+.dog[data-seat='r'] {
+  top: 2px;
+  right: -34px;
+  transform: scaleX(-1);
+}
+
+.dog[data-seat='c'] {
+  bottom: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.block:hover .dog[data-seat='l'] {
+  transform: translateY(-4px);
+}
+
+.block:hover .dog[data-seat='c'] {
+  transform: translate(-50%, -4px);
+}
+
+/* 空位：虚线圆，示意正对镜头的座位还空着 */
+.emptySeat {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  width: 60px;
+  height: 62px;
+  border: 1px dashed color-mix(in oklab, var(--hall-gold) 34%, transparent);
+  border-radius: 50%;
+  transform: translateX(-50%);
 }
 
 .note {
-  margin: 24px 0;
-  color: var(--hall-ink-soft);
+  position: relative;
+  z-index: 3;
+  max-width: 420px;
+  margin: 40px auto 0;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.9;
+  color: var(--hall-ink-soft);
+  text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tableDisc {
-    transition: none;
-  }
-}
+/* ── 窄屏：红毯收窄，桌子的字仍然贴着毯边 ─────────────── */
 
-@media (max-width: 60rem) {
-  .corridor {
-    padding-inline: 20px;
-    background: none;
+@media (max-width: 1100px) {
+  .intro {
+    padding-left: 56px;
   }
 
-  .topbar {
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 20px;
+  .counter {
+    right: 32px;
   }
 
-  .title {
-    font-size: 36px;
+  .row {
+    grid-template-columns: minmax(0, 1fr) 180px minmax(0, 1fr);
+    min-height: 340px;
   }
 
-  .tableItem:nth-child(odd),
-  .tableItem:nth-child(even) {
-    transform: none;
-  }
-
-  .tableDisc {
+  .tableTop {
     width: 200px;
     height: 200px;
   }
-}
 
-/* ==== 顶栏：品牌 + 搜索（提问入口）==== */
-.brand {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  text-decoration: none;
-}
-.search {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--hall-line);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--hall-panel) 70%, transparent);
-  color: var(--hall-ink-soft);
-  font-size: 13px;
-  text-decoration: none;
-  transition:
-    border-color 200ms var(--ease-out-spring),
-    color 200ms ease;
-}
-.search:hover {
-  border-color: var(--hall-gold);
-  color: var(--hall-gold);
-}
-.search:focus-visible {
-  outline: 2px solid var(--hall-gold);
-  outline-offset: 2px;
-}
-
-/* ==== 空桌：长廊顶端的第一张桌，点进去提问 ==== */
-.askTable {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: min(560px, 100%);
-  margin: 0 auto 56px;
-  padding-top: 96px;
-  text-decoration: none;
-  color: var(--hall-ink);
-}
-.askDogs {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: flex;
-  gap: 40px;
-  transform: translateX(-50%);
-}
-.askDogs img {
-  width: 84px;
-  height: auto;
-  filter: drop-shadow(0 10px 14px color-mix(in oklab, black 55%, transparent));
-}
-.askSurface {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 56px 24px 28px;
-  border-radius: 50%;
-  background: radial-gradient(
-    120% 120% at 50% 0%,
-    color-mix(in oklab, var(--room-table) 55%, var(--hall-panel)),
-    var(--hall-panel) 74%
-  );
-  box-shadow:
-    inset 0 10px 24px color-mix(in oklab, black 45%, transparent),
-    0 22px 40px color-mix(in oklab, black 50%, transparent);
-  transition:
-    transform 420ms var(--ease-out-spring),
-    box-shadow 420ms var(--ease-out-spring);
-}
-.askTable:hover .askSurface,
-.askTable:focus-visible .askSurface {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow:
-    inset 0 10px 24px color-mix(in oklab, black 45%, transparent),
-    0 30px 54px color-mix(in oklab, black 60%, transparent);
-}
-.askLabel {
-  color: var(--hall-gold);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-}
-.askTitle {
-  font-family: var(--font-serif);
-  font-size: 26px;
-}
-
-/* ==== 桌卡：三只看山围桌 ==== */
-.tableStage {
-  position: relative;
-  display: block;
-  width: 320px;
-  height: 220px;
-}
-.tableDog {
-  position: absolute;
-  bottom: 34px;
-  width: 96px;
-  height: auto;
-  filter: drop-shadow(0 8px 12px color-mix(in oklab, black 55%, transparent));
-}
-.tableDog[data-seat='l'] {
-  left: 18px;
-}
-.tableDog[data-seat='c'] {
-  left: 50%;
-  bottom: 62px;
-  transform: translateX(-50%);
-}
-.tableDog[data-seat='r'] {
-  right: 18px;
-}
-.tableTop {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 300px;
-  height: 96px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    120% 120% at 50% 10%,
-    color-mix(in oklab, var(--room-table) 88%, transparent),
-    var(--hall-panel) 78%
-  );
-  box-shadow:
-    inset 0 8px 18px color-mix(in oklab, black 45%, transparent),
-    0 16px 28px color-mix(in oklab, black 50%, transparent);
-}
-.tableLink:hover .tableStage,
-.tableLink:focus-visible .tableStage {
-  transform: scale(1.03);
-}
-.tableStage {
-  transition: transform 420ms var(--ease-out-spring);
-}
-.tableEnter {
-  color: var(--hall-gold);
+  .carpet {
+    width: 180px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .askSurface,
-  .tableStage,
-  .search {
+  .tableTop,
+  .dog,
+  .search,
+  .tableHint {
     transition: none;
   }
 }

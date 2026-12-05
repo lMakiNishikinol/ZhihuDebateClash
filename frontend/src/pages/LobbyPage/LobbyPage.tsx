@@ -7,11 +7,15 @@ import styles from './LobbyPage.module.css'
 /** 首屏推荐一次取几条，与后端 limit 的 1–12 区间一致。 */
 const RECOMMENDATION_COUNT = 6
 
+/** 桌上三只看山坐的位置：左、右、靠前（正对镜头的那只是空位）。 */
+const SEATS = ['l', 'r', 'c'] as const
+
 /**
- * 大厅长廊，照原型「走进观点的大厅」：暗色墙板 + 红毯过道，一张桌子一个议题。
+ * 大厅长廊，照原型「走进观点的大厅」：暗绿墙板 + 红灯芯绒地毯，
+ * 一张圆桌一个议题，看山围着桌子坐，桌心是 ROUND TABLE 的圈。
  *
- * 两处提问入口：长廊最上方一张空桌「说说你想问的」，以及右上角常驻搜索栏。
- * 桌子数量等于接口实际返回的条数，不补假桌。
+ * 两处提问入口：长廊最上方一张空桌「说说你想问的」，以及右上角常驻的提问入口。
+ * 桌子数量等于接口实际返回的条数，不补假桌；没有议题时就说没有。
  */
 export function LobbyPage() {
   const recommendations = useTopicStore((state) => state.recommendations)
@@ -33,7 +37,10 @@ export function LobbyPage() {
       <header className={styles.topbar}>
         <NavLink className={styles.brand} to="/">
           <strong className={styles.brandName}>交锋</strong>
-          <span className={styles.brandSub}>圆桌</span>
+          <span className={styles.brandSub}>
+            ROUND TABLE
+            <small>OF PERSPECTIVES</small>
+          </span>
         </NavLink>
 
         <nav className={styles.nav} aria-label="主导航">
@@ -49,6 +56,9 @@ export function LobbyPage() {
       </header>
 
       <div className={styles.corridor}>
+        <span className={styles.carpet} aria-hidden="true" />
+        <span className={styles.sconces} aria-hidden="true" />
+
         <section className={styles.intro} aria-labelledby="hall-title">
           <p className={styles.eyebrow}>THE DISCUSSION HALL</p>
           <h1 className={styles.title} id="hall-title">
@@ -60,18 +70,73 @@ export function LobbyPage() {
           </p>
         </section>
 
-        {/* 长廊顶端的第一张桌：空桌，点进去提问 */}
-        <NavLink className={styles.askTable} to="/ask">
-          <span className={styles.askDogs} aria-hidden="true">
-            {KANSHAN_GIFS.slice(0, 2).map((src) => (
-              <img key={src} src={src} alt="" width={200} height={200} loading="lazy" />
-            ))}
-          </span>
-          <span className={styles.askSurface}>
-            <span className={styles.askLabel}>空桌 · 等你落座</span>
-            <span className={styles.askTitle}>说说你想问的</span>
-          </span>
-        </NavLink>
+        <p className={styles.counter} aria-hidden="true">
+          <b>{String(tables.length).padStart(2, '0')}</b> / 圆桌
+        </p>
+
+        <ol className={styles.rows}>
+          {/* 长廊顶端的第一张桌：空桌，点进去提问 */}
+          <li className={styles.row} data-side="left">
+            <NavLink className={styles.block} to="/ask">
+              <span className={styles.tableMeta}>TABLE 00 / 提问</span>
+              <span className={styles.tableTitle}>说说你想问的</span>
+              <span className={styles.tableHint}>空桌 · 等你落座 ↗</span>
+              <span className={styles.tableTop}>
+                {SEATS.slice(0, 2).map((seat, index) => (
+                  <img
+                    className={styles.dog}
+                    data-seat={seat}
+                    key={seat}
+                    src={KANSHAN_GIFS[index % KANSHAN_GIFS.length]}
+                    alt=""
+                    width={200}
+                    height={200}
+                    loading="lazy"
+                  />
+                ))}
+                <span className={styles.emptySeat} aria-hidden="true" />
+              </span>
+            </NavLink>
+          </li>
+
+          {tables.map((item, index) => (
+            <li
+              className={styles.row}
+              key={item.title}
+              data-side={index % 2 === 0 ? 'left' : 'right'}
+            >
+              <NavLink
+                className={styles.block}
+                to={`/topic/${encodeURIComponent(item.title)}`}
+                aria-label={`进入圆桌：${item.title}`}
+              >
+                <span className={styles.tableMeta}>
+                  TABLE {String(index + 1).padStart(2, '0')}
+                </span>
+                <h2 className={styles.tableTitle}>{item.title}</h2>
+                <span className={styles.tableHint}>灯下圆桌 · 点击进入 ↗</span>
+                <span className={styles.tableTop}>
+                  {SEATS.map((seat, seatIndex) => (
+                    <img
+                      className={styles.dog}
+                      data-seat={seat}
+                      key={seat}
+                      src={KANSHAN_GIFS[(index + seatIndex) % KANSHAN_GIFS.length]}
+                      alt=""
+                      width={200}
+                      height={200}
+                      loading="lazy"
+                    />
+                  ))}
+                  <span className={styles.tableCenter} aria-hidden="true">
+                    <span className={styles.tableRing} />
+                    ROUND TABLE
+                  </span>
+                </span>
+              </NavLink>
+            </li>
+          ))}
+        </ol>
 
         {isLoading && tables.length === 0 ? (
           <p className={styles.note}>正在把议题摆上桌面…</p>
@@ -80,52 +145,6 @@ export function LobbyPage() {
         {!isLoading && tables.length === 0 ? (
           <p className={styles.note}>这次没有取到议题，可以从右上角提一个新问题。</p>
         ) : null}
-
-        <ol className={styles.tables}>
-          {tables.map((item, index) => (
-            <li className={styles.tableItem} key={item.title}>
-              <p className={styles.tableLabel}>第 {index + 1} 张桌</p>
-              <h2 className={styles.tableTitle}>{item.title}</h2>
-              <NavLink
-                className={styles.tableLink}
-                to={`/topic/${encodeURIComponent(item.title)}`}
-                aria-label={`进入圆桌：${item.title}`}
-              >
-                <span className={styles.tableStage}>
-                  <img
-                    className={styles.tableDog}
-                    data-seat="l"
-                    src={KANSHAN_GIFS[index % KANSHAN_GIFS.length]}
-                    alt=""
-                    width={200}
-                    height={200}
-                    loading="lazy"
-                  />
-                  <img
-                    className={styles.tableDog}
-                    data-seat="c"
-                    src={KANSHAN_GIFS[(index + 1) % KANSHAN_GIFS.length]}
-                    alt=""
-                    width={200}
-                    height={200}
-                    loading="lazy"
-                  />
-                  <img
-                    className={styles.tableDog}
-                    data-seat="r"
-                    src={KANSHAN_GIFS[(index + 2) % KANSHAN_GIFS.length]}
-                    alt=""
-                    width={200}
-                    height={200}
-                    loading="lazy"
-                  />
-                  <span className={styles.tableTop} aria-hidden="true" />
-                </span>
-                <span className={styles.tableEnter}>点击进入</span>
-              </NavLink>
-            </li>
-          ))}
-        </ol>
       </div>
     </div>
   )

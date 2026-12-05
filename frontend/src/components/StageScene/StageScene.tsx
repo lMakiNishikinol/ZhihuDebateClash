@@ -2,8 +2,9 @@ import { memo } from 'react'
 import { NavLink } from 'react-router'
 import { KANSHAN_GIFS } from '@/constants/app'
 import { evidenceOf } from '@/utils/evidence'
-import styles from '@/pages/RoomPage/RoomPage.module.css'
+import styles from './StageScene.module.css'
 
+/** 舞台上的一个座位：一只看山代表一个观点 */
 export interface StageSeat {
   id: string
   label: string
@@ -25,15 +26,17 @@ interface StageSceneProps {
   onOpenArchive?: () => void
   /** 当前选中的观点 id，用于舞台上高亮 */
   activeId?: string | null
+  /** 这张桌在大厅里的序号，对应原型左上角的 TABLE NN */
+  tableIndex?: number
 }
 
 /**
  * 舞台。
  *
- * 三层纵深 + 丁达尔光束：光束层用 `repeating-conic-gradient` 切出条带、
- * 径向遮罩收边、`mix-blend-mode: screen` 叠加，再用超长投影做出体积感——
- * 纯 CSS 就能拿到类似体积光的效果，不需要 WebGL。
- * 指针视差只写 `--px/--py` 两个变量，位移量全在样式里。
+ * 构图照原型：吊灯在上、标题居中、看山站在桌沿后方、桌子只露前景上弧。
+ * 光效分三层——吊灯锥形光束、条带丁达尔、悬浮尘埃，最后压一层暗角，
+ * 光斑全部用 `color-mix` 叠在 `--room-*` 变量上，不写死颜色。
+ * 指针视差只写 `--px/--py`，位移量留在样式里。
  */
 export const StageScene = memo(function StageScene({
   containerRef,
@@ -43,6 +46,8 @@ export const StageScene = memo(function StageScene({
   focusId,
   onOpenArchive,
   activeId = null,
+  tableIndex = 1,
+  depth = 1,
 }: StageSceneProps) {
   return (
     <section className={styles.stage} aria-labelledby="stage-title" ref={containerRef}>
@@ -53,65 +58,80 @@ export const StageScene = memo(function StageScene({
         <i className={styles.lampCone} />
       </span>
 
-      {/* 丁达尔：条带光束 + 悬浮尘埃 */}
+      <span className={styles.sceneLabel} aria-hidden="true">
+        灯下圆桌 / TABLE {String(tableIndex).padStart(2, '0')}
+      </span>
       <span className={styles.rays} aria-hidden="true" />
       <span className={styles.dust} aria-hidden="true" />
+
+      <div className={styles.stageHead}>
+        <p className={styles.stageEyebrow}>
+          这一桌正在讨论
+          {onOpenArchive ? (
+            <button type="button" className={styles.inlineAction} onClick={onOpenArchive}>
+              展开档案
+            </button>
+          ) : null}
+        </p>
+        <h1 className={styles.stageTitle} id="stage-title">
+          {query}
+        </h1>
+      </div>
+
+      <div className={styles.stageFloor}>
+        {/* 换层时整桌重排：key 带上层级，座位按新一层重新挂载并播一次换桌动画 */}
+        <ul
+          className={styles.seats}
+          key={depth}
+          data-count={Math.min(seats.length, 6)}
+        >
+          {seats.slice(0, 6).map((seat, index) => (
+            <li
+              className={styles.seat}
+              key={seat.id}
+              data-active={seat.id === activeId ? 'true' : undefined}
+            >
+              <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
+                {seat.bubble}
+              </p>
+              <NavLink
+                className={styles.dog}
+                to={focusId ? `${basePath}/${focusId}` : `${basePath}/${seat.id}`}
+                aria-label={`选择观点：${seat.label}`}
+              >
+                <img
+                  className={styles.dogImg}
+                  src={KANSHAN_GIFS[index % KANSHAN_GIFS.length]}
+                  alt=""
+                  width={200}
+                  height={200}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className={styles.dogName}>{seat.label}</span>
+              </NavLink>
+              {seat.childCount > 0 ? (
+                <NavLink className={styles.expand} to={`${basePath}/${seat.id}`}>
+                  展开 {seat.childCount} 个子观点
+                </NavLink>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+
+        {seats.length === 0 ? (
+          <p className={styles.note}>这次没有整理出观点，可以返回大厅换一个议题。</p>
+        ) : null}
+
+        <span className={styles.table} aria-hidden="true" />
+      </div>
+
       <span className={styles.vignette} aria-hidden="true" />
 
-      <p className={styles.stageEyebrow}>
-        这一桌正在讨论
-        {onOpenArchive ? (
-          <button type="button" className={styles.inlineAction} onClick={onOpenArchive}>
-            展开档案
-          </button>
-        ) : null}
-      </p>
-      <h1 className={styles.stageTitle} id="stage-title">
-        {query}
-      </h1>
-
-      <ul className={styles.seats} data-count={Math.min(seats.length, 6)}>
-        {seats.slice(0, 6).map((seat, index) => (
-          <li
-            className={styles.seat}
-            key={seat.id}
-            data-active={seat.id === activeId ? 'true' : undefined}
-          >
-            <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
-              {seat.bubble}
-            </p>
-            <NavLink
-              className={styles.dog}
-              to={focusId ? `${basePath}/${focusId}` : `${basePath}/${seat.id}`}
-              aria-label={`选择观点：${seat.label}`}
-            >
-              <img
-                className={styles.dogImg}
-                src={KANSHAN_GIFS[index % KANSHAN_GIFS.length]}
-                alt=""
-                width={200}
-                height={200}
-                loading="lazy"
-                decoding="async"
-              />
-              <span className={styles.dogName}>{seat.label}</span>
-            </NavLink>
-            {seat.childCount > 0 ? (
-              <NavLink className={styles.expand} to={`${basePath}/${seat.id}`}>
-                展开 {seat.childCount} 个子观点
-              </NavLink>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-
-      {seats.length === 0 ? (
-        <p className={styles.note}>这次没有整理出观点，可以返回大厅换一个议题。</p>
-      ) : null}
-
-      <span className={styles.table} aria-hidden="true" />
-      <span className={styles.floor} aria-hidden="true" />
-      <p className={styles.floorLine}>把不同的想法，放在同一张桌上。</p>
+      <div className={styles.sceneFooter} aria-hidden="true">
+        <span>观点探索 / {depth}</span>
+        <span>灯下圆桌</span>
+      </div>
     </section>
   )
 })

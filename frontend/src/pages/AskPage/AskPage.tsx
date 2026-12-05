@@ -1,21 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/Button/Button'
 import { Input } from '@/components/ui/Input/Input'
-import { APP_NAME, APP_SUBTITLE } from '@/constants/app'
+import { APP_NAME } from '@/constants/app'
 import { useTopicStore } from '@/stores/topic/useTopicStore'
 import styles from './AskPage.module.css'
 
 /**
- * 提问页。原型大厅里没有输入框，所以把「提一个新议题」单独放在这一页，
- * 从大厅顶栏进入，不打断长廊。
+ * 提问页：长廊顶端那张空桌的「坐下之后」。
  *
- * 提交同样是链接：站内导航禁用 `useNavigate`，输入非空时跳到 `/topic/<问题>`，
- * 由房间页发起真实分析。
+ * 提交是链接：站内导航禁用 `useNavigate`，输入非空时跳到 `/topic/<问题>`，
+ * 由房间页发起真实分析；空输入时按钮不可用，不弹提示。
  */
 export function AskPage() {
   const [draft, setDraft] = useState('')
   const recommendations = useTopicStore((state) => state.recommendations)
+  const isLoading = useTopicStore((state) => state.isLoadingRecommendations)
+  const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
+
+  // 直接落到这一页时没有大厅的预取，这里补一次，候选议题才有内容
+  const requested = useRef(false)
+  useEffect(() => {
+    if (requested.current) return
+    if (recommendations || isLoading) return
+    requested.current = true
+    void loadRecommendations(6)
+  }, [recommendations, isLoading, loadRecommendations])
 
   const trimmed = draft.trim()
   const target = trimmed ? `/topic/${encodeURIComponent(trimmed)}` : null
@@ -23,10 +33,10 @@ export function AskPage() {
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <div className={styles.brand}>
+        <NavLink className={styles.brand} to="/">
           <strong className={styles.brandName}>{APP_NAME}</strong>
-          <span className={styles.brandSub}>{APP_SUBTITLE}</span>
-        </div>
+          <span className={styles.brandSub}>ROUND TABLE</span>
+        </NavLink>
         <nav className={styles.nav} aria-label="主导航">
           <NavLink className={styles.navLink} to="/">
             探索大厅
@@ -38,10 +48,15 @@ export function AskPage() {
       </header>
 
       <section className={styles.content}>
-        <p className={styles.eyebrow}>ASK THE TABLE</p>
+        <div className={styles.motif} aria-hidden="true">
+          <span className={styles.motifTable} />
+          <span className={styles.motifSeat} />
+        </div>
+
+        <p className={styles.eyebrow}>TABLE 00 / 空桌</p>
         <h1 className={styles.title}>把你想问的，放上圆桌</h1>
         <p className={styles.lead}>
-          粘贴一个知乎问题链接，或直接写下争议性问题。我们会用它检索知乎内容，整理出立场、理由与依据。
+          写下有争议的问题，或者贴一个知乎问题链接。我们会去检索知乎上的回答，把不同的立场分到座位上。
         </p>
 
         <div className={styles.form}>
@@ -65,15 +80,15 @@ export function AskPage() {
                 if (target === null) event.preventDefault()
               }}
             >
-              生成论证图
+              摆上圆桌
             </NavLink>
           </Button>
         </div>
-        <p className={styles.note}>最多 300 字。分析要十来秒，进入房间后会显示进度。</p>
+        <p className={styles.count}>{trimmed.length} / 300</p>
 
         {recommendations && recommendations.items.length > 0 ? (
           <div className={styles.candidates}>
-            <h2 className={styles.candidatesTitle}>从这些议题开始</h2>
+            <h2 className={styles.candidatesTitle}>或者，从这些议题开始</h2>
             <ul className={styles.candidateList}>
               {recommendations.items.map((item) => (
                 <li key={item.title}>

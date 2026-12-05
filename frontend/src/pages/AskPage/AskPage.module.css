@@ -1,181 +1,266 @@
+/* 提问页：长廊顶端那张空桌坐下之后的样子，配色与大厅同一套 --hall-*。 */
+
 .page {
   min-height: 100dvh;
-  background: var(--hall-wall);
   color: var(--hall-ink);
+  background:
+    radial-gradient(
+      70% 50% at 50% 0%,
+      color-mix(in oklab, var(--hall-carpet) 26%, transparent),
+      transparent 70%
+    ),
+    var(--hall-wall-deep);
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
+  gap: 40px;
   align-items: center;
-  gap: 32px;
-  padding: 18px 40px;
-  border-bottom: 1px solid var(--hall-line);
-  background: var(--hall-wall-deep);
+  height: 70px;
+  padding: 0 28px;
+  background: color-mix(in oklab, var(--hall-wall-deep) 88%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--hall-line) 70%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 .brand {
   display: flex;
-  align-items: baseline;
   gap: 10px;
+  align-items: baseline;
+  text-decoration: none;
 }
 
 .brandName {
-  color: var(--hall-gold);
-  font-family: var(--font-serif);
-  font-size: 22px;
-  letter-spacing: 0.08em;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--hall-ink);
 }
 
 .brandSub {
+  font-size: 11px;
+  letter-spacing: 0.18em;
   color: var(--hall-ink-soft);
-  font-size: 12px;
 }
 
 .nav {
   display: flex;
-  gap: 24px;
+  gap: 26px;
   margin-left: auto;
-  font-size: 14px;
 }
 
 .navLink {
+  font-size: 13px;
+  letter-spacing: 0.08em;
   color: var(--hall-ink-soft);
   text-decoration: none;
 }
 
-.navLink:hover,
 .navLink[aria-current='page'] {
   color: var(--hall-gold);
 }
 
 .content {
   display: grid;
-  gap: 16px;
-  max-width: 760px;
-  margin-inline: auto;
-  padding: 72px 24px 64px;
+  justify-items: center;
+  width: min(100% - 48px, 700px);
+  padding: 104px 0 140px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* 空桌意象：俯视的圆桌 + 一个虚线空位 */
+.motif {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 30px;
+}
+
+.motifTable {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    56% 52% at 44% 36%,
+    color-mix(in oklab, var(--room-table) 62%, var(--hall-gold)) 0%,
+    var(--room-table) 58%,
+    color-mix(in oklab, var(--room-table) 52%, var(--hall-wall-deep)) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 32%, transparent),
+    inset 0 0 0 7px color-mix(in oklab, var(--hall-wall-deep) 48%, transparent),
+    0 20px 34px color-mix(in oklab, var(--hall-wall-deep) 74%, transparent);
+}
+
+.motifSeat {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  border: 1px dashed color-mix(in oklab, var(--hall-gold) 42%, transparent);
+  border-radius: 50%;
+  transform: translateX(-50%);
 }
 
 .eyebrow {
   margin: 0;
-  color: var(--hall-gold);
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.28em;
+  color: var(--hall-gold);
+  opacity: 0.86;
 }
 
 .title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1.2;
+  margin: 16px 0 0;
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: 0.02em;
+  color: var(--hall-ink);
 }
 
 .lead {
-  margin: 0;
+  max-width: 520px;
+  margin: 18px 0 0;
+  font-size: 13.5px;
+  line-height: 1.95;
   color: var(--hall-ink-soft);
-  font-size: 15px;
-  line-height: 1.8;
+  text-wrap: pretty;
 }
 
 .form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  width: 100%;
+  margin-top: 40px;
 }
 
 .input {
-  flex: 1 1 360px;
+  flex: 1;
   height: 52px;
-  padding-inline: 16px;
-  border-color: var(--hall-line);
-  border-radius: 10px;
-  background: var(--hall-panel);
+  padding: 0 18px;
+  font-size: 14px;
   color: var(--hall-ink);
-  font-size: 16px;
+  background: color-mix(in oklab, var(--hall-panel) 82%, transparent);
+  border: 1px solid color-mix(in oklab, var(--hall-line) 96%, transparent);
+  border-radius: 10px;
+}
+
+.input::placeholder {
+  color: color-mix(in oklab, var(--hall-ink-soft) 72%, transparent);
+}
+
+.input:focus-visible {
+  border-color: color-mix(in oklab, var(--hall-gold) 62%, transparent);
+  outline: 2px solid color-mix(in oklab, var(--hall-gold) 26%, transparent);
+  outline-offset: 1px;
 }
 
 .submit {
-  min-height: 52px;
-  padding-inline: 26px;
+  height: 52px;
+  padding: 0 26px;
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  color: var(--hall-wall-deep);
+  background: var(--hall-gold);
+  border: 0;
   border-radius: 10px;
-  color: var(--primary-foreground);
-  font-size: 15px;
-  font-weight: 600;
+}
+
+.submit:hover {
+  background: color-mix(in oklab, var(--hall-gold) 86%, var(--hall-ink));
 }
 
 .submit[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.45;
+  cursor: default;
+  opacity: 0.42;
 }
 
-.note {
-  margin: 0;
-  color: var(--hall-ink-soft);
-  font-size: 12px;
+.count {
+  justify-self: start;
+  margin: 10px 2px 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: color-mix(in oklab, var(--hall-ink-soft) 78%, transparent);
 }
 
 .candidates {
-  display: grid;
-  gap: 10px;
-  margin-top: 24px;
+  width: 100%;
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid color-mix(in oklab, var(--hall-line) 78%, transparent);
 }
 
 .candidatesTitle {
   margin: 0;
-  color: var(--hall-gold);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: var(--hall-ink-soft);
 }
 
 .candidateList {
   display: grid;
-  gap: 8px;
-  margin: 0;
+  gap: 2px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .candidate {
   display: block;
-  padding: 12px 16px;
-  border: 1px solid var(--hall-line);
-  border-radius: 10px;
-  background: var(--hall-panel);
+  padding: 13px 16px;
+  font-size: 14px;
   color: var(--hall-ink);
+  text-align: left;
   text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition:
+    background var(--ease-out-spring),
+    border-color var(--ease-out-spring);
+}
+
+.candidate::after {
+  float: right;
+  color: var(--hall-ink-soft);
+  content: '↗';
 }
 
 .candidate:hover {
-  border-color: var(--hall-gold);
-}
-
-.candidate:focus-visible {
-  outline: 2px solid var(--hall-gold);
-  outline-offset: 2px;
+  background: color-mix(in oklab, var(--hall-panel) 68%, transparent);
+  border-color: color-mix(in oklab, var(--hall-line) 92%, transparent);
 }
 
 .srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-@media (max-width: 40rem) {
-  .topbar {
-    padding: 14px 16px;
-  }
-
+@media (max-width: 720px) {
   .content {
-    padding: 40px 16px;
+    padding-top: 56px;
   }
 
-  .title {
-    font-size: 30px;
+  .form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candidate {
+    transition: none;
   }
 }

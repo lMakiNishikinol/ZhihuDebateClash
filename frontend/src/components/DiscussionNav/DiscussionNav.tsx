@@ -43,11 +43,14 @@ export const DiscussionNav = memo(function DiscussionNav({
   const [mode, setMode] = useState<NavMode>('compass')
   const [zoom, setZoom] = useState(1)
 
-  const sectors = useMemo(() => buildSectors(root), [root])
+  const { sectors, maxLevel } = useMemo(() => buildSectors(root), [root])
+  // 罗盘按实际层数裁 viewBox：层少的时候也占满面板，不留一圈空黑
+  const outerR = 54 + (maxLevel - 1) * 28 + 8
+  const viewBox = `${160 - outerR} ${160 - outerR} ${outerR * 2} ${outerR * 2}`
   const branches = root.children.length > 0 ? root.children : [root]
 
   return (
-    <aside className={styles.nav} aria-label="观点导航">
+    <aside id="room-nav" className={styles.nav} aria-label="观点导航">
       <div className={styles.heading}>
         <span>讨论导航</span>
         <button type="button" className={styles.close} onClick={onClose} aria-label="关闭右侧边栏">
@@ -78,7 +81,7 @@ export const DiscussionNav = memo(function DiscussionNav({
         {mode === 'compass' ? (
           <>
             <div className={styles.compass} style={{ ['--map-zoom' as string]: zoom }}>
-              <svg viewBox="0 0 320 320" role="group" aria-label="全局观点罗盘">
+              <svg viewBox={viewBox} role="group" aria-label="全局观点罗盘">
                 {sectors.map((sector) => {
                   const active = sector.pathIds[sector.pathIds.length - 1] === selectedId
                   return (
@@ -103,6 +106,16 @@ export const DiscussionNav = memo(function DiscussionNav({
                     </path>
                   )
                 })}
+                {Array.from({ length: maxLevel }, (_, index) => 54 + index * 28).map((radius) => (
+                  <circle
+                    key={radius}
+                    cx={160}
+                    cy={160}
+                    r={radius}
+                    className={styles.ring}
+                    aria-hidden="true"
+                  />
+                ))}
                 <circle cx={160} cy={160} r={25} className={styles.center} />
                 <text x={160} y={164} textAnchor="middle" pointerEvents="none">
                   议题
@@ -210,11 +223,13 @@ interface Sector {
  * 几何与原型一致：中心 (160,160)，第 level 层环从 `28+(level-1)*28` 到
  * `54+(level-1)*28`，每层按子节点数等分角度，首层从 -90° 起。
  */
-function buildSectors(root: NavNode): Sector[] {
+function buildSectors(root: NavNode): { sectors: Sector[]; maxLevel: number } {
   const sectors: Sector[] = []
+  let maxLevel = 1
 
   const draw = (node: NavNode, pathIds: string[], start: number, end: number, level: number) => {
     if (level > 4 || node.children.length === 0) return
+    maxLevel = Math.max(maxLevel, level)
     const part = (end - start) / node.children.length
     node.children.forEach((child, index) => {
       const a1 = start + index * part
@@ -232,7 +247,7 @@ function buildSectors(root: NavNode): Sector[] {
   }
 
   draw(root, [], -90, 270, 1)
-  return sectors
+  return { sectors, maxLevel }
 }
 
 /** 环形扇区路径：内半径 r1、外半径 r2、角度 a1→a2（度） */

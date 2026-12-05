@@ -11,6 +11,7 @@ import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
 import { useRoomPanels } from '@/hooks/useRoomPanels'
+import { useTopicStore } from '@/stores/topic/useTopicStore'
 
 import styles from './RoomPage.module.css'
 
@@ -33,6 +34,11 @@ export function RoomPage() {
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
     useRoomAnalysis(query, viewpointId, view)
   const seats = useRoomSeats(focus, view?.viewpoints)
+  const recommendations = useTopicStore((state) => state.recommendations)
+  const tableIndex = Math.max(
+    1,
+    (recommendations?.items ?? []).findIndex((item) => item.title === query) + 1,
+  )
   const archiveSources = useMemo(() => {
     if (!archiveViewpoint) return []
     const merged = archiveViewpoint.subViewpoints.flatMap((sub) => [
@@ -85,11 +91,27 @@ export function RoomPage() {
           <small>ROUND TABLE</small>
         </span>
         <div className={styles.toggles}>
-          <Button variant="ghost" size="sm" onClick={panels.toggleArchive}>
-            {panels.showArchive ? '收起档案' : '观点档案'}
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.toggle}
+            data-on={panels.showArchive ? 'on' : 'off'}
+            aria-expanded={panels.showArchive}
+            aria-controls="room-archive"
+            onClick={panels.toggleArchive}
+          >
+            观点档案
           </Button>
-          <Button variant="ghost" size="sm" onClick={panels.toggleNav}>
-            {panels.showNav ? '收起导航' : '讨论导航'}
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.toggle}
+            data-on={panels.showNav ? 'on' : 'off'}
+            aria-expanded={panels.showNav}
+            aria-controls="room-nav"
+            onClick={panels.toggleNav}
+          >
+            讨论导航
           </Button>
         </div>
       </header>
@@ -150,7 +172,7 @@ export function RoomPage() {
           data-nav={panels.showNav ? 'on' : 'off'}
         >
           {panels.showArchive && archiveViewpoint ? (
-            <aside className={styles.archive} aria-label="观点档案">
+            <aside id="room-archive" className={styles.archive} aria-label="观点档案">
               <button
                 className={styles.archiveClose}
                 type="button"
@@ -231,6 +253,7 @@ export function RoomPage() {
             depth={depth}
             onOpenArchive={panels.showArchive ? undefined : openArchive}
             activeId={picked ?? focus?.id ?? null}
+            tableIndex={tableIndex}
           />
 
           {panels.showNav ? (

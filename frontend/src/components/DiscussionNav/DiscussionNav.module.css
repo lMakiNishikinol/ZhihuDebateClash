@@ -292,3 +292,10 @@
   max-width: 270px;
   margin: 4px auto 0;
 }
+
+.ring {
+  fill: none;
+  stroke: color-mix(in oklab, var(--room-line) 55%, transparent);
+  stroke-width: 0.6;
+  pointer-events: none;
+}

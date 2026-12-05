@@ -199,46 +199,6 @@
   font-size: 11px;
 }
 
-.stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  overflow: hidden;
-  padding: 56px 24px 24px;
-  background:
-    radial-gradient(
-      120% 70% at 50% 0%,
-      color-mix(in oklab, var(--room-beam) 16%, transparent),
-      transparent 62%
-    ),
-    var(--room-bg);
-}
-
-.lamp {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 340px;
-  height: 220px;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    color-mix(in oklab, var(--room-beam) 30%, transparent),
-    transparent 72%
-  );
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
-  pointer-events: none;
-}
-
-.stageEyebrow {
-  margin: 0;
-  color: var(--room-ink-soft);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-}
-
 .stageTitle {
   margin: 0;
   font-family: var(--font-serif);
@@ -255,96 +215,10 @@
   text-align: center;
 }
 
-.seats {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 28px;
-  width: 100%;
-  max-width: 820px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.seat {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: 200px;
-}
-
-.seats[data-count='1'] .seat {
-  width: 320px;
-}
-
-.seats[data-count='2'] .seat {
-  width: 260px;
-}
-
-.seats[data-count='5'] .seat,
-.seats[data-count='6'] .seat {
-  width: 150px;
-}
-
-.bubble {
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--room-line);
-  border-left: 2px solid var(--evidence, var(--room-line));
-  border-radius: 8px;
-  background: color-mix(in oklab, var(--room-panel-2) 82%, transparent);
-  color: var(--room-ink);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
 .bubbleTag {
   color: var(--room-ink-soft);
   font-size: 10px;
   letter-spacing: 0.1em;
-}
-
-.dog {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 4px;
-  color: var(--room-ink);
-  text-decoration: none;
-}
-
-.dogName {
-  padding: 1px 8px;
-  border-radius: 3px;
-  background: var(--room-panel-2);
-  color: var(--room-ink);
-  font-size: 11px;
-}
-
-.expand {
-  padding: 6px 10px;
-  border: 1px solid var(--room-line);
-  border-radius: 6px;
-  color: var(--room-ink-soft);
-  font-size: 11px;
-  text-decoration: none;
-}
-
-.expand:hover {
-  border-color: var(--room-gold);
-  color: var(--room-gold);
-}
-
-.floorLine {
-  margin: 32px 0 0;
-  color: var(--room-ink-soft);
-  font-family: var(--font-serif);
-  font-size: 13px;
-  letter-spacing: 0.12em;
 }
 
 .nav {
@@ -537,13 +411,13 @@
   line-height: 1.7;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
   .compassSvg {
     transition: none;
   }
 }
 
-@media (max-width: 80rem) {
+@media (max-width: 80rem){
   .layout,
   .layout[data-archive='off'],
   .layout[data-nav='off'],
@@ -560,151 +434,6 @@
   .seats {
     flex-wrap: wrap;
   }
-}
-
-/* ==== 场景实体化（原型 03-room 的构图）==== */
-.stage {
-  background:
-    radial-gradient(
-      120% 60% at 50% -10%,
-      color-mix(in oklab, var(--room-beam) 22%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(
-      180deg,
-      var(--room-bg) 0%,
-      color-mix(in oklab, var(--room-bg) 82%, black) 62%,
-      var(--room-bg) 100%
-    );
-  padding-bottom: 120px;
-}
-.lamp {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 0;
-  height: 0;
-  transform: none;
-  background: none;
-  clip-path: none;
-}
-.lampCord {
-  position: absolute;
-  top: 0;
-  left: -0.5px;
-  width: 1px;
-  height: 44px;
-  background: color-mix(in oklab, var(--room-ink-soft) 55%, transparent);
-}
-.lampShade {
-  position: absolute;
-  top: 44px;
-  left: -34px;
-  width: 68px;
-  height: 22px;
-  border-radius: 50% 50% 6px 6px;
-  background: linear-gradient(180deg, #6a6f62, #3b4038 70%, #2a2f29);
-  box-shadow: inset 0 -6px 10px color-mix(in oklab, black 45%, transparent);
-}
-.lampBulb {
-  position: absolute;
-  top: 62px;
-  left: -7px;
-  width: 14px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--room-beam);
-  box-shadow: 0 0 22px 8px color-mix(in oklab, var(--room-beam) 55%, transparent);
-}
-.lampCone {
-  position: absolute;
-  top: 66px;
-  left: -190px;
-  width: 380px;
-  height: 420px;
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--room-beam) 26%, transparent),
-    transparent 78%
-  );
-  pointer-events: none;
-}
-.table {
-  position: absolute;
-  bottom: 108px;
-  left: 50%;
-  width: 74%;
-  max-width: 760px;
-  height: 190px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    110% 120% at 50% 8%,
-    color-mix(in oklab, var(--room-table) 88%, white 12%),
-    var(--room-table) 58%,
-    color-mix(in oklab, var(--room-table) 70%, black) 100%
-  );
-  box-shadow:
-    inset 0 10px 26px color-mix(in oklab, black 38%, transparent),
-    inset 0 -4px 10px color-mix(in oklab, black 22%, transparent),
-    0 26px 48px color-mix(in oklab, black 45%, transparent);
-}
-.floor {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 210px;
-  background: radial-gradient(
-    120% 80% at 50% 0%,
-    color-mix(in oklab, var(--room-table) 26%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-.seats {
-  position: relative;
-  z-index: 1;
-  margin-top: 40px;
-  margin-bottom: -64px;
-}
-.dogImg {
-  width: 100%;
-  max-width: 132px;
-  height: auto;
-  filter: drop-shadow(0 10px 14px color-mix(in oklab, black 55%, transparent));
-}
-.seats[data-count='1'] .dogImg {
-  max-width: 172px;
-}
-.seats[data-count='5'] .dogImg,
-.seats[data-count='6'] .dogImg {
-  max-width: 104px;
-}
-.bubble {
-  position: relative;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--room-panel-2) 92%, transparent);
-  box-shadow: 0 10px 20px color-mix(in oklab, black 32%, transparent);
-}
-.bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  transform: translateX(-50%) rotate(45deg);
-  background: inherit;
-  border-right: 1px solid var(--room-line);
-  border-bottom: 1px solid var(--room-line);
-}
-.floorLine {
-  position: relative;
-  z-index: 1;
-  margin-top: 76px;
 }
 .askButton {
   min-height: 46px;
@@ -765,38 +494,10 @@
   font-size: 14px;
   line-height: 1.9;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
   .dogImg {
     filter: none;
   }
-}
-
-/* 灯与内容让位：灯罩悬在标题上方，锥光落在桌面 */
-.stage {
-  padding-top: 168px;
-}
-.lampCone {
-  height: 300px;
-}
-.stageEyebrow {
-  margin-top: -56px;
-}
-.seats {
-  margin-top: 56px;
-  margin-bottom: -88px;
-}
-.bubble::after {
-  bottom: -5px;
-}
-.expand {
-  margin-top: 4px;
-}
-.floorLine {
-  margin-top: 104px;
-}
-.table {
-  bottom: 96px;
-  height: 210px;
 }
 /* 罗盘扇区加缝隙与描边，单色时也读得清边界 */
 .compassSvg path {
@@ -829,15 +530,6 @@
   min-width: 44px;
   height: 44px;
 }
-.dog {
-  min-width: 44px;
-  min-height: 44px;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dog:hover,
-.dog:focus-visible {
-  transform: translateY(-4px);
-}
 .expand,
 .archiveAction,
 .askButton {
@@ -850,81 +542,6 @@
 .expand:hover {
   transform: translateY(-1px);
 }
-
-/* ==== 3D 层次：整体透视 + 指针视差 ==== */
-.stage {
-  perspective: 1200px;
-  perspective-origin: 50% 40%;
-}
-.lamp,
-.rays {
-  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 0);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.seats {
-  transform: translate3d(calc(var(--px, 0) * 14px), 0, 0) rotateY(calc(var(--px, 0) * 1.2deg));
-  transform-origin: 50% 100%;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
-}
-.table {
-  transform: translateX(-50%) rotateX(calc(6deg + var(--py, 0) * 1.4deg));
-  transform-origin: 50% 100%;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dogImg {
-  transform: translateZ(24px);
-}
-
-/* ==== 丁达尔效应：条带光束 + 悬浮尘埃 + 暗角 ==== */
-.rays {
-  position: absolute;
-  top: 40px;
-  left: 50%;
-  width: 660px;
-  height: 620px;
-  margin-left: -330px;
-  z-index: 0;
-  pointer-events: none;
-  background: repeating-conic-gradient(
-    from 178deg at 50% 0%,
-    color-mix(in oklab, var(--room-beam) 30%, transparent) 0deg 1.1deg,
-    transparent 1.1deg 3.4deg
-  );
-  -webkit-mask-image: radial-gradient(58% 74% at 50% 0%, black 24%, transparent 80%);
-  mask-image: radial-gradient(58% 74% at 50% 0%, black 24%, transparent 80%);
-  filter: blur(6px);
-  mix-blend-mode: screen;
-  opacity: 0.5;
-  animation: rays-breathe 7s ease-in-out infinite;
-}
-.dust {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: screen;
-  background-image:
-    radial-gradient(2px 2px at 18% 42%, var(--room-beam) 0 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 34% 66%, var(--room-beam) 0 50%, transparent 51%),
-    radial-gradient(1.8px 1.8px at 63% 28%, var(--room-beam) 0 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 72% 58%, var(--room-beam) 0 50%, transparent 51%),
-    radial-gradient(1.6px 1.6px at 48% 78%, var(--room-beam) 0 50%, transparent 51%);
-  background-size: 100% 100%;
-  animation: dust-drift 18s linear infinite;
-}
-.vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    120% 90% at 50% 42%,
-    transparent 46%,
-    color-mix(in oklab, black 48%, transparent) 100%
-  );
-}
 .stageEyebrow,
 .stageTitle,
 .stageHint,
@@ -932,20 +549,6 @@
 .floorLine {
   position: relative;
   z-index: 2;
-}
-.inlineAction {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border: 1px solid var(--room-line);
-  border-radius: 999px;
-  background: none;
-  color: var(--room-gold);
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-.inlineAction:hover {
-  border-color: var(--room-gold);
 }
 
 @keyframes rays-breathe {
@@ -968,7 +571,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
   .rays,
   .dust {
     animation: none;
@@ -991,46 +594,6 @@
     transform: translateX(-50%);
   }
 }
-
-/* ==== 丁达尔加强：光束要一眼看见，但仍压在标题之下 ==== */
-.rays {
-  opacity: 0.85;
-  filter: blur(4px);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--room-beam) 42%, transparent) 0%,
-      color-mix(in oklab, var(--room-beam) 14%, transparent) 46%,
-      transparent 78%
-    ),
-    repeating-conic-gradient(
-      from 178deg at 50% 0%,
-      color-mix(in oklab, var(--room-beam) 62%, transparent) 0deg 1.4deg,
-      transparent 1.4deg 3deg
-    );
-  -webkit-mask-image: radial-gradient(52% 78% at 50% 0%, black 34%, transparent 86%);
-  mask-image: radial-gradient(52% 78% at 50% 0%, black 34%, transparent 86%);
-  mix-blend-mode: screen;
-}
-.rays::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: conic-gradient(
-    from 175deg at 50% 0%,
-    transparent 0deg,
-    color-mix(in oklab, var(--room-beam) 30%, transparent) 4deg,
-    transparent 9deg
-  );
-  filter: blur(10px);
-  opacity: 0.8;
-}
-.dust {
-  opacity: 0.5;
-}
-.lampBulb {
-  box-shadow: 0 0 34px 14px color-mix(in oklab, var(--room-beam) 68%, transparent);
-}
 @keyframes rays-breathe {
   0%,
   100% {
@@ -1047,29 +610,9 @@
 .stageTitle {
   text-shadow: 0 2px 18px color-mix(in oklab, black 55%, transparent);
 }
-.stageEyebrow {
-  color: var(--room-ink);
-  text-shadow: 0 1px 6px color-mix(in oklab, black 70%, transparent);
-}
 .stageHint {
   color: color-mix(in oklab, var(--room-ink) 78%, transparent);
   text-shadow: 0 1px 6px color-mix(in oklab, black 65%, transparent);
-}
-
-/* ==== 角色坐在桌后：桌面压在前面，只看得到上半身 ==== */
-.seats {
-  z-index: 2;
-}
-.table {
-  bottom: 130px;
-  z-index: 3;
-  height: 220px;
-}
-.floor {
-  z-index: 1;
-}
-.floorLine {
-  z-index: 4;
 }
 
 /* ==== 进门推镜：从俯视滑到桌前（点击大厅桌子后的过渡）==== */
@@ -1089,9 +632,6 @@
     filter: blur(0);
     opacity: 1;
   }
-}
-.stage {
-  animation: light-up 900ms cubic-bezier(0.22, 1, 0.36, 1) both 120ms;
 }
 @keyframes light-up {
   from {
@@ -1118,61 +658,12 @@
   stroke-width: 3;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
   .layout,
   .errorBox,
   .stage {
     animation: none;
   }
-}
-
-/* ==== 圆桌重做：桌沿、厚度、木纹、前缘高光 ==== */
-.table {
-  bottom: 96px;
-  width: 62%;
-  max-width: 560px;
-  height: 150px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in oklab, var(--room-table) 60%, white 22%);
-  background:
-    repeating-linear-gradient(
-        92deg,
-        color-mix(in oklab, black 12%, transparent) 0 2px,
-        transparent 2px 9px
-      )
-      center / 100% 100%,
-    radial-gradient(
-      120% 130% at 50% 6%,
-      color-mix(in oklab, var(--room-table) 72%, white 28%),
-      var(--room-table) 52%,
-      color-mix(in oklab, var(--room-table) 62%, black) 100%
-    );
-  box-shadow:
-    inset 0 6px 16px color-mix(in oklab, black 30%, transparent),
-    inset 0 -18px 26px color-mix(in oklab, black 42%, transparent),
-    0 14px 0 color-mix(in oklab, var(--room-table) 55%, black),
-    0 34px 46px color-mix(in oklab, black 52%, transparent);
-}
-.table::after {
-  content: '';
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: -6px;
-  height: 10px;
-  border-radius: 50%;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--room-table) 50%, white 40%),
-    transparent 70%
-  );
-  opacity: 0.5;
-}
-.seats {
-  margin-bottom: -72px;
-}
-.dogImg {
-  max-width: 118px;
 }
 
 /* ==== 罗盘：去掉选中后的浏览器方框 ==== */
@@ -1201,38 +692,14 @@
 .nav {
   overflow-y: auto;
 }
-.stage {
-  overflow: hidden;
-}
 .topbar {
   flex: none;
 }
 .crumbs {
   flex: none;
 }
-
-/* ==== 触控目标补齐到 44px ==== */
-.expand {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 14px;
-}
-.inlineAction {
-  min-height: 32px;
-  padding: 0 12px;
-}
 .navTab {
   min-height: 44px;
-}
-
-/* ==== 座位选中态（罗盘点选后舞台同步高亮）==== */
-.seat[data-active='true'] .dogImg {
-  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--room-gold) 65%, transparent));
-}
-.seat[data-active='true'] .bubble {
-  border-color: var(--room-gold);
-  box-shadow: 0 10px 22px color-mix(in oklab, black 40%, transparent);
 }
 
 /* ==== 左栏排版：标题降到 22px 减少三行断行，讲述者改为头像行 ==== */
@@ -1251,7 +718,7 @@
   width: 46px;
   height: 60px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 8px color-mix(in oklab, black 45%, transparent));
+  filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--room-shadow) 62%, transparent));
 }
 .speakerText {
   display: grid;
@@ -1266,20 +733,18 @@
   color: var(--room-ink-soft);
   font-size: 11px;
 }
-.expand {
-  margin-top: 14px;
+
+.toggle {
+  border-radius: 999px;
+  color: var(--room-ink-soft);
+  transition: color var(--ease-out-spring);
 }
 
-/* 桌子压低、收窄：让「展开子观点」整排露在桌沿之上 */
-.table {
-  bottom: 58px;
-  width: 58%;
-  max-width: 520px;
-  height: 124px;
+.toggle[data-on='on'] {
+  color: var(--room-gold);
 }
-.seats {
-  margin-bottom: -44px;
-}
-.floorLine {
-  display: none;
+
+.toggle:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 2px;
 }
