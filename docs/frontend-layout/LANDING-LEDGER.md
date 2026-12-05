@@ -71,6 +71,7 @@ npm test               # 45 项（6 个文件）
 npm run build          # entry gzip 98KB / RoomPage 11KB
 npm run check:bundle   # PASS（看山素材 6 个 980KB）
 npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v）
+npm run smoke:interactions  # 交互冒烟：换层 / 两 tab / 罗盘直达 / 窄屏抽屉（需先起服务）
 ```
 
 - 截图：`frontend/artifacts/page-checks/<时间戳>/`（四条路由各一张，最后一次 `2026-12-05T04-04-29-972Z`）
@@ -83,6 +84,10 @@ npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v
 三页都在 `src/pages/` 下，舞台在 `src/components/StageScene/`，导航在 `src/components/DiscussionNav/`，
 颜色只走 `globals.css` 的 `--hall-*` / `--room-*` / `--evidence-*`，接口在 `src/api/roundtable/`。
 改完页面记得 `npm run verify:page`——没有截图与元素断言就不算改完。
+
+## 五·补：交互冒烟（`npm run smoke:interactions`）
+
+十项断言：展开子观点进第 2 层、第 2 层标签、上一层回到第 1 层、看山对话打开、切回查看观点、罗盘色块直达该层、窄屏默认收起两侧栏、抽屉带遮罩、Esc 收起、窄屏无横向溢出。最近一次全 PASS。
 
 ## 六、滚动与体积实测（开发服，1440×900）
 
