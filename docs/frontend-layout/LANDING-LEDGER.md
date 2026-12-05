@@ -14,6 +14,7 @@
 | 讨论导航 | `src/components/DiscussionNav/` | 递归多环罗盘（`wedge()` 环半径 28/54 步进）+ 72 格刻度表盘 + 子观点树 + 当前桌观点列表 |
 | 层级推进 | `src/hooks/useRoomAnalysis.ts` | `/topic/:q` → `/topic/:q/:viewpointId` 两层；换层时座位整桌重排并播一次动画；分析结果按 `topic.query` 校验，不串题 |
 | 探索进度 | `src/components/AppSteps/` | 三页共用一条进度：01 提问 / 02 汇聚观点 / 03 深入理由，提问页停 01、圆桌第 1 层 02、进层后 03；窄屏隐藏 |
+| 左栏双功能 | `src/components/KanshanChat/` + `src/hooks/useKanshanChat.ts` | 「查看观点 / 看山对话」两个 tab：观点页是档案与来源；对话页是看山对话，输入/发送/清空/起手式都有，消息只存 sessionStorage（同标签页切层级、刷新都在，关标签页即清），换议题用 `key` 重挂载读新会话；后端还没有对话接口，回复留空不伪造 |
 | 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 四条路都能换层：舞台上的看山、「展开 N 个子观点」、左栏讲述者、右栏「当前桌的观点」；**罗盘色块本身也是链接**——一级色块进它自己的层，外环子观点色块回到它所属的观点层（`useHref` + `useLinkClickHandler`，不碰被禁的 `useNavigate`），点击/回车都生效，左栏档案跟着切 |
 | 提问入口 | `RoomPage.tsx` | 左栏底部「就这个话题再问一句」→ `/ask?q=<当前议题>`，预填可改 |
 | 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
@@ -41,7 +42,7 @@
 
 ## 三、已知未完成
 
-1. 单只看山的**原地对话**没有做，只有「去提问页再问一句」。
+1. 看山对话的**回复**还没接（后端没有 chat 端点）：界面、会话存储、发送与清空都已就绪，`useKanshanChat.send` 里补一步 `role: "kanshan"` 即可。
 2. `DiscussionNav` 的子观点树仍是「选中」语义，子节点没有链接（没有对应路由）。
 3. 舞台气泡长文本目前整段展开，极长文本（>80 字）会把座位顶得很高，没有折叠交互。**有意不折叠**：截断加省略号是用户明确否掉的。
 4. 同页旋转换层没做：现在是「座位整桌重排 + 一次进入动画」近似原型的椭圆旋出旋入。

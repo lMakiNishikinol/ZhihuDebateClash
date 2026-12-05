@@ -190,6 +190,23 @@ describe('圆桌递进路由', () => {
     }
   })
 
+  it('左栏能在观点与看山对话之间切换，对话只存在 session 里', async () => {
+    window.sessionStorage.clear()
+    renderAt(`/topic/${encodeURIComponent(QUERY)}`)
+    await screen.findByRole('heading', { level: 1, name: QUERY })
+
+    fireEvent.click(screen.getByRole('tab', { name: '看山对话' }))
+    const input = await screen.findByLabelText('对看山说')
+    fireEvent.change(input, { target: { value: '依据是什么？' } })
+    fireEvent.click(screen.getByRole('button', { name: '发送' }))
+
+    expect(await screen.findByText('依据是什么？')).toBeTruthy()
+    expect(window.sessionStorage.getItem(`kanshan-chat:${QUERY}`)).toContain('依据是什么')
+
+    fireEvent.click(screen.getByRole('tab', { name: '查看观点' }))
+    expect(screen.queryByLabelText('对看山说')).toBeNull()
+  })
+
   it('未匹配路径走 404 错误页', async () => {
     renderAt('/definitely-not-a-route')
 

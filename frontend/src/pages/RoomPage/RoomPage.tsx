@@ -3,6 +3,7 @@ import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { AppSteps } from '@/components/AppSteps/AppSteps'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
+import { KanshanChat } from '@/components/KanshanChat/KanshanChat'
 import { evidenceOf } from '@/utils/evidence'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
@@ -209,47 +210,70 @@ export function RoomPage() {
               >
                 ×
               </button>
-              <p className={styles.archiveLayer}>
-                第 {depth} 层 / {focus ? '子观点' : '主观点'}
-              </p>
-              <h2 className={styles.archiveTitle}>{archiveViewpoint.headline}</h2>
-              <p className={styles.archiveBody}>{archiveViewpoint.summary}</p>
-
-              <div className={styles.speaker}>
-                {focus ? (
-                  <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
-                ) : (
-                  <NavLink
-                    className={styles.speakerLink}
-                    to={`${basePath}/${archiveViewpoint.id}`}
-                    aria-label={`查看观点：${archiveViewpoint.label}`}
-                  >
-                    <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
-                  </NavLink>
-                )}
+              <div className={styles.archiveTabs} role="tablist" aria-label="左栏功能">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panels.archiveTab === 'view'}
+                  data-active={panels.archiveTab === 'view' ? 'true' : undefined}
+                  onClick={() => panels.setArchiveTab('view')}
+                >
+                  查看观点
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panels.archiveTab === 'chat'}
+                  data-active={panels.archiveTab === 'chat' ? 'true' : undefined}
+                  onClick={() => panels.setArchiveTab('chat')}
+                >
+                  看山对话
+                </button>
               </div>
 
-              <div className={styles.archiveSection}>
-                <h3 className={styles.archiveSectionTitle}>原文与上下文</h3>
-                <SourceList sources={archiveSources} emptyHint="这条归还没有可核查的来源。" />
-              </div>
+              {panels.archiveTab === 'chat' ? (
+                <KanshanChat key={query} topic={query} viewpointLabel={archiveViewpoint.label} />
+              ) : (
+                <>
+                  <p className={styles.archiveLayer}>
+                    第 {depth} 层 / {focus ? '子观点' : '主观点'}
+                  </p>
+                  <h2 className={styles.archiveTitle}>{archiveViewpoint.headline}</h2>
+                  <p className={styles.archiveBody}>{archiveViewpoint.summary}</p>
 
-              {!focus && archiveViewpoint.subViewpoints.length > 0 ? (
-                <Button asChild variant="outline" className={styles.archiveAction}>
-                  <NavLink to={`/topic/${encodeURIComponent(query)}/${archiveViewpoint.id}`}>
-                    进入这个观点的下一层 →
-                  </NavLink>
-                </Button>
-              ) : null}
-              {focus ? (
-                <Button asChild variant="outline" className={styles.archiveAction}>
-                  <NavLink to={`/topic/${encodeURIComponent(query)}`}>← 回到主观点</NavLink>
-                </Button>
-              ) : null}
+                  <div className={styles.speaker}>
+                    {focus ? (
+                      <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
+                    ) : (
+                      <NavLink
+                        className={styles.speakerLink}
+                        to={`${basePath}/${archiveViewpoint.id}`}
+                        aria-label={`查看观点：${archiveViewpoint.label}`}
+                      >
+                        <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
+                      </NavLink>
+                    )}
+                  </div>
 
-              <Button asChild className={styles.askButton}>
-                <NavLink to={`/ask?q=${encodeURIComponent(query)}`}>就这个话题再问一句</NavLink>
-              </Button>
+                  <div className={styles.archiveSection}>
+                    <h3 className={styles.archiveSectionTitle}>原文与上下文</h3>
+                    <SourceList sources={archiveSources} emptyHint="这条归还没有可核查的来源。" />
+                  </div>
+
+                  {!focus && archiveViewpoint.subViewpoints.length > 0 ? (
+                    <Button asChild variant="outline" className={styles.archiveAction}>
+                      <NavLink to={`/topic/${encodeURIComponent(query)}/${archiveViewpoint.id}`}>
+                        进入这个观点的下一层 →
+                      </NavLink>
+                    </Button>
+                  ) : null}
+                  {focus ? (
+                    <Button asChild variant="outline" className={styles.archiveAction}>
+                      <NavLink to={`/topic/${encodeURIComponent(query)}`}>← 回到主观点</NavLink>
+                    </Button>
+                  ) : null}
+                </>
+              )}
             </aside>
           ) : null}
 

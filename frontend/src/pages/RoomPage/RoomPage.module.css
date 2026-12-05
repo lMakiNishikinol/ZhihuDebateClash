@@ -256,18 +256,6 @@
     border-top: 1px solid var(--room-line);
   }
 }
-.askButton {
-  min-height: 46px;
-  height: auto;
-  margin-top: auto;
-  background: var(--room-gold);
-  color: var(--primary-foreground);
-  font-size: 14px;
-  font-weight: 600;
-}
-.askButton:hover {
-  background: var(--room-gold-soft);
-}
 .crumbs > div {
   margin-left: 8px;
 }
@@ -629,4 +617,41 @@
   .steps {
     display: none;
   }
+}
+
+/* 左栏两个功能：查看观点 / 看山对话 */
+.archiveTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 3px 30px 3px 3px;
+  margin-top: 4px;
+  background: color-mix(in oklab, var(--room-panel-2) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--room-line) 76%, transparent);
+  border-radius: 8px;
+}
+
+.archiveTabs button {
+  padding: 7px 4px;
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--room-ink-soft) 92%, transparent);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  transition:
+    color var(--ease-out-spring),
+    background var(--ease-out-spring);
+}
+
+.archiveTabs button[data-active='true'] {
+  color: var(--room-shadow);
+  background: var(--room-gold);
+}
+
+.archiveTabs button:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 1px;
 }

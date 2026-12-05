@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 export type NavTab = 'compass' | 'tree'
 
+/** 左栏两个功能：查看观点 / 看山对话 */
+export type ArchiveTab = 'view' | 'chat'
+
 /**
  * 窄屏（≤1024）两侧栏是盖在舞台上的抽屉：默认收起，一次只开一边，
  * 舞台拿满宽度。桌面三栏各就各位。这里只读一次 matchMedia，不跟窗口实时联动。
@@ -25,9 +28,11 @@ export function useRoomPanels() {
   const [showArchive, setShowArchive] = useState(!compact)
   const [showNav, setShowNav] = useState(!compact)
   const [navTab, setNavTab] = useState<NavTab>('compass')
+  const [archiveTab, setArchiveTab] = useState<ArchiveTab>('view')
 
   const toggleArchive = useCallback(() => {
     setShowArchive((value) => !value)
+    setArchiveTab('view')
     if (compact) setShowNav(false)
   }, [compact])
 
@@ -58,11 +63,23 @@ export function useRoomPanels() {
       showArchive,
       showNav,
       navTab,
+      archiveTab,
+      setArchiveTab,
       toggleArchive,
       toggleNav,
       selectCompass,
       selectTree,
     }),
-    [compact, showArchive, showNav, navTab, toggleArchive, toggleNav, selectCompass, selectTree],
+    [
+      compact,
+      showArchive,
+      showNav,
+      navTab,
+      archiveTab,
+      toggleArchive,
+      toggleNav,
+      selectCompass,
+      selectTree,
+    ],
   )
 }
