@@ -35,6 +35,13 @@ export function AskPage() {
 
   const trimmed = draft.trim()
   const target = trimmed ? `/topic/${encodeURIComponent(trimmed)}` : null
+  // 真正的 <form>：输入框里按回车等于点提交，而不是只能去点按钮
+  const submitLink = useRef<HTMLAnchorElement>(null)
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!target) return
+    submitLink.current?.click()
+  }
 
   return (
     <div className={styles.page}>
@@ -66,7 +73,7 @@ export function AskPage() {
           写下有争议的问题，或者贴一个知乎问题链接。我们会去检索知乎上的回答，把不同的立场分到座位上。
         </p>
 
-        <div className={styles.form}>
+        <form className={styles.form} onSubmit={onSubmit}>
           <label className={styles.srOnly} htmlFor="question">
             争议性问题
           </label>
@@ -81,6 +88,7 @@ export function AskPage() {
           />
           <Button asChild className={styles.submit} aria-disabled={target === null}>
             <NavLink
+              ref={submitLink}
               to={target ?? '/ask'}
               aria-disabled={target === null}
               onClick={(event) => {
@@ -90,7 +98,7 @@ export function AskPage() {
               摆上圆桌
             </NavLink>
           </Button>
-        </div>
+        </form>
         <p className={styles.count}>{trimmed.length} / 300</p>
 
         {recommendations && recommendations.items.length > 0 ? (

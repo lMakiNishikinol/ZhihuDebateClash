@@ -19,10 +19,12 @@
 | 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
 | 议题级归纳 | `src/components/StageScene/StageScene.tsx` | 舞台标题下显示议题级 AI 归纳，带「AI 归纳」标签（数据来自 `view.summary`，此前算了没渲染） |
 | 错误与空态 | src/pages/RoomPage/RoomPage.module.css | 后端不可用/请求失败时同样是整屏居中：议题 + 错误标题 + 提示 + 「重新提交 / 回到大厅」；大厅降级为空桌与一句说明 |
+| 来源标注 | `src/components/AnalysisModeBadge/` | 圆桌页在「这一桌正在讨论」旁标出本次分析来源：Mock 示例数据 / 实时分析 / 降级分析，hover 给解释 |
 | 数据可信 | `src/components/SourceList/` `DataSourceBadge` `WarningBanner` | 来源列表可回溯到 url；Mock / 预制标 `Mock 来源`；AI 归纳提示走接口 `warnings` |
 | 依据层数 | `src/utils/evidence.ts` | `≥2 绿 / 1 金 / 0 灰`，只表达「依据充分度」，不叫可信度、不当正确率 |
 | 窄屏 | 三个页面 CSS + src/hooks/useRoomPanels.ts | ≤1200 侧栏 264/288、舞台字号与看山一起收；≤1024 两侧栏改成盖在舞台上的抽屉：默认收起、一次只开一边、带遮罩、Esc 可收（matchMedia 只读一次）；1024/900/768 三档横向溢出均为 0 |
 | 动效降级 | `globals.css` + 各 module | 全局 `prefers-reduced-motion` 兜底；浮尘、换层、缩放位移逐处关闭 |
+| 加载态 | `src/pages/LobbyPage/LobbyPage.module.css` | 大厅等议题时给两张圆桌轮廓当骨架屏（`role=status` + 呼吸动画，reduced-motion 关闭），不是一行小字 |
 | 长页面性能 | `LobbyPage.module.css` | 桌子行 `content-visibility: auto` + `contain-intrinsic-size`，一屏外的看山动画不解码 |
 
 ## 二、有意不做（以及为什么）
@@ -41,7 +43,7 @@
 
 1. 单只看山的**原地对话**没有做，只有「去提问页再问一句」。
 2. `DiscussionNav` 的子观点树仍是「选中」语义，子节点没有链接（没有对应路由）。
-3. 舞台气泡长文本目前整段展开，极长文本（>80 字）会把座位顶得很高，没有折叠交互。
+3. 舞台气泡长文本目前整段展开，极长文本（>80 字）会把座位顶得很高，没有折叠交互。**有意不折叠**：截断加省略号是用户明确否掉的。
 4. 同页旋转换层没做：现在是「座位整桌重排 + 一次进入动画」近似原型的椭圆旋出旋入。
 
 

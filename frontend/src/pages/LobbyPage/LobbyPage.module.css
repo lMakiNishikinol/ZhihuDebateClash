@@ -469,3 +469,57 @@
   mix-blend-mode: overlay;
   opacity: 0.045;
 }
+
+/* 加载骨架：等议题时先把桌子的轮廓占住，别只留一行字 */
+.skeleton {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  padding: 24px 0 60px;
+}
+
+.skeletonNote {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--hall-ink-soft);
+}
+
+.skeletonRow {
+  display: block;
+  width: 248px;
+  height: 248px;
+  background: radial-gradient(
+    60% 60% at 44% 34%,
+    color-mix(in oklab, var(--hall-panel) 82%, transparent),
+    color-mix(in oklab, var(--hall-wall-deep) 92%, transparent)
+  );
+  border: 1px solid color-mix(in oklab, var(--hall-line) 86%, transparent);
+  border-radius: 50%;
+  animation: skeleton-pulse 2.4s ease-in-out infinite;
+}
+
+.skeletonRow[data-offset='true'] {
+  width: 208px;
+  height: 208px;
+  opacity: 0.7;
+  animation-delay: 0.4s;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonRow {
+    animation: none;
+  }
+}

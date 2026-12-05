@@ -264,6 +264,7 @@ export function RoomPage() {
             activeId={picked ?? focus?.id ?? null}
             tableIndex={tableIndex}
             summary={view.summary}
+            mode={view.mode}
           />
 
           {panels.showNav ? (

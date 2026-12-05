@@ -1,5 +1,7 @@
 import { memo } from 'react'
 import { NavLink } from 'react-router'
+import type { AnalysisMode } from '@/api/roundtable/types'
+import { AnalysisModeBadge } from '@/components/AnalysisModeBadge/AnalysisModeBadge'
 import { KANSHAN_GIFS } from '@/constants/app'
 import { evidenceOf } from '@/utils/evidence'
 import styles from './StageScene.module.css'
@@ -30,6 +32,8 @@ interface StageSceneProps {
   tableIndex?: number
   /** 议题级 AI 归纳；渲染时必须自带「AI 归纳」标注 */
   summary?: string
+  /** 本次分析来源，必须一眼可辨 */
+  mode?: AnalysisMode
 }
 
 /**
@@ -51,6 +55,7 @@ export const StageScene = memo(function StageScene({
   tableIndex = 1,
   depth = 1,
   summary,
+  mode,
 }: StageSceneProps) {
   return (
     <section className={styles.stage} aria-labelledby="stage-title" ref={containerRef}>
@@ -70,6 +75,7 @@ export const StageScene = memo(function StageScene({
       <div className={styles.stageHead}>
         <p className={styles.stageEyebrow}>
           这一桌正在讨论
+          {mode ? <AnalysisModeBadge mode={mode} /> : null}
           {onOpenArchive ? (
             <button type="button" className={styles.inlineAction} onClick={onOpenArchive}>
               展开档案

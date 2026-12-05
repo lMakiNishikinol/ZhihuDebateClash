@@ -1,0 +1,24 @@
+.badge {
+  padding: 2px 7px;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  border: 1px solid color-mix(in oklab, var(--room-line) 96%, transparent);
+  border-radius: 3px;
+}
+
+.badge[data-mode='live'] {
+  color: var(--evidence-strong);
+  border-color: color-mix(in oklab, var(--evidence-strong) 46%, transparent);
+}
+
+.badge[data-mode='mock'] {
+  color: var(--room-gold);
+  border-color: color-mix(in oklab, var(--room-gold) 42%, transparent);
+}
+
+.badge[data-mode='fallback'] {
+  color: var(--evidence-missing);
+  border-color: color-mix(in oklab, var(--evidence-missing) 44%, transparent);
+}

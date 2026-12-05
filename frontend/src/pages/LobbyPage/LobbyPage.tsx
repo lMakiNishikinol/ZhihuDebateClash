@@ -141,7 +141,11 @@ export function LobbyPage() {
         </ol>
 
         {isLoading && tables.length === 0 ? (
-          <p className={styles.note}>正在把议题摆上桌面…</p>
+          <div className={styles.skeleton} role="status" aria-live="polite">
+            <span className={styles.skeletonNote}>正在把议题摆上桌面…</span>
+            <span className={styles.skeletonRow} />
+            <span className={styles.skeletonRow} data-offset="true" />
+          </div>
         ) : null}
 
         {!isLoading && tables.length === 0 ? (
