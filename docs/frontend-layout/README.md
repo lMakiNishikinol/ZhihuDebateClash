@@ -1,60 +1,59 @@
 # 原型与还原依据
 
-## 唯一的原型文件
+## 以哪一份为准
 
-[`pmp-prototype.html`](./pmp-prototype.html) —— PM 交付的《交锋_飞书嵌入兼容版.html》，319 KB。
-它是**打包后的单文件应用**：三个页面各放在一个 `iframe[srcdoc]` 里，页面内容（含论证地图的 SVG）由 JS 在运行时生成，直接读源码看不到版式，必须用浏览器渲染。
+**唯一对齐目标：** [`scroll-demo/`](./scroll-demo)（Codex 交付的圆桌滚动演示，`index.html` + `app.js` + `roundtable-room.js/.css` + `style.css`），
+渲染截图在 [`scroll-demo-shots/`](./scroll-demo-shots)：
 
-三页：
-
-| 页面 | 作用 | 前端是否实现 |
-| --- | --- | --- |
-| 1 主流程图（泳道） | 用户 / 页面 / AI 与后端 / 知乎接口 四条泳道，P0 主线与异常分支 | 不需要（流程图） |
-| 2 首页（输入问题） | 标题 + 一句话说明 + 输入框 +「生成论证图」+ 热榜争议问题 | 是，`/` |
-| 3 论证树页（地图 + 当前一步） | 返回首页 + 命题 + 中心命题 + 论证地图 + 三列理由 | 是，`/topic/:topicId` |
-
-## 抽出来的规格（可以直接对着改）
-
-`proto-src/` 是渲染后用浏览器抽出的**原始规格**，比截图可靠：
-
-| 文件 | 内容 |
+| 截图 | 状态 |
 | --- | --- |
-| [`2-home.body.html`](./proto-src/2-home.body.html) | 首页的 DOM 与全部内联样式（字号、间距、边框、圆角） |
-| [`3-argument-tree.body.html`](./proto-src/3-argument-tree.body.html) | 论证页的 DOM、卡片结构与内联样式 |
-| [`3-argument-tree.svg`](./proto-src/3-argument-tree.svg) | 论证地图的完整 SVG：`viewBox 0 0 640 300`、每个圆的坐标、每条贝塞尔的端点 |
-| [`*.meta.json`](./proto-src) | 每页的文字与 SVG 尺寸 |
+| `01-lobby.png` | 长廊大厅：地砖格、壁灯、红毯、圆桌三座、`TABLE NN` 标签、`06 / 圆桌` 计数 |
+| `03-room.png` | 圆桌房间：吊灯、标题、三只看山围桌、观点卡片、`展开 N 个子观点`、桌沿上弧 |
+| `04-viewpoint.png` | 单只看山的一层（讲者视角） |
 
-配色（取自原型计算样式，已收进 `frontend/src/styles/globals.css` 的变量）：
+**不再是目标：** [`pmp-prototype.html`](./pmp-prototype.html) 是 PM 早期交付的「论证树」版演示（`iframe[srcdoc]`，内容运行时生成）。
+它只保留两条用途：**中文文案措辞** 与 **论证地图的历史形态**，版式、交互、配色都不再跟随。
+`proto-src/` 是它的抽取结果，仅作留档。
 
-| 用途 | 原型值 | 变量 |
-| --- | --- | --- |
-| 页面底色 | `#F7F6F2` | `--background` |
-| 卡片 / 表头 | `#FFFFFF` | `--card` |
-| 分隔线 | `#D9D6CE` | `--border` |
-| 正文 | `#1B1B1B` | `--foreground` |
-| 次要文字 | `#5A5A5A` | `--muted-foreground` |
-| 输入框描边 | `#8C887D` | `--input` |
-| 链接 / 正方 | `#1A5FD0` | `--link` / `--stance-pro` |
-| 反方 | `#B4520A` | `--stance-con` |
-| 视情况 | `#5A5A5A` | `--stance-neutral` |
+## 当前前端落点
+
+| 原型 | 前端 |
+| --- | --- |
+| 长廊大厅 | `/` — `LobbyPage`，桌子条数 = `GET /api/recommendations/questions` 的 `items.length` |
+| 空桌 / 提问 | `/ask` — `AskPage`，大厅顶端的 `TABLE 00` 与右上角常驻入口都指向这里 |
+| 圆桌房间 | `/topic/:topicId` — `RoomPage`，进页即时提交 `POST /api/roundtables/analyze/jobs` |
+| 进入某一层 | `/topic/:topicId/:viewpointId` — 同一页面的下一层，座位整桌重排并播一次换层动画 |
+| 右侧讨论导航 | `DiscussionNav`：递归多环罗盘（`wedge(160,160,28+(level-1)*28,54+(level-1)*28,…)`）+ 子观点树 |
+
+几何与配色都收敛到 `frontend/src/styles/globals.css` 的 `--room-*` / `--hall-*` / `--evidence-*` 变量，组件里不写 hex。
+
+## 和原型不一致的地方（有意为之，均已写进代码注释）
+
+1. **罗盘三色语义**：原型用「支持 / 反驳 / 待核实」。后端不返回关系数据，所以同一个多环罗盘改为按**依据层数**上色——`≥2 条来源 → 绿`、`1 条 → 金`、`0 条 → 灰`，图例同步改成「有依据 / 依据薄弱 / 待补充」。形状、环数与层级切换行为原样保留。
+2. **不标正反方**：后端只给观点名、不给极性，所以座位名直接叫「优先考研 / 先工作 / 视情况」，不做正方/反方判定。
+3. **灯位**：原型吊灯在左上 15% 处形成窄锥光；当前是「吊灯偏左 + 宽锥 + 丁达尔条纹 + 浮尘 + 暗角」的四层光，锥光更宽是为了让三只看山都落在光里。
+4. **桌沿高度**：原型圆桌占据前景下缘约 135px；当前同比例（约 110–140px），但桌面用 `color-mix` 叠了光池与木纹弧，避免出现「飞碟」式的整圈亮边。
+5. **页脚**：原型没有页脚；仓库完工检查要求页面有 `footer` 元素，因此保留一个零高度的 `<footer aria-hidden="true" />`，不显示任何声明文字。
+6. **`TABLE NN` 的来源**：取该议题在推荐列表里的序号；直接输入的问题（不在推荐列表里）一律显示 `TABLE 01`，不编造序号。
 
 ## 重新抽取（原型更新时）
 
 ```powershell
 cd frontend
-# 渲染三页并截图
+# 渲染滚动演示并逐状态截图
+node scripts/shot-scroll-demo.mjs ..\docs\frontend-layout\scroll-demo ..\docs\frontend-layout\scroll-demo-shots
+# PM 论证树原型（仅留档）
 node scripts/shot-prototype.mjs ..\docs\frontend-layout\pmp-prototype.html ..\docs\frontend-layout\prototype-shots
-# 抽 iframe 源码与内联 SVG
 node scripts/extract-prototype.mjs ..\docs\frontend-layout\pmp-prototype.html ..\docs\frontend-layout\proto-src
 ```
 
-`extract-prototype.mjs` 导出的 `*.html` 是 `iframe` 的完整 `srcdoc`；
-`3-argument-tree.svg` 需要再从中单独取出（脚本已把 `svg-dump.json` 留给页面级检查）。
+## 完工检查
 
-## 和原型不一致的地方（有意为之，均已写进代码注释）
+```powershell
+cd frontend
+npm run verify:page   # 起 vite → 逐路由截图 → 元素断言 → PASS/FAIL
+```
 
-1. **立场圆半径**：原型 `r=26`，因为它的立场名是两个汉字（应该 / 不应该）。真实数据是 3–4 个汉字，所以放大到 `r=30`，连线端点相应从 164/216 收到 160/220。
-2. **立场名不做正反方判定**：原型写「应该考研（正方）」。后端只给观点名、不给极性，所以表头直接用观点名，配色按归纳顺序排；页面上写明「不代表预设的正反方」。
-3. **理由卡片右下角**：原型是「评分」。我们没有给理由打分的数据，换成「依据充分度 N%」，并注明它不是正确率。
-4. **「对理由的回应」**：原型画了虚线空心圆。后端不返回反驳关系，所以不画，并在图下说明本次没有该数据。
-5. **页脚**：原型没有页脚；仓库的完工检查要求页面有 `footer`，因此保留一行「AI 归纳、不代表知乎全部观点」的声明。
+多路由：`VERIFY_ROUTES="/,/ask,/topic/<问题>,/topic/<问题>/<观点>"`；
+复用已跑的开发服：`VERIFY_BASE_URL=http://127.0.0.1:5173`。
+产物在 `frontend/artifacts/page-checks/<时间戳>/`。
