@@ -96,22 +96,11 @@
   position: relative;
   padding: 0 0 140px;
   overflow: hidden;
-  background-image:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--hall-wall-deep) 30%, transparent),
-      color-mix(in oklab, var(--hall-wall-deep) 92%, transparent) 62%
-    ),
-    linear-gradient(color-mix(in oklab, var(--hall-line) 62%, transparent) 1px, transparent 1px),
-    linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--hall-line) 62%, transparent) 1px,
-      transparent 1px
-    );
-  background-size:
-    100% 100%,
-    100% 132px,
-    132px 100%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-wall-deep) 24%, transparent),
+    color-mix(in oklab, var(--hall-wall-deep) 96%, transparent) 58%
+  );
 }
 
 /* 壁灯：每 236px 一盏，左右各一列 */
@@ -146,6 +135,7 @@
   left: 50%;
   z-index: 0;
   width: 246px;
+  overflow: hidden;
   background:
     repeating-linear-gradient(
       45deg,
@@ -520,6 +510,270 @@
 
 @media (prefers-reduced-motion: reduce) {
   .skeletonRow {
+    animation: none;
+  }
+}
+
+/* ── 长廊的氛围层 ───────────────────────────────────── */
+
+/* 地砖：平面网格 + 远处淡出，别抢桌子 */
+.floor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--hall-line) 92%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--hall-line) 92%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 132px,
+    132px 100%;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--hall-ink) 16%,
+    var(--hall-ink) 72%,
+    transparent 96%
+  );
+  opacity: 0.5;
+}
+
+/* 墙：左右两道护墙板，长廊的两条边 */
+.wall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in oklab, var(--hall-wall) 92%, transparent) 26%
+    ),
+    linear-gradient(90deg, color-mix(in oklab, var(--hall-wall) 96%, transparent), transparent 7%),
+    linear-gradient(270deg, color-mix(in oklab, var(--hall-wall) 96%, transparent), transparent 7%);
+  box-shadow:
+    inset 3px 0 0 color-mix(in oklab, var(--hall-line) 88%, transparent),
+    inset -3px 0 0 color-mix(in oklab, var(--hall-line) 88%, transparent);
+}
+
+/* 天光：从上方漏下来的一团暖光 */
+.glow {
+  position: fixed;
+  top: -12vh;
+  left: 50%;
+  z-index: 0;
+  width: 96vw;
+  height: 64vh;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 50% at 50% 36%,
+    color-mix(in oklab, var(--hall-gold) 12%, transparent),
+    transparent 72%
+  );
+  transform: translateX(-50%);
+}
+
+/* 浮尘：长廊里的空气感，慢速漂移 */
+.dust {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      1.6px 1.6px at 18% 22%,
+      color-mix(in oklab, var(--hall-gold) 52%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 64% 34%,
+      color-mix(in oklab, var(--hall-gold) 40%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.8px 1.8px at 38% 61%,
+      color-mix(in oklab, var(--hall-gold) 44%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 82% 52%,
+      color-mix(in oklab, var(--hall-gold) 34%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1px 1px at 28% 78%,
+      color-mix(in oklab, var(--hall-gold) 30%, transparent),
+      transparent 60%
+    );
+  opacity: 0.75;
+  animation: hall-drift 32s linear infinite;
+}
+
+@keyframes hall-drift {
+  0% {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translate3d(-10px, -14px, 0);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.5;
+  }
+}
+
+/* 红毯上一道缓慢扫过的光，别太明显 */
+.carpet::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    104deg,
+    transparent 34%,
+    color-mix(in oklab, var(--hall-gold) 9%, transparent) 48%,
+    color-mix(in oklab, var(--hall-gold) 14%, transparent) 50%,
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+  animation: carpet-sheen 11s ease-in-out infinite;
+}
+
+@keyframes carpet-sheen {
+  0%,
+  100% {
+    transform: translateY(-18%);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: translateY(18%);
+    opacity: 0.9;
+  }
+}
+
+/* 开场：标题、说明、提示依次浮上来 */
+.intro > * {
+  animation: hall-rise 720ms var(--ease-out-spring) both;
+}
+
+.intro > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.intro > :nth-child(3) {
+  animation-delay: 150ms;
+}
+
+.intro > :nth-child(4) {
+  animation-delay: 220ms;
+}
+
+@keyframes hall-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 顶端那张空桌自己会呼吸，提示它是入口 */
+.row:first-child .tableTop {
+  animation: table-invite 4.6s ease-in-out infinite;
+}
+
+@keyframes table-invite {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 28%, transparent),
+      inset 0 0 0 8px color-mix(in oklab, var(--hall-wall-deep) 40%, transparent),
+      0 26px 34px color-mix(in oklab, var(--hall-wall-deep) 76%, transparent),
+      0 18px 60px -18px color-mix(in oklab, var(--hall-gold) 16%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 54%, transparent),
+      inset 0 0 0 8px color-mix(in oklab, var(--hall-wall-deep) 40%, transparent),
+      0 26px 40px color-mix(in oklab, var(--hall-wall-deep) 76%, transparent),
+      0 18px 74px -14px color-mix(in oklab, var(--hall-gold) 40%, transparent);
+  }
+}
+
+/* 悬停时桌子外面多一圈暖光 */
+.block:hover .tableTop,
+.block:focus-visible .tableTop {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--hall-gold) 34%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 48%, transparent),
+    inset 0 0 0 8px color-mix(in oklab, var(--hall-wall-deep) 46%, transparent),
+    0 28px 38px color-mix(in oklab, var(--hall-wall-deep) 76%, transparent),
+    0 18px 68px -14px color-mix(in oklab, var(--hall-gold) 38%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro > *,
+  .row:first-child .tableTop,
+  .dust,
+  .carpet::after {
+    animation: none;
+  }
+}
+
+/* 一束光顺着红毯落下去，长廊才有纵深 */
+.beam {
+  position: fixed;
+  top: -6vh;
+  left: 50%;
+  z-index: 0;
+  width: 46vw;
+  height: 104vh;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 14%, transparent),
+    color-mix(in oklab, var(--hall-gold) 6%, transparent) 42%,
+    transparent 82%
+  );
+  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  filter: blur(28px);
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  transform: translateX(-50%);
+}
+
+/* 向下探索的箭头轻微呼吸 */
+.scrollHint span {
+  display: inline-block;
+  animation: hint-bob 2.6s ease-in-out infinite;
+}
+
+@keyframes hint-bob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollHint span {
     animation: none;
   }
 }

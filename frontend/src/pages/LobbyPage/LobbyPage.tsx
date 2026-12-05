@@ -59,6 +59,11 @@ export function LobbyPage() {
       </header>
 
       <div className={styles.corridor}>
+        <span className={styles.wall} aria-hidden="true" />
+        <span className={styles.floor} aria-hidden="true" />
+        <span className={styles.glow} aria-hidden="true" />
+        <span className={styles.beam} aria-hidden="true" />
+        <span className={styles.dust} aria-hidden="true" />
         <span className={styles.carpet} aria-hidden="true" />
         <span className={styles.sconces} aria-hidden="true" />
         <span className={styles.grain} aria-hidden="true" />
