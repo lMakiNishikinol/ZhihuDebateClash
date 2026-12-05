@@ -55,8 +55,20 @@ node scripts/extract-prototype.mjs ..\docs\frontend-layout\pmp-prototype.html ..
 
 ```powershell
 cd frontend
-npm run verify:page   # 起 vite → 逐路由截图 → 元素断言 → PASS/FAIL
+npm run check               # tsc + eslint(0 warning) + prettier
+npm test                    # 47 项单元/路由测试
+npm run build               # 生产构建
+npm run check:bundle        # 体积预算
+npm run verify:page         # 起 vite → 逐路由截图 → 元素断言 → PASS/FAIL
 ```
+
+浏览器级的三套（都需要先起服务，`BASE` / `VERIFY_BASE_URL` 可指定地址）：
+
+| 脚本 | 作用 |
+| --- | --- |
+| `npm run verify:page` | 逐路由截图 + 元素断言。**不传 `VERIFY_ROUTES` 时默认跑五条**：`/`、`/ask`、`/topic/<议题>`、`/topic/<议题>/v1`、`/definitely-not-a-route` |
+| `npm run smoke:interactions` | 交互冒烟十项：换层两跳、左栏两 tab、罗盘色块直达、窄屏抽屉/遮罩/Esc、窄屏无横向溢出 |
+| `npm run audit:a11y` | 减少动态（七处动画逐项确认 `animation-name: none`）+ 按 token 实算 WCAG 对比度（最低 6.25:1） |
 
 多路由：`VERIFY_ROUTES="/,/ask,/topic/<问题>,/topic/<问题>/<观点>"`；
 复用已跑的开发服：`VERIFY_BASE_URL=http://127.0.0.1:5173`。
