@@ -90,6 +90,11 @@ export function LobbyPage() {
               <span className={styles.tableMeta}>TABLE 00 / 提问</span>
               <span className={styles.tableTitle}>说说你想问的</span>
               <span className={styles.tableHint}>空桌 · 等你落座 ↗</span>
+              <span className={styles.pendant} aria-hidden="true">
+                <i className={styles.pendantCord} />
+                <i className={styles.pendantShade} />
+                <i className={styles.pendantCone} />
+              </span>
               <span className={styles.tableTop}>
                 {SEATS.slice(0, 2).map((seat, index) => (
                   <img
@@ -122,6 +127,11 @@ export function LobbyPage() {
                 <span className={styles.tableMeta}>TABLE {String(index + 1).padStart(2, '0')}</span>
                 <h2 className={styles.tableTitle}>{item.title}</h2>
                 <span className={styles.tableHint}>灯下圆桌 · 点击进入 ↗</span>
+                <span className={styles.pendant} aria-hidden="true">
+                  <i className={styles.pendantCord} />
+                  <i className={styles.pendantShade} />
+                  <i className={styles.pendantCone} />
+                </span>
                 <span className={styles.tableTop}>
                   {SEATS.map((seat, seatIndex) => (
                     <img

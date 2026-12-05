@@ -777,3 +777,54 @@
     animation: none;
   }
 }
+
+/* 每张桌子上方一盏吊灯：光落在桌面，桌子就"亮"起来了 */
+.pendant {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  height: 62px;
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+
+.pendantCord {
+  display: block;
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--hall-line) 100%, transparent)
+  );
+}
+
+.pendantShade {
+  display: block;
+  width: 46px;
+  height: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 32%, var(--hall-wall)),
+    color-mix(in oklab, var(--hall-wall-deep) 88%, var(--hall-gold))
+  );
+  border-radius: 24px 24px 4px 4px;
+  box-shadow:
+    inset 0 -2px 5px color-mix(in oklab, var(--hall-gold) 52%, transparent),
+    0 18px 46px color-mix(in oklab, var(--hall-gold) 18%, transparent);
+}
+
+.pendantCone {
+  position: absolute;
+  top: 58px;
+  width: 240px;
+  height: 230px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 15%, transparent),
+    transparent 88%
+  );
+  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
+  filter: blur(16px);
+  opacity: 0.7;
+}
