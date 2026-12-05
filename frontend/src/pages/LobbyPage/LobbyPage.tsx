@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router'
 import { ArrowDown, Search } from 'lucide-react'
 import { KANSHAN_GIFS } from '@/constants/app'
+import ParticleBackground from '@/components/ParticleBackground/ParticleBackground'
 import { Button } from '@/components/ui/Button/Button'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { describeApiError } from '@/utils/apiErrorMessages'
@@ -69,6 +70,7 @@ export function LobbyPage() {
         <span className={styles.dust} aria-hidden="true" />
         <span className={styles.carpet} aria-hidden="true" />
         <span className={styles.sconces} aria-hidden="true" />
+        <ParticleBackground />
         <span className={styles.grain} aria-hidden="true" />
 
         <section className={styles.intro} aria-labelledby="hall-title">

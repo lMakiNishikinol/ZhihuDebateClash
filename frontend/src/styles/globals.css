@@ -8,6 +8,7 @@
 /* 大厅与房间以深绿为底，暖金标记正在阅读的观点。 */
 :root {
   color-scheme: dark;
+  --particle-ink: white;
 
   /* 大厅：长廊墙板、红毯、金字 */
   --hall-wall: #20392e;

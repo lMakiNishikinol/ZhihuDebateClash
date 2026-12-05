@@ -18,6 +18,9 @@ const api = vi.hoisted(() => ({
   logoutZhihuUser: vi.fn(),
 }))
 
+// 圆桌交互由路由测试验证，粒子的 Canvas 绘制在真实浏览器中验证。
+vi.mock('@/components/ParticleBackground/ParticleBackground', () => ({ default: () => null }))
+
 vi.mock('@/api/roundtable/roundtableApi', () => ({
   getQuestionRecommendations: api.getQuestionRecommendations,
   createAnalysisJob: api.createAnalysisJob,
