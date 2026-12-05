@@ -128,3 +128,18 @@ body {
     --evidence: var(--evidence-missing);
   }
 }
+
+/* 路由级懒加载的占位：保持版式不跳，读屏有交代 */
+.route-fallback {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  color: var(--room-ink-soft);
+  font-size: 14px;
+}
+
+:root {
+  /* 苹果常用的两条曲线：一条给位移，一条给形变 */
+  --ease-out-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}

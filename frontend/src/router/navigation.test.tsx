@@ -88,7 +88,7 @@ describe('圆桌递进路由', () => {
   it('大厅渲染标题、主导航，并把议题排成长廊里的桌子', async () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: '走进观点的大厅' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: '走进观点的大厅' })).toBeTruthy()
     expect(screen.getByRole('navigation', { name: '主导航' })).toBeTruthy()
 
     const table = await screen.findByRole('link', { name: `进入圆桌：${QUERY}` })
@@ -105,10 +105,10 @@ describe('圆桌递进路由', () => {
     ).toBeTruthy()
   })
 
-  it('提问页可以直接提交一个问题', () => {
+  it('提问页可以直接提交一个问题', async () => {
     renderAt('/ask')
 
-    expect(screen.getByRole('heading', { level: 1, name: '把你想问的，放上圆桌' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: '把你想问的，放上圆桌' })).toBeTruthy()
     expect(screen.getByLabelText('争议性问题')).toBeTruthy()
   })
 
