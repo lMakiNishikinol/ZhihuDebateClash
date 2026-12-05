@@ -108,7 +108,9 @@ describe('圆桌递进路由', () => {
   it('提问页可以直接提交一个问题', async () => {
     renderAt('/ask')
 
-    expect(await screen.findByRole('heading', { level: 1, name: '把你想问的，放上圆桌' })).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '把你想问的，放上圆桌' }),
+    ).toBeTruthy()
     expect(screen.getByLabelText('争议性问题')).toBeTruthy()
   })
 

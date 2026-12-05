@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+﻿import { useEffect, useMemo, useRef } from 'react'
 import type { ViewpointView } from '@/utils/roundtableViewModel'
 import { useTopicAnalysis, useTopicStore } from '@/stores/topic/useTopicStore'
 import { toErrorCopy, toPageState } from '@/utils/topicPageState'
@@ -49,7 +49,7 @@ export function useRoomAnalysis(query: string, viewpointId: string | undefined) 
   // 刚进页面还没提交时按加载态渲染，避免出现没有 h1 的空页
   const mode = page.mode === 'entry' ? 'loading' : page.mode
 
-  const viewpoints = view?.viewpoints ?? []
+  const viewpoints = useMemo(() => view?.viewpoints ?? [], [view])
   const focus: ViewpointView | undefined = useMemo(
     () => (viewpointId ? viewpoints.find((item) => item.id === viewpointId) : undefined),
     [viewpointId, viewpoints],

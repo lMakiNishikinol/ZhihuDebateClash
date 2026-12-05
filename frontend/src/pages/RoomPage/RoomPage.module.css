@@ -991,3 +991,67 @@
     transform: translateX(-50%);
   }
 }
+
+/* ==== 丁达尔加强：光束要一眼看见，但仍压在标题之下 ==== */
+.rays {
+  opacity: 0.85;
+  filter: blur(4px);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--room-beam) 42%, transparent) 0%,
+      color-mix(in oklab, var(--room-beam) 14%, transparent) 46%,
+      transparent 78%
+    ),
+    repeating-conic-gradient(
+      from 178deg at 50% 0%,
+      color-mix(in oklab, var(--room-beam) 62%, transparent) 0deg 1.4deg,
+      transparent 1.4deg 3deg
+    );
+  -webkit-mask-image: radial-gradient(52% 78% at 50% 0%, black 34%, transparent 86%);
+  mask-image: radial-gradient(52% 78% at 50% 0%, black 34%, transparent 86%);
+  mix-blend-mode: screen;
+}
+.rays::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 175deg at 50% 0%,
+    transparent 0deg,
+    color-mix(in oklab, var(--room-beam) 30%, transparent) 4deg,
+    transparent 9deg
+  );
+  filter: blur(10px);
+  opacity: 0.8;
+}
+.dust {
+  opacity: 0.5;
+}
+.lampBulb {
+  box-shadow: 0 0 34px 14px color-mix(in oklab, var(--room-beam) 68%, transparent);
+}
+@keyframes rays-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    filter: blur(4px);
+  }
+  50% {
+    opacity: 0.92;
+    filter: blur(7px);
+  }
+}
+
+/* 光束变亮后标题区让位：压一层暗底 + 提亮说明文字，保证可读 */
+.stageTitle {
+  text-shadow: 0 2px 18px color-mix(in oklab, black 55%, transparent);
+}
+.stageEyebrow {
+  color: var(--room-ink);
+  text-shadow: 0 1px 6px color-mix(in oklab, black 70%, transparent);
+}
+.stageHint {
+  color: color-mix(in oklab, var(--room-ink) 78%, transparent);
+  text-shadow: 0 1px 6px color-mix(in oklab, black 65%, transparent);
+}

@@ -1,4 +1,4 @@
-/** 应用级固定值。 */
+﻿/** 应用级固定值。 */
 
 /** 站点名称，用于页面标题与页头。 */
 export const APP_NAME = '交锋'
@@ -19,12 +19,12 @@ export const DEMO_DATA_LABEL = '演示数据'
  * 里有六只，这里全部用上，避免观点多的时候每只长得一样。
  */
 export const KANSHAN_GIFS = [
-  '/static/images/kanshan/idle.gif',
-  '/static/images/kanshan/work.gif',
-  '/static/images/kanshan/hello.gif',
-  '/static/images/kanshan/sway.gif',
-  '/static/images/kanshan/sleep.gif',
-  '/static/images/kanshan/ball.gif',
+  '/static/images/kanshan/idle.webp',
+  '/static/images/kanshan/work.webp',
+  '/static/images/kanshan/hello.webp',
+  '/static/images/kanshan/sway.webp',
+  '/static/images/kanshan/sleep.webp',
+  '/static/images/kanshan/ball.webp',
 ] as const
 
 /**
