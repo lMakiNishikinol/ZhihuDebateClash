@@ -20,6 +20,7 @@
 | 提问入口 | `RoomPage.tsx` | 左栏底部「就这个话题再问一句」→ `/ask?q=<当前议题>`，预填可改 |
 | 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
 | 议题级归纳 | `src/components/StageScene/StageScene.tsx` | 舞台标题下显示议题级 AI 归纳，带「AI 归纳」标签（数据来自 `view.summary`，此前算了没渲染） |
+| 兜底页 | `src/pages/ErrorPage/` | 路由不存在或懒加载块失败时落到这里：暗底 + 地砖 + 面板，`错误 404/500` 金色小标 + 衬线标题 + 一句人话；500 给「重新加载」，都有「回到大厅」；顶栏保留主导航、页尾保留零高度 footer（完工检查要求） |
 | 错误与空态 | src/pages/RoomPage/RoomPage.module.css | 后端不可用/请求失败时同样是整屏居中：议题 + 错误标题 + 提示 + 「重新提交 / 回到大厅」；大厅降级为空桌与一句说明 |
 | 来源标注 | `src/components/AnalysisModeBadge/` | 圆桌页在「这一桌正在讨论」旁标出本次分析来源：Mock 示例数据 / 实时分析 / 降级分析，hover 给解释 |
 | 数据可信 | `src/components/SourceList/` `DataSourceBadge` `WarningBanner` | 来源列表可回溯到 url；Mock / 预制标 `Mock 来源`；AI 归纳提示走接口 `warnings` |
@@ -88,6 +89,10 @@ npm run smoke:interactions  # 交互冒烟：换层 / 两 tab / 罗盘直达 / �
 ## 五·补：交互冒烟（`npm run smoke:interactions`）
 
 十项断言：展开子观点进第 2 层、第 2 层标签、上一层回到第 1 层、看山对话打开、切回查看观点、罗盘色块直达该层、窄屏默认收起两侧栏、抽屉带遮罩、Esc 收起、窄屏无横向溢出。最近一次全 PASS。
+
+## 五·补二：键盘焦点
+
+用 Playwright 连按 Tab 走了一遍：大厅 8 个停点、房间 12 个、房间对话 5 个，**焦点环缺失 0 个**。房间面包屑/返回、舞台看山与展开按钮、对话里的清空/起手式/发送、顶栏导航都补了 `focus-visible` 描边；大厅桌子的环画在桌面元素上（链接本身 `outline: none`）。
 
 ## 六、滚动与体积实测（开发服，1440×900）
 

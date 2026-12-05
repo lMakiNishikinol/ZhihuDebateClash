@@ -1,30 +1,161 @@
-.statusCode {
-  color: var(--primary);
-  font-size: 1.125rem;
-  font-weight: 600;
+.page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 48px 24px;
+  overflow: hidden;
+  color: var(--hall-ink);
+  background: var(--hall-wall-deep);
 }
 
-.description {
-  color: var(--muted-foreground);
-  line-height: 1.6;
+/* 与大厅同款地砖，位置低一点，别抢面板 */
+.floor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--hall-line) 92%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--hall-line) 92%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 132px,
+    132px 100%;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--hall-ink) 26%,
+    var(--hall-ink) 74%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--hall-ink) 26%,
+    var(--hall-ink) 74%,
+    transparent 96%
+  );
+  opacity: 0.35;
 }
 
-.homeLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-inline: 1rem;
-  border-radius: 0.5rem;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 600;
+.panel {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: min(100%, 460px);
+  padding: 40px 32px;
+  text-align: center;
+  background: color-mix(in oklab, var(--hall-panel) 66%, transparent);
+  border: 1px solid color-mix(in oklab, var(--hall-line) 96%, transparent);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px -40px color-mix(in oklab, var(--hall-wall-deep) 100%, transparent);
 }
 
-.homeLink:hover {
-  background: var(--primary-hover);
+.code {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  color: var(--hall-gold);
 }
 
-.homeLink:focus-visible {
-  outline: 2px solid var(--primary);
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--hall-ink);
+}
+
+/* 程序化聚焦只为读屏，不画可见环 */
+.title:focus,
+.title:focus-visible {
+  outline: none;
+}
+
+.hint {
+  max-width: 340px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--hall-ink-soft);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.retry {
+  padding: 9px 18px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--hall-wall-deep);
+  cursor: pointer;
+  background: var(--hall-gold);
+  border: 1px solid var(--hall-gold);
+  border-radius: 8px;
+  transition: background var(--ease-out-spring);
+}
+
+.retry:hover {
+  background: color-mix(in oklab, var(--hall-gold) 86%, var(--hall-ink));
+}
+
+.home {
+  padding: 9px 18px;
+  font-size: 12.5px;
+  color: var(--hall-ink);
+  text-decoration: none;
+  border: 1px solid color-mix(in oklab, var(--hall-line) 96%, transparent);
+  border-radius: 8px;
+  transition:
+    color var(--ease-out-spring),
+    border-color var(--ease-out-spring);
+}
+
+.home:hover {
+  color: var(--hall-gold);
+  border-color: color-mix(in oklab, var(--hall-gold) 52%, transparent);
+}
+
+.retry:focus-visible,
+.home:focus-visible {
+  outline: 2px solid var(--hall-gold);
   outline-offset: 3px;
+}
+
+/* 兜底页也要有正常导航，键盘与站内跳转才不断 */
+.nav {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  display: flex;
+  gap: 18px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+
+.nav a {
+  color: var(--hall-ink-soft);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--hall-gold);
+}
+
+.nav a:focus-visible {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.footer {
+  height: 0;
 }

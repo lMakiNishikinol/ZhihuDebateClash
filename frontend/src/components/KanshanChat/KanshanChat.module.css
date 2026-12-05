@@ -167,3 +167,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 对话里的按钮 */
+.clear:focus-visible,
+.chipsRow button:focus-visible,
+.send:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

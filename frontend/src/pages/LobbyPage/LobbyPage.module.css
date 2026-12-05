@@ -961,3 +961,11 @@
   gap: 10px;
   margin-top: 4px;
 }
+
+/* 顶栏导航与提问入口 */
+.navLink:focus-visible,
+.search:focus-visible {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}

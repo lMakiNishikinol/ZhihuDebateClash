@@ -610,3 +610,11 @@
   mix-blend-mode: overlay;
   opacity: 0.045;
 }
+
+/* 舞台上的链接：焦点环跟着元素走 */
+.dog:focus-visible,
+.expand:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
