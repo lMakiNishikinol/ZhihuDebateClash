@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run format:check",
     "verify:page": "node scripts/verify-page.mjs",
+    "audit:responsive": "node scripts/audit-responsive.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "smoke:interactions": "node scripts/smoke-interactions.mjs",
     "audit:a11y": "node scripts/audit-a11y.mjs",
