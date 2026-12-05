@@ -117,7 +117,7 @@ describe('圆桌递进路由', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: QUERY })).toBeTruthy()
     expect(screen.getByRole('complementary', { name: '观点档案' })).toBeTruthy()
-    expect(screen.getByRole('complementary', { name: '讨论导航' })).toBeTruthy()
+    expect(screen.getByRole('complementary', { name: '观点导航' })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /展开 \d+ 个子观点/ }).length).toBeGreaterThan(0)
     expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
   })

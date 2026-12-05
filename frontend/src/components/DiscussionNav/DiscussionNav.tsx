@@ -1,0 +1,271 @@
+import { memo, useMemo, useState } from 'react'
+import styles from './DiscussionNav.module.css'
+
+import type { EvidenceTier } from '@/components/Compass/evidence'
+
+export interface NavNode {
+  id: string
+  label: string
+  evidence: EvidenceTier
+  children: NavNode[]
+}
+
+export type NavMode = 'compass' | 'tree'
+
+interface DiscussionNavProps {
+  /** 根节点（议题） */
+  root: NavNode
+  /** 当前选中的节点 id */
+  selectedId: string | null
+  onSelect: (nodeId: string) => void
+  onClose: () => void
+}
+
+/**
+ * 讨论导航栏。
+ *
+ * 结构照原型 `roundtable-room.js` 的 `right-sidebar`：标题 + 关闭、
+ * `观点罗盘 / 子观点树` 两个模式、右侧滚动区里放罗盘或树、
+ * 罗盘下方缩放三键与图例、`当前桌的观点` 列表、底部说明。
+ *
+ * 罗盘是**递归多环**：第 N 层环半径 `28+(N-1)*28` 到 `54+(N-1)*28`，
+ * 与原型 `wedge(160,160,…)` 完全一致；每块可点、Tab 可达、选中浅金描边。
+ *
+ * 唯一有意偏离：原型三色代表「支持/反驳/待核实」，后端没有关系数据，
+ * 这里同位置同形状，但语义换成依据条数三档，图例写明。
+ */
+export const DiscussionNav = memo(function DiscussionNav({
+  root,
+  selectedId,
+  onSelect,
+  onClose,
+}: DiscussionNavProps) {
+  const [mode, setMode] = useState<NavMode>('compass')
+  const [zoom, setZoom] = useState(1)
+
+  const sectors = useMemo(() => buildSectors(root), [root])
+  const branches = root.children.length > 0 ? root.children : [root]
+
+  return (
+    <aside className={styles.nav} aria-label="观点导航">
+      <div className={styles.heading}>
+        <span>讨论导航</span>
+        <button type="button" className={styles.close} onClick={onClose} aria-label="关闭右侧边栏">
+          ×
+        </button>
+      </div>
+
+      <div className={styles.modes}>
+        <button
+          type="button"
+          data-active={mode === 'compass' ? 'true' : undefined}
+          aria-pressed={mode === 'compass'}
+          onClick={() => setMode('compass')}
+        >
+          观点罗盘
+        </button>
+        <button
+          type="button"
+          data-active={mode === 'tree' ? 'true' : undefined}
+          aria-pressed={mode === 'tree'}
+          onClick={() => setMode('tree')}
+        >
+          子观点树
+        </button>
+      </div>
+
+      <div className={styles.scroll}>
+        {mode === 'compass' ? (
+          <>
+            <div className={styles.compass} style={{ ['--map-zoom' as string]: zoom }}>
+              <svg viewBox="0 0 320 320" role="group" aria-label="全局观点罗盘">
+                {sectors.map((sector) => {
+                  const active = sector.pathIds[sector.pathIds.length - 1] === selectedId
+                  return (
+                    <path
+                      key={sector.key}
+                      d={sector.d}
+                      data-evidence={sector.evidence}
+                      data-active={active ? 'true' : undefined}
+                      className={styles.sector}
+                      tabIndex={0}
+                      role="button"
+                      aria-pressed={active}
+                      aria-label={sector.label}
+                      onClick={() => onSelect(sector.pathIds[sector.pathIds.length - 1]!)}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return
+                        event.preventDefault()
+                        onSelect(sector.pathIds[sector.pathIds.length - 1]!)
+                      }}
+                    >
+                      <title>{sector.label}</title>
+                    </path>
+                  )
+                })}
+                <circle cx={160} cy={160} r={25} className={styles.center} />
+                <text x={160} y={164} textAnchor="middle" pointerEvents="none">
+                  议题
+                </text>
+              </svg>
+            </div>
+
+            <div className={styles.tools}>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.max(0.7, z - 0.2))}
+                aria-label="缩小罗盘"
+              >
+                −
+              </button>
+              <button type="button" onClick={() => setZoom(1)}>
+                重置
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.min(2, z + 0.2))}
+                aria-label="放大罗盘"
+              >
+                ＋
+              </button>
+            </div>
+
+            <div className={styles.legend}>
+              <span>
+                <i data-evidence="strong" /> 有依据
+              </span>
+              <span>
+                <i data-evidence="weak" /> 依据薄弱
+              </span>
+              <span>
+                <i data-evidence="missing" /> 待补充
+              </span>
+            </div>
+            <p className={styles.note}>浅金描边是选中观点，点击色块可切换。</p>
+          </>
+        ) : (
+          <div className={styles.tree}>
+            {flatten(root, 0).map((node) => (
+              <div
+                key={node.id}
+                className={styles.treeLine}
+                style={{ ['--depth' as string]: node.depth }}
+              >
+                <button
+                  type="button"
+                  data-current={node.id === selectedId ? 'true' : undefined}
+                  aria-current={node.id === selectedId ? 'true' : undefined}
+                  onClick={() => onSelect(node.id)}
+                >
+                  <i data-evidence={node.evidence} />
+                  <span>{node.label}</span>
+                  <small>{node.childCount || '·'}</small>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={styles.branchHeading}>
+          当前桌的观点 <span>{branches.length}</span>
+        </div>
+        <div className={styles.branchList}>
+          {branches.map((node, index) => (
+            <button
+              key={node.id}
+              type="button"
+              data-current={node.id === selectedId ? 'true' : undefined}
+              onClick={() => onSelect(node.id)}
+            >
+              <small>
+                {index + 1} / {tierLabel(node.evidence)}
+              </small>
+              <b>{node.label}</b>
+              <span>{node.children.length} 个子观点</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </aside>
+  )
+})
+
+function tierLabel(tier: EvidenceTier): string {
+  if (tier === 'strong') return '有依据'
+  if (tier === 'weak') return '依据薄弱'
+  return '待补充'
+}
+
+interface Sector {
+  key: string
+  d: string
+  label: string
+  evidence: EvidenceTier
+  pathIds: string[]
+}
+
+/**
+ * 把节点树摊成扇区。
+ *
+ * 几何与原型一致：中心 (160,160)，第 level 层环从 `28+(level-1)*28` 到
+ * `54+(level-1)*28`，每层按子节点数等分角度，首层从 -90° 起。
+ */
+function buildSectors(root: NavNode): Sector[] {
+  const sectors: Sector[] = []
+
+  const draw = (node: NavNode, pathIds: string[], start: number, end: number, level: number) => {
+    if (level > 4 || node.children.length === 0) return
+    const part = (end - start) / node.children.length
+    node.children.forEach((child, index) => {
+      const a1 = start + index * part
+      const a2 = a1 + part
+      const nextPath = [...pathIds, child.id]
+      sectors.push({
+        key: nextPath.join('.'),
+        d: wedge(160, 160, 28 + (level - 1) * 28, 54 + (level - 1) * 28, a1, a2),
+        label: `${child.label}，${tierLabel(child.evidence)}`,
+        evidence: child.evidence,
+        pathIds: nextPath,
+      })
+      draw(child, nextPath, a1, a2, level + 1)
+    })
+  }
+
+  draw(root, [], -90, 270, 1)
+  return sectors
+}
+
+/** 环形扇区路径：内半径 r1、外半径 r2、角度 a1→a2（度） */
+function wedge(cx: number, cy: number, r1: number, r2: number, a1: number, a2: number): string {
+  const rad = (deg: number) => (deg * Math.PI) / 180
+  const p = (r: number, a: number) =>
+    `${(cx + r * Math.cos(rad(a))).toFixed(2)} ${(cy + r * Math.sin(rad(a))).toFixed(2)}`
+  const large = a2 - a1 > 180 ? 1 : 0
+  return `M ${p(r2, a1)} A ${r2} ${r2} 0 ${large} 1 ${p(r2, a2)} L ${p(r1, a2)} A ${r1} ${r1} 0 ${large} 0 ${p(r1, a1)} Z`
+}
+
+interface FlatNode {
+  id: string
+  label: string
+  evidence: EvidenceTier
+  depth: number
+  childCount: number
+}
+
+/** 子观点树：只展开到二层，和原型的 `depth<2` 策略一致 */
+function flatten(root: NavNode, depth: number): FlatNode[] {
+  const rows: FlatNode[] = []
+  const walk = (node: NavNode, level: number) => {
+    rows.push({
+      id: node.id,
+      label: node.label,
+      evidence: node.evidence,
+      depth: level,
+      childCount: node.children.length,
+    })
+    if (level >= 2) return
+    node.children.forEach((child) => walk(child, level + 1))
+  }
+  root.children.forEach((child) => walk(child, depth + 1))
+  return rows
+}

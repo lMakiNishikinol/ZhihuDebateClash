@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
-import { Compass } from '@/components/Compass/Compass'
+import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
+import { evidenceOf } from '@/components/Compass/evidence'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
 import { Button } from '@/components/ui/Button/Button'
@@ -33,6 +34,22 @@ export function RoomPage() {
     useRoomAnalysis(query, viewpointId)
   const seats = useRoomSeats(focus, view?.viewpoints)
   const [picked, setPicked] = useState<string | null>(null)
+  const navRoot = {
+    id: 'root',
+    label: query,
+    evidence: 'strong' as const,
+    children: (view?.viewpoints ?? []).map((viewpoint) => ({
+      id: viewpoint.id,
+      label: viewpoint.label,
+      evidence: evidenceOf(viewpoint.sourceCount),
+      children: viewpoint.subViewpoints.map((sub) => ({
+        id: sub.id,
+        label: sub.label,
+        evidence: evidenceOf(sub.sources.length),
+        children: [] as never[],
+      })),
+    })),
+  }
 
   const panels = useRoomPanels()
   const parallax = usePointerParallax()
@@ -189,70 +206,12 @@ export function RoomPage() {
           />
 
           {panels.showNav ? (
-            <aside className={styles.nav} aria-label="讨论导航">
-              <button
-                className={styles.archiveClose}
-                type="button"
-                onClick={panels.toggleNav}
-                aria-label="收起讨论导航"
-              >
-                ×
-              </button>
-              <div className={styles.navTabs} role="tablist" aria-label="导航方式">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={panels.navTab === 'compass'}
-                  className={styles.navTab}
-                  onClick={panels.selectCompass}
-                >
-                  观点罗盘
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={panels.navTab === 'tree'}
-                  className={styles.navTab}
-                  onClick={panels.selectTree}
-                >
-                  子观点树
-                </button>
-              </div>
-
-              {panels.navTab === 'compass' ? (
-                <Compass stances={seats} selectedId={picked} onSelect={setPicked} />
-              ) : (
-                <ul className={styles.tree}>
-                  {(view.viewpoints ?? []).map((viewpoint) => (
-                    <li key={viewpoint.id}>
-                      <NavLink
-                        className={styles.treeLink}
-                        to={`/topic/${encodeURIComponent(query)}/${viewpoint.id}`}
-                      >
-                        {viewpoint.label}
-                        <span>{viewpoint.subViewpoints.length} 个子观点</span>
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className={styles.navList}>
-                <h2 className={styles.navListTitle}>
-                  当前桌的观点 <span>{seats.length}</span>
-                </h2>
-                <ul>
-                  {seats.map((seat) => (
-                    <li key={seat.id} className={styles.navItem}>
-                      <span className={styles.navItemLabel}>{seat.label}</span>
-                      <span className={styles.navItemMeta}>
-                        {seat.childCount} 个子观点 · {seat.sourceCount} 条依据
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
+            <DiscussionNav
+              root={navRoot}
+              selectedId={picked ?? focus?.id ?? null}
+              onSelect={setPicked}
+              onClose={panels.toggleNav}
+            />
           ) : null}
         </div>
       ) : null}
