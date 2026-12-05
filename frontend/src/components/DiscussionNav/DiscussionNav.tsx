@@ -6,7 +6,7 @@ import styles from './DiscussionNav.module.css'
 
 import type { EvidenceTier } from '@/utils/evidence'
 
-/** 罗盘下方推荐的其它议题 */
+/** 罗盘下方推荐的其它议题（后端暂无「相关帖子」接口，先如实叫其他议题） */
 export interface RelatedPost {
   title: string
   href: string
@@ -29,7 +29,7 @@ interface DiscussionNavProps {
   basePath: string
   /** 外层追加的类名，房间页在窄屏用它把整栏变成抽屉 */
   className?: string
-  /** 相关贴子：罗盘下方推荐其它议题，点了换一张桌 */
+  /** 罗盘下方推荐其它议题；知乎「相关帖子」接口就绪后替换成真实相关帖 */
   related: RelatedPost[]
   /** 当前选中的节点 id */
   selectedId: string | null
@@ -195,7 +195,7 @@ export const DiscussionNav = memo(function DiscussionNav({
 
             <div className={styles.related}>
               <div className={styles.branchHeading}>
-                相关贴子 <span>{related.length}</span>
+                其他议题 <span>{related.length}</span>
               </div>
               <div className={styles.branchList}>
                 {related.map((post) => (

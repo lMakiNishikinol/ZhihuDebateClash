@@ -47,7 +47,7 @@ export function RoomPage() {
   )
   const seats = useRoomSeats(focus, view?.viewpoints)
 
-  // 罗盘下方推荐其它议题：直接复用推荐接口，不另造数据
+  // 罗盘下方推荐其它议题：复用推荐接口，不另造数据；知乎「相关帖子」接口未提供，先如实叫其他议题
   const recommendations = useTopicStore((state) => state.recommendations)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
   const askedForRelated = useRef(false)
@@ -65,7 +65,7 @@ export function RoomPage() {
       .map((item) => ({
         title: item.title,
         href: `/topic/${encodeURIComponent(item.title)}`,
-        meta: item.source === 'zhihu_hot' ? '知乎热榜' : '备用议题',
+        meta: item.source === 'zhihu_hot' ? '' : '',
       }))
   }, [recommendations, query])
   const basePath = `/topic/${encodeURIComponent(query)}`
