@@ -1,0 +1,970 @@
+/* 大厅长廊与圆桌。 */
+
+.hall {
+  min-height: 100dvh;
+  background: var(--hall-wall-deep);
+  color: var(--hall-ink);
+}
+
+/* ── 顶栏 ───────────────────────────────────────────── */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  height: 70px;
+  padding: 0 28px;
+  background: color-mix(in oklab, var(--hall-wall-deep) 88%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--hall-line) 70%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-decoration: none;
+}
+
+.brandName {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--hall-ink);
+  font-family: var(--font-serif);
+}
+
+.brandSub {
+  display: grid;
+  padding-left: 10px;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  color: var(--hall-ink-soft);
+  border-left: 1px solid color-mix(in oklab, var(--hall-line) 90%, transparent);
+}
+
+.nav {
+  display: flex;
+  gap: 26px;
+}
+
+.navLink {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--hall-gold);
+  text-decoration: none;
+}
+
+.navLink[aria-current='page'] {
+  color: var(--hall-ink);
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--hall-ink);
+  text-decoration: none;
+  border: 1px solid color-mix(in oklab, var(--hall-gold) 34%, transparent);
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--hall-gold) 9%, var(--hall-wall-deep));
+  transition:
+    background var(--ease-out-spring),
+    border-color var(--ease-out-spring);
+}
+
+.search:hover {
+  background: color-mix(in oklab, var(--hall-gold) 12%, transparent);
+  border-color: color-mix(in oklab, var(--hall-gold) 58%, transparent);
+}
+
+/* ── 长廊 ───────────────────────────────────────────── */
+
+.corridor {
+  position: relative;
+  padding: 0 0 140px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-wall-deep) 24%, transparent),
+    color-mix(in oklab, var(--hall-wall-deep) 96%, transparent) 58%
+  );
+}
+
+/* 壁灯：每 236px 一盏，左右各一列 */
+.sconces {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 6px 12px at 32px 50%, var(--hall-gold) 0 49%, transparent 68%),
+    radial-gradient(
+      ellipse 105px 83px at 32px 50%,
+      color-mix(in oklab, var(--hall-gold) 22%, transparent),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 6px 12px at calc(100% - 32px) 50%,
+      var(--hall-gold) 0 49%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 105px 83px at calc(100% - 32px) 50%,
+      color-mix(in oklab, var(--hall-gold) 22%, transparent),
+      transparent 100%
+    );
+  background-size: 100% 236px;
+  background-repeat: repeat-y;
+  opacity: 0.72;
+}
+
+/* 居中的暗红织毯，边缘压一条窄金线。 */
+.carpet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: 246px;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, var(--hall-wall-deep), transparent 14% 86%, var(--hall-wall-deep)),
+    var(--salon-jacquard) center top / clamp(130px, 16vw, 240px) auto repeat,
+    var(--hall-carpet);
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow:
+    inset 5px 0 color-mix(in oklab, var(--hall-gold) 28%, transparent),
+    inset -5px 0 color-mix(in oklab, var(--hall-gold) 28%, transparent);
+  border-right: 1px solid color-mix(in oklab, var(--hall-gold) 26%, transparent);
+  border-left: 1px solid color-mix(in oklab, var(--hall-gold) 26%, transparent);
+  transform: translateX(-50%);
+}
+
+/* ── 开场 ───────────────────────────────────────────── */
+
+.intro {
+  position: relative;
+  z-index: 3;
+  max-width: 560px;
+  padding: 104px 0 32px 108px;
+}
+
+.title {
+  margin: 18px 0 0;
+  font-size: clamp(35px, 4.2vw, 60px);
+  font-weight: 600;
+  line-height: 1.16;
+  font-family: var(--font-serif);
+  letter-spacing: 0.015em;
+  color: var(--hall-ink);
+}
+
+.lead {
+  max-width: 380px;
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--hall-ink-soft);
+}
+
+.scrollHint {
+  display: inline-flex;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding-bottom: 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  color: color-mix(in oklab, var(--hall-ink) 76%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--hall-gold) 42%, transparent);
+}
+
+.counter {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  position: absolute;
+  top: 96px;
+  right: 52px;
+  z-index: 3;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--hall-ink-soft);
+}
+
+.counter p {
+  margin: 0;
+}
+
+.counter b {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--hall-ink);
+  letter-spacing: 0.04em;
+}
+
+/* ── 桌子 ───────────────────────────────────────────── */
+
+.rows {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  width: min(100%, 1360px);
+  padding: 24px 0 40px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.row {
+  /* 长廊很长，一屏外的桌子（连看山动画）先别画，滚到再解码 */
+  display: grid;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 372px;
+  grid-template-columns: minmax(0, 1fr) 246px minmax(0, 1fr);
+  align-items: center;
+  min-height: 372px;
+}
+
+.row[data-side='left'] .block {
+  grid-column: 1;
+  justify-self: end;
+  margin-right: 30px;
+}
+
+.row[data-side='right'] .block {
+  grid-column: 3;
+  justify-self: start;
+  margin-left: 30px;
+}
+
+.block {
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  text-decoration: none;
+}
+
+.tableMeta {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--hall-gold);
+  opacity: 0.82;
+}
+
+.tableTitle {
+  max-width: 340px;
+  margin: 0;
+  font-size: 20px;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--hall-ink);
+  text-wrap: balance;
+}
+
+.tableHint {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--hall-ink-soft);
+  transition: color var(--ease-out-spring);
+}
+
+.block:hover .tableHint,
+.block:focus-visible .tableHint {
+  color: var(--hall-gold);
+}
+
+/* 桌面：俯视的圆，桌心是 ROUND TABLE 的圈 */
+.tableTop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 248px;
+  height: 248px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse at 42% 22%,
+      color-mix(in oklab, var(--hall-gold) 38%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      145deg,
+      transparent,
+      color-mix(in oklab, var(--hall-wall-deep) 75%, transparent)
+    ),
+    var(--roundtable-wood) center / cover var(--hall-wall-deep);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--hall-gold) 30%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 34%, transparent),
+    inset 0 0 0 8px color-mix(in oklab, var(--hall-wall-deep) 46%, transparent),
+    0 26px 34px color-mix(in oklab, var(--hall-wall-deep) 78%, transparent),
+    0 6px 12px color-mix(in oklab, var(--hall-wall-deep) 88%, transparent);
+  transition:
+    transform var(--ease-out-spring),
+    box-shadow var(--ease-out-spring);
+}
+
+.block:hover .tableTop,
+.block:focus-visible .tableTop {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 54%, transparent),
+    inset 0 0 0 9px color-mix(in oklab, var(--hall-wall-deep) 34%, transparent),
+    0 26px 46px color-mix(in oklab, var(--hall-wall-deep) 72%, transparent);
+}
+
+.tableCenter {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  color: color-mix(in oklab, var(--hall-ink) 82%, transparent);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+.tableRing {
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in oklab, var(--hall-gold) 52%, transparent);
+  border-radius: 50%;
+}
+
+.dog {
+  position: absolute;
+  z-index: 2;
+  width: 86px;
+  height: auto;
+  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--hall-wall-deep) 70%, transparent));
+  transition: transform var(--ease-out-spring);
+}
+
+.dog[data-seat='l'] {
+  top: 2px;
+  left: -34px;
+}
+
+.dog[data-seat='r'] {
+  top: 2px;
+  right: -34px;
+  transform: scaleX(-1);
+}
+
+.dog[data-seat='c'] {
+  bottom: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.block:hover .dog[data-seat='l'] {
+  transform: translateY(-4px);
+}
+
+.block:hover .dog[data-seat='c'] {
+  transform: translate(-50%, -4px);
+}
+
+/* 空位：虚线圆，示意正对镜头的座位还空着 */
+.emptySeat {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  width: 60px;
+  height: 62px;
+  border: 1px dashed color-mix(in oklab, var(--hall-gold) 34%, transparent);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.note {
+  position: relative;
+  z-index: 3;
+  max-width: 420px;
+  margin: 40px auto 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--hall-ink-soft);
+  text-align: center;
+}
+
+/* ── 窄屏：红毯收窄，桌子的字仍然贴着毯边 ─────────────── */
+
+@media (max-width: 1100px) {
+  .intro {
+    padding-left: 56px;
+  }
+
+  .counter {
+    right: 32px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 180px minmax(0, 1fr);
+    min-height: 340px;
+  }
+
+  .tableTop {
+    width: 200px;
+    height: 200px;
+  }
+
+  .carpet {
+    width: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tableTop,
+  .dog,
+  .search,
+  .tableHint {
+    transition: none;
+  }
+}
+
+/* 胶片颗粒：暗部大渐变在 8bit 屏上会出条带，压一层噪点就平了 */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="180" height="180" filter="url(%23n)"/></svg>');
+  mix-blend-mode: overlay;
+  opacity: 0.045;
+}
+
+/* 加载骨架：等议题时先把桌子的轮廓占住，别只留一行字 */
+.skeleton {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  padding: 24px 0 60px;
+}
+
+.skeletonNote {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--hall-ink-soft);
+}
+
+.skeletonRow {
+  display: block;
+  width: 248px;
+  height: 248px;
+  background: radial-gradient(
+    60% 60% at 44% 34%,
+    color-mix(in oklab, var(--hall-panel) 82%, transparent),
+    color-mix(in oklab, var(--hall-wall-deep) 92%, transparent)
+  );
+  border: 1px solid color-mix(in oklab, var(--hall-line) 86%, transparent);
+  border-radius: 50%;
+  animation: skeleton-pulse 2.4s ease-in-out infinite;
+}
+
+.skeletonRow[data-offset='true'] {
+  width: 208px;
+  height: 208px;
+  opacity: 0.7;
+  animation-delay: 0.4s;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonRow {
+    animation: none;
+  }
+}
+
+/* ── 长廊的氛围层 ───────────────────────────────────── */
+
+/* 地砖：平面网格 + 远处淡出，别抢桌子 */
+.floor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 18%,
+    color-mix(in oklab, var(--hall-wall-deep) 56%, transparent) 48% 52%,
+    transparent 82%
+  );
+}
+
+/* 绿漆护墙沿着长廊延伸，壁灯只照亮外侧。 */
+.wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--hall-wall-deep), transparent 15% 85%, var(--hall-wall-deep)),
+    radial-gradient(
+      ellipse at 18% 9%,
+      color-mix(in oklab, var(--hall-wall-deep) 60%, transparent),
+      transparent 52%
+    ),
+    var(--salon-paneling) center top / clamp(220px, 36vw, 520px) auto repeat,
+    var(--hall-wall);
+  background-blend-mode: normal, normal, soft-light, normal;
+  box-shadow: inset 0 24px 36px -16px var(--hall-wall-deep);
+}
+
+/* 天光：从上方漏下来的一团暖光 */
+.glow {
+  position: fixed;
+  top: -12vh;
+  left: 50%;
+  z-index: 0;
+  width: 96vw;
+  height: 64vh;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 50% at 50% 36%,
+    color-mix(in oklab, var(--hall-gold) 12%, transparent),
+    transparent 72%
+  );
+  transform: translateX(-50%);
+}
+
+/* 浮尘：长廊里的空气感，慢速漂移 */
+.dust {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      1.6px 1.6px at 18% 22%,
+      color-mix(in oklab, var(--hall-gold) 52%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 64% 34%,
+      color-mix(in oklab, var(--hall-gold) 40%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.8px 1.8px at 38% 61%,
+      color-mix(in oklab, var(--hall-gold) 44%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 82% 52%,
+      color-mix(in oklab, var(--hall-gold) 34%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1px 1px at 28% 78%,
+      color-mix(in oklab, var(--hall-gold) 30%, transparent),
+      transparent 60%
+    );
+  opacity: 0.75;
+  animation: hall-drift 32s linear infinite;
+}
+
+@keyframes hall-drift {
+  0% {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translate3d(-10px, -14px, 0);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.5;
+  }
+}
+
+/* 红毯上一道缓慢扫过的光，别太明显 */
+.carpet::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    104deg,
+    transparent 34%,
+    color-mix(in oklab, var(--hall-gold) 9%, transparent) 48%,
+    color-mix(in oklab, var(--hall-gold) 14%, transparent) 50%,
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+  animation: carpet-sheen 11s ease-in-out infinite;
+}
+
+@keyframes carpet-sheen {
+  0%,
+  100% {
+    transform: translateY(-18%);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: translateY(18%);
+    opacity: 0.9;
+  }
+}
+
+/* 悬停时桌子外面多一圈暖光 */
+.block:hover .tableTop,
+.block:focus-visible .tableTop {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--hall-gold) 34%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 48%, transparent),
+    inset 0 0 0 8px color-mix(in oklab, var(--hall-wall-deep) 46%, transparent),
+    0 28px 38px color-mix(in oklab, var(--hall-wall-deep) 76%, transparent),
+    0 18px 68px -14px color-mix(in oklab, var(--hall-gold) 38%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust,
+  .carpet::after {
+    animation: none;
+  }
+}
+
+/* 一束光顺着红毯落下去，长廊才有纵深 */
+.beam {
+  position: fixed;
+  top: -6vh;
+  left: 50%;
+  z-index: 0;
+  width: 46vw;
+  height: 104vh;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 14%, transparent),
+    color-mix(in oklab, var(--hall-gold) 6%, transparent) 42%,
+    transparent 82%
+  );
+  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  filter: blur(28px);
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  transform: translateX(-50%);
+}
+
+/* 吊灯 */
+.pendant {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  height: 62px;
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+
+.pendantCord {
+  display: block;
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--hall-line) 100%, transparent)
+  );
+}
+
+.pendantShade {
+  display: block;
+  width: 46px;
+  height: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 32%, var(--hall-wall)),
+    color-mix(in oklab, var(--hall-wall-deep) 88%, var(--hall-gold))
+  );
+  border-radius: 24px 24px 4px 4px;
+  box-shadow:
+    inset 0 -2px 5px color-mix(in oklab, var(--hall-gold) 52%, transparent),
+    0 18px 46px color-mix(in oklab, var(--hall-gold) 18%, transparent);
+}
+
+.pendantCone {
+  position: absolute;
+  top: 58px;
+  width: 240px;
+  height: 230px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hall-gold) 15%, transparent),
+    transparent 88%
+  );
+  clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
+  filter: blur(16px);
+  opacity: 0.7;
+}
+
+/* 长廊尽头：一道拱门，门缝底下透出一条光，路还长 */
+.doorway {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: 340px;
+  height: 300px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.doorArch {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 42px,
+      color-mix(in oklab, var(--hall-wall-deep) 92%, transparent) 42px 43px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--hall-wall) 92%, var(--hall-gold)),
+      color-mix(in oklab, var(--hall-wall-deep) 96%, transparent)
+    );
+  border: 3px solid color-mix(in oklab, var(--hall-gold) 26%, var(--hall-line));
+  border-bottom: 0;
+  border-radius: 170px 170px 0 0;
+  box-shadow:
+    inset 0 0 60px color-mix(in oklab, var(--hall-wall-deep) 82%, transparent),
+    inset 0 6px 0 color-mix(in oklab, var(--hall-line) 100%, transparent),
+    0 -26px 80px color-mix(in oklab, var(--hall-gold) 10%, transparent);
+}
+
+.doorSeam {
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in oklab, var(--hall-gold) 22%, transparent);
+}
+
+.doorLight {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  left: 6px;
+  height: 3px;
+  background: color-mix(in oklab, var(--hall-gold) 62%, transparent);
+  box-shadow:
+    0 -18px 60px color-mix(in oklab, var(--hall-gold) 16%, transparent),
+    0 -2px 8px color-mix(in oklab, var(--hall-gold) 34%, transparent);
+}
+
+@media (max-width: 900px) {
+  .doorway {
+    width: 240px;
+    height: 220px;
+  }
+}
+
+/* 键盘用户：整张桌子给一圈可见焦点 */
+.block:focus-visible {
+  outline: none;
+}
+
+.block:focus-visible .tableTop {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 6px;
+}
+
+.block:focus-visible .tableTitle {
+  color: var(--hall-gold);
+}
+
+/* 取议题失败：说清楚 + 给两个出口，不再只留一句提示 */
+.failure {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 420px;
+  padding: 26px 24px;
+  margin: 32px auto 0;
+  text-align: center;
+  background: color-mix(in oklab, var(--hall-panel) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--hall-line) 96%, transparent);
+  border-radius: 12px;
+}
+
+.failureTitle {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--hall-gold);
+}
+
+.failureActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* 顶栏导航与提问入口 */
+.navLink:focus-visible,
+.search:focus-visible {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* 悬停/聚焦时提示尾巴上多一个箭头，暗示可点 */
+.tableHint::after {
+  display: inline-block;
+  margin-left: 6px;
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.45;
+  transition:
+    transform var(--ease-out-spring),
+    opacity var(--ease-out-spring);
+}
+
+.block:hover .tableHint::after,
+.block:focus-visible .tableHint::after {
+  opacity: 1;
+  transform: translateX(2px) rotate(45deg);
+}
+@media (max-width: 680px) {
+  .hall {
+    --carpet-width: clamp(56px, 20vw, 112px);
+  }
+
+  .topbar {
+    gap: 14px;
+    padding-inline: 14px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brandName,
+  .brandSub,
+  .navLink,
+  .search {
+    white-space: nowrap;
+  }
+
+  .brandSub {
+    padding-left: 7px;
+    letter-spacing: 0.04em;
+  }
+
+  .search {
+    gap: 5px;
+    padding-inline: 8px;
+    letter-spacing: 0;
+  }
+
+  .intro {
+    padding: 94px 20px 24px;
+  }
+
+  .counter {
+    top: 32px;
+    right: 20px;
+  }
+
+  .carpet {
+    width: var(--carpet-width);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--carpet-width) minmax(0, 1fr);
+    contain-intrinsic-size: auto 272px;
+    min-height: 272px;
+  }
+
+  .row[data-side='left'] .block,
+  .row[data-side='right'] .block {
+    width: min(100% - 26px, 206px);
+    min-width: 0;
+  }
+
+  .row[data-side='left'] .block {
+    margin-right: 10px;
+  }
+
+  .row[data-side='right'] .block {
+    margin-left: 10px;
+  }
+
+  .tableTitle {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .tableTop {
+    width: min(100%, clamp(96px, 32vw, 178px));
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .tableRing {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dog {
+    width: clamp(46px, 15vw, 66px);
+  }
+
+  .dog[data-seat='l'] {
+    left: -12px;
+  }
+
+  .dog[data-seat='r'] {
+    right: -12px;
+  }
+
+  .dog[data-seat='c'] {
+    bottom: -24px;
+  }
+
+  .emptySeat {
+    bottom: -22px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .pendantCone {
+    width: min(150px, 35vw);
+    height: 162px;
+  }
+}

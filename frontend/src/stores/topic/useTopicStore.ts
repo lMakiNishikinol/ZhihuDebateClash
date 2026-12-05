@@ -20,7 +20,7 @@ export type TopicStatus = 'idle' | AnalysisJobStatus
 /** 分析阶段文案，对应交接文档 5.2 的建议表 */
 export const STAGE_LABELS: Record<AnalysisProgress['stage'], string> = {
   queued: '正在准备圆桌',
-  searching: '正在搜索知乎内容',
+  searching: '正在查找相关讨论',
   collecting_answers: '正在收集更多回答',
   analyzing: '正在整理不同观点',
 }
@@ -67,7 +67,7 @@ function createInitialState(): TopicState {
   }
 }
 
-export const useTopicStore = createAppStore<TopicStore>()('topic', (set) => ({
+export const useTopicStore = createAppStore<TopicStore>()('topic', (set, get) => ({
   ...createInitialState(),
 
   setQuery: (query) =>
@@ -86,6 +86,7 @@ export const useTopicStore = createAppStore<TopicStore>()('topic', (set) => ({
     }),
 
   loadRecommendations: async (limit = 4) => {
+    if (get().isLoadingRecommendations) return
     set((state) => {
       state.isLoadingRecommendations = true
       state.recommendationsError = undefined
@@ -176,7 +177,11 @@ export function useTopicAnalysis() {
     job.cancel()
     // 取消是用户主动行为，不应留下错误提示；query 保留，方便改词重试
     useTopicStore.setState((state) => {
-      Object.assign(state, createInitialState(), { query: state.query })
+      state.status = 'idle'
+      state.jobId = undefined
+      state.progress = undefined
+      state.result = undefined
+      state.error = undefined
     })
   }, [job])
 

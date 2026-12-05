@@ -1,0 +1,608 @@
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 27% 12%,
+      color-mix(in oklab, var(--room-table) 34%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(ellipse at 72% 48%, var(--room-panel-2), var(--room-shadow) 112%);
+}
+
+/* 护墙板退在桌后，灯光落在木框的边缘。 */
+.stage::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 18% 0%,
+      color-mix(in oklab, var(--room-beam) 16%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 92% 37%,
+      color-mix(in oklab, var(--room-gold) 13%, transparent),
+      transparent 53%
+    ),
+    linear-gradient(0deg, var(--room-shadow), transparent 46% 79%, var(--room-bg)),
+    var(--salon-paneling) center 10% / clamp(220px, 33vw, 480px) auto repeat,
+    var(--room-panel-2);
+  background-blend-mode: normal, normal, normal, soft-light, normal;
+  opacity: 0.71;
+}
+
+/* ── 吊灯 ───────────────────────────────────────────── */
+
+.lamp {
+  position: absolute;
+  top: 0;
+  left: 27%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.lampCord {
+  width: 1px;
+  height: 74px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--room-ink) 36%, transparent)
+  );
+}
+
+.lampShade {
+  width: 92px;
+  height: 30px;
+  border-radius: 46px 46px 8px 8px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--room-ink) 26%, var(--room-shadow)),
+    var(--room-shadow)
+  );
+  box-shadow:
+    inset 0 -6px 10px color-mix(in oklab, var(--room-beam) 24%, transparent),
+    0 20px 44px color-mix(in oklab, var(--room-beam) 16%, transparent);
+}
+
+.lampBulb {
+  width: 44px;
+  height: 9px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--room-gold-soft);
+  box-shadow:
+    0 0 18px color-mix(in oklab, var(--room-beam) 78%, transparent),
+    0 0 60px color-mix(in oklab, var(--room-beam) 42%, transparent);
+  animation: lamp-on 670ms var(--ease-out-spring) both;
+}
+
+.lampCone {
+  position: absolute;
+  top: 104px;
+  width: 560px;
+  height: 460px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--room-beam) 26%, transparent),
+    color-mix(in oklab, var(--room-beam) 12%, transparent) 46%,
+    transparent 92%
+  );
+  clip-path: polygon(50% 0%, 96% 100%, 4% 100%);
+  mask-image: radial-gradient(ellipse at 50% 18%, var(--room-ink), transparent 72%);
+  opacity: 0.7;
+  animation: lamp-on 670ms var(--ease-out-spring) both;
+}
+
+/* ── 光与尘 ─────────────────────────────────────────── */
+
+.rays {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--room-beam) 9%, transparent), transparent 58%),
+    repeating-linear-gradient(
+      92deg,
+      color-mix(in oklab, var(--room-beam) 3%, transparent) 0 2px,
+      transparent 2px 11px
+    );
+  -webkit-mask-image: radial-gradient(52% 62% at 27% 8%, var(--room-ink) 0%, transparent 78%);
+  mask-image: radial-gradient(52% 62% at 27% 8%, var(--room-ink) 0%, transparent 78%);
+  opacity: 0.34;
+  animation: lamp-breathe 16s ease-in-out infinite;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.dust {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    radial-gradient(
+      1.4px 1.4px at 22% 34%,
+      color-mix(in oklab, var(--room-beam) 62%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.1px 1.1px at 63% 22%,
+      color-mix(in oklab, var(--room-beam) 46%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.6px 1.6px at 41% 58%,
+      color-mix(in oklab, var(--room-beam) 52%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 78% 47%,
+      color-mix(in oklab, var(--room-beam) 40%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1px 1px at 31% 71%,
+      color-mix(in oklab, var(--room-beam) 34%, transparent),
+      transparent 60%
+    );
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    88% 74% at 50% 42%,
+    transparent 42%,
+    color-mix(in oklab, var(--room-shadow) 62%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── 标题 ───────────────────────────────────────────── */
+
+.stageHead {
+  position: relative;
+  z-index: 3;
+  padding: 152px 40px 0;
+  text-align: center;
+}
+
+.stageEyebrow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: color-mix(in oklab, var(--room-ink-soft) 82%, transparent);
+}
+
+.inlineAction {
+  padding: 0;
+  font: inherit;
+  letter-spacing: 0.12em;
+  color: var(--room-gold);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--room-gold) 40%, transparent);
+}
+
+.inlineAction:hover {
+  color: var(--room-gold-soft);
+}
+
+.stageTitle {
+  max-width: 780px;
+  margin: 16px auto 0;
+  font-size: clamp(22px, 2.65vw, 38px);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.36;
+  letter-spacing: 0.01em;
+  color: var(--room-ink);
+  text-wrap: balance;
+}
+
+.stageSummary {
+  max-width: 660px;
+  margin: 14px auto 0;
+  color: color-mix(in oklab, var(--room-ink-soft) 94%, transparent);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.stageSummaryTag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 6px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--room-gold);
+  vertical-align: 1px;
+  border: 1px solid color-mix(in oklab, var(--room-gold) 34%, transparent);
+  border-radius: 3px;
+}
+
+/* ── 桌面场景 ───────────────────────────────────────── */
+
+.stageFloor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: auto;
+}
+
+.seats {
+  position: absolute;
+  right: 0;
+  bottom: 128px;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+  justify-content: center;
+  margin: 0;
+  padding: 0 32px;
+  list-style: none;
+}
+
+/* 一层只有一个人时，他是这一层的全部内容，给他更宽的座位 */
+.seats[data-count='1'] {
+  grid-auto-columns: minmax(0, 360px);
+  padding: 0 40px;
+}
+
+.seats[data-count='2'] {
+  grid-auto-columns: minmax(0, 210px);
+  padding: 0 40px;
+}
+
+/* 一个人的一层：让他坐得靠前一点，话说得完整一点 */
+.seats[data-count='1'] .dogImg {
+  width: 188px;
+}
+
+.seats[data-count='1'] .bubble {
+  max-width: 360px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.seats[data-count='2'] .dogImg {
+  width: 158px;
+}
+
+.seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.bubble {
+  width: 100%;
+  max-width: 208px;
+  max-height: 7.2rem;
+  min-height: 62px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: color-mix(in oklab, var(--room-gold) 40%, transparent) transparent;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--room-ink);
+  text-align: left;
+  background: var(--room-panel);
+  border: 1px solid var(--room-line);
+  border-radius: 5px;
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--room-shadow) 28%, transparent);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease;
+}
+
+.seat::after {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  width: 108px;
+  height: 16px;
+  content: '';
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--room-shadow) 78%, transparent),
+    transparent 100%
+  );
+  filter: blur(5px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.dog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  white-space: normal;
+  background: transparent;
+}
+
+.dogImg {
+  width: clamp(96px, 10vw, 140px);
+  height: auto;
+  filter: drop-shadow(0 16px 16px color-mix(in oklab, var(--room-shadow) 58%, transparent));
+  transition:
+    transform var(--ease-out-spring),
+    filter var(--ease-out-spring);
+}
+
+.dog:hover {
+  background: transparent;
+}
+
+.dog:hover .dogImg {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 20px 20px color-mix(in oklab, var(--room-shadow) 62%, transparent))
+    brightness(1.06);
+}
+
+.dogName {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 3px 10px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--room-ink);
+  background: color-mix(in oklab, var(--room-panel-2) 90%, transparent);
+  border: 1px solid color-mix(in oklab, var(--room-line) 70%, transparent);
+  border-radius: 3px;
+}
+
+.seat[data-active='true'] .dogImg {
+  filter: drop-shadow(0 10px 20px color-mix(in oklab, var(--room-beam) 32%, transparent));
+}
+
+.seat[data-active='true'] .bubble {
+  background: var(--room-selected);
+  border-color: var(--room-gold);
+  box-shadow: 0 10px 24px color-mix(in oklab, var(--room-shadow) 45%, transparent);
+}
+
+.seat[data-active='true'] .dogName {
+  color: var(--room-shadow);
+  background: var(--room-gold);
+  border-color: var(--room-gold);
+}
+
+.expand {
+  margin-top: 2px;
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--room-ink-soft);
+  border: 1px solid transparent;
+}
+
+.note {
+  position: absolute;
+  right: 32px;
+  bottom: 210px;
+  left: 32px;
+  z-index: 3;
+  margin: 0;
+  font-size: 13px;
+  color: var(--room-ink-soft);
+  text-align: center;
+}
+
+@keyframes layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9) rotate(7deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes layer-back {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.88) rotate(-7deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 换层：座位像桌面转了一下，重新落座；往深处走与退回用相反方向 */
+.seats {
+  animation: layer-in 560ms var(--ease-out-spring) both;
+}
+
+.seats[data-depth='1'] {
+  animation-name: layer-back;
+}
+
+/* ── 桌子：占据前景下缘，只露上弧 ────────────────────── */
+
+.table {
+  position: absolute;
+  right: -20%;
+  bottom: -344px;
+  left: -20%;
+  z-index: 2;
+  height: 440px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse at 46% 5%,
+      color-mix(in oklab, var(--room-beam) 40%, transparent),
+      transparent 63%
+    ),
+    linear-gradient(0deg, var(--room-shadow), transparent 96%),
+    var(--roundtable-wood) center 30% / cover var(--room-table);
+  border-top: 2px solid color-mix(in oklab, var(--room-gold) 56%, var(--room-table));
+  box-shadow:
+    inset 0 10px 26px color-mix(in oklab, var(--room-shadow) 46%, transparent),
+    0 -18px 46px color-mix(in oklab, var(--room-shadow) 54%, transparent);
+}
+
+.table::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(
+    64% 30% at 50% 0%,
+    color-mix(in oklab, var(--room-shadow) 30%, transparent),
+    transparent 68%
+  );
+}
+
+.floor {
+  display: none;
+}
+
+.floorLine {
+  display: none;
+}
+
+/* ── 降级 ───────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .dust,
+  .seats {
+    animation: none;
+  }
+
+  .dogImg,
+  .expand {
+    transition: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .stageHead {
+    padding-top: 116px;
+  }
+
+  .stageTitle {
+    max-width: 92%;
+    font-size: clamp(18px, 1.9vw, 24px);
+  }
+
+  .seats {
+    bottom: 100px;
+    gap: 10px;
+    padding: 0 16px;
+  }
+
+  .bubble {
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .dogImg {
+    width: clamp(72px, 8vw, 116px);
+  }
+
+  .dogName,
+  .expand {
+    font-size: 10.5px;
+  }
+
+  .expand {
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .stageHead {
+    padding-top: 128px;
+  }
+
+  .seats {
+    bottom: 112px;
+  }
+}
+
+/* 胶片颗粒：暗部大渐变在 8bit 屏上会出条带，压一层噪点就平了 */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="180" height="180" filter="url(%23n)"/></svg>');
+  mix-blend-mode: overlay;
+  opacity: 0.045;
+}
+
+/* 舞台上的链接：焦点环跟着元素走 */
+.dog:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+@keyframes lamp-on {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@keyframes lamp-breathe {
+  0%,
+  100% {
+    opacity: 0.34;
+  }
+  50% {
+    opacity: 0.46;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lampBulb,
+  .lampCone,
+  .rays {
+    animation: none;
+  }
+}

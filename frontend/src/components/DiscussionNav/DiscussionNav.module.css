@@ -1,0 +1,360 @@
+/* 结构对齐原型 right-sidebar；配色走 --room-* / --evidence-* 变量 */
+.nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--room-line);
+  background: color-mix(in oklab, var(--room-panel-2) 55%, var(--room-bg));
+  background: var(--room-panel);
+  scrollbar-color: var(--room-line) transparent;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--room-line);
+  color: var(--room-ink);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--room-ink-soft);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--room-gold);
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px 20px;
+}
+
+.modes button {
+  min-height: 40px;
+  border: 1px solid var(--room-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--room-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 200ms var(--ease-out-spring),
+    border-color 200ms var(--ease-out-spring);
+}
+
+.modes button[data-active='true'] {
+  border-color: var(--room-gold);
+  color: var(--room-gold);
+}
+
+.modes button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+}
+
+.compass {
+  transform: scale(var(--map-zoom, 1));
+  transform-origin: 50% 50%;
+  transition: transform 320ms var(--ease-out-spring);
+}
+
+.compass svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sector {
+  cursor: pointer;
+  fill: color-mix(in oklab, var(--evidence, var(--room-line)) 42%, var(--room-panel));
+  stroke: var(--room-bg);
+  stroke-width: 2;
+  opacity: 1;
+  transition:
+    fill 220ms ease,
+    stroke 200ms ease;
+}
+
+.sector:hover,
+.sector[data-active='true'] {
+  fill: color-mix(in oklab, var(--evidence, var(--room-line)) 78%, var(--room-panel));
+  stroke: var(--room-gold-soft);
+  stroke-width: 3;
+}
+
+.sector:focus-visible {
+  outline: none;
+  stroke: var(--room-gold-soft);
+  stroke-width: 3;
+}
+
+.center {
+  fill: var(--room-bg);
+  stroke: var(--room-line);
+}
+
+.compass text {
+  fill: var(--room-ink-soft);
+  font-size: 11px;
+}
+
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tools button {
+  min-width: 44px;
+  height: 36px;
+  border: 1px solid var(--room-line);
+  border-radius: 6px;
+  background: none;
+  color: var(--room-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tools button:hover {
+  border-color: var(--room-gold);
+  color: var(--room-gold);
+}
+
+.compassHint {
+  margin: 0;
+  color: var(--room-ink-soft);
+  font-size: 12px;
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  color: var(--room-ink-soft);
+  font-size: 11px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--evidence, var(--room-line));
+}
+
+.note {
+  margin: 0;
+  color: var(--room-ink-soft);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.tree {
+  display: grid;
+  gap: 2px;
+}
+
+.treeLine {
+  padding-left: calc(var(--depth, 1) * 12px - 12px);
+}
+
+.treeLine button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--room-ink-soft);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.treeLine button:enabled:hover {
+  background: color-mix(in oklab, var(--room-line) 40%, transparent);
+}
+
+.treeLine button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.treeLine button[data-current='true'] {
+  color: var(--room-gold);
+}
+
+.treeLine i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--evidence, var(--room-line));
+}
+
+.treeLine span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.treeLine small {
+  color: var(--room-ink-soft);
+  opacity: 0.7;
+}
+
+.branchHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--room-line);
+  color: var(--room-ink-soft);
+  font-size: 13px;
+}
+
+.branchList {
+  display: grid;
+  gap: 8px;
+}
+
+.branchList button {
+  height: auto;
+  white-space: normal;
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  gap: 2px;
+  padding: 10px 12px;
+  transition:
+    transform var(--ease-out-spring),
+    border-color var(--ease-out-spring),
+    background var(--ease-out-spring);
+  border: 1px solid var(--room-line);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--room-panel-2) 70%, transparent);
+  color: var(--room-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.branchList button:hover {
+  background: color-mix(in oklab, var(--room-panel-2) 88%, transparent);
+  border-color: color-mix(in oklab, var(--room-gold) 72%, transparent);
+  transform: translateY(-1px);
+}
+
+.branchList button[data-current='true'] {
+  background: var(--room-selected);
+  border-color: var(--room-gold);
+}
+
+.branchList small {
+  font-size: 10px;
+  color: var(--evidence, var(--room-ink-soft));
+}
+
+.branchList b {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.branchList span {
+  color: var(--room-ink-soft);
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compass,
+  .sector,
+  .modes button {
+    transition: none;
+  }
+}
+
+/* 罗盘占满栏宽（原型就是满栏双环） */
+.compass {
+  width: 100%;
+  max-width: 270px;
+  margin: 4px auto 0;
+}
+
+.ring {
+  fill: none;
+  stroke: color-mix(in oklab, var(--room-line) 55%, transparent);
+  stroke-width: 0.6;
+  pointer-events: none;
+}
+
+.ticks line {
+  stroke: color-mix(in oklab, var(--room-ink-soft) 26%, transparent);
+  stroke-width: 0.7;
+}
+
+.sector[aria-current='true'] {
+  stroke: var(--room-gold);
+  stroke-width: 1.4;
+}
+
+/* 罗盘中心是入口：可点、可聚焦 */
+.centerGroup {
+  cursor: pointer;
+}
+
+.centerGroup .center {
+  transition:
+    stroke var(--ease-out-spring),
+    fill var(--ease-out-spring);
+}
+
+.centerGroup:hover .center,
+.centerGroup:focus-visible .center {
+  fill: color-mix(in oklab, var(--room-panel-2) 82%, transparent);
+  stroke: var(--room-gold);
+}
+
+.centerGroup:focus-visible {
+  outline: none;
+}
+
+.centerGroup:focus-visible .center {
+  stroke-width: 2;
+}

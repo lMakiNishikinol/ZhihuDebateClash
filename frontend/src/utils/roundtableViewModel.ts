@@ -63,6 +63,14 @@ export interface SubViewpointView {
   confidence: number
 }
 
+export function sourcesOfSubViewpoints(subViewpoints: SubViewpointView[]): SourceRef[] {
+  const sources = subViewpoints.flatMap((sub) => [
+    ...sub.sources,
+    ...sub.arguments.flatMap((argument) => argument.sources),
+  ])
+  return [...new Map(sources.map((source) => [source.id, source])).values()]
+}
+
 export interface ViewpointView {
   id: string
   label: string
@@ -74,6 +82,7 @@ export interface ViewpointView {
   subViewpoints: SubViewpointView[]
   /** 该观点下所有去重来源的条数，供「N 条依据」这类文案使用 */
   sourceCount: number
+  sources: SourceRef[]
   confidence: number
 }
 
@@ -120,8 +129,18 @@ function toSourceRef(source: Source): SourceRef {
   }
 }
 
+/**
+ * 把后端 `Source` 转成可直接渲染的 `SourceRef`。
+ *
+ * 结果页的「全部来源」面板只有扁平的 `sources`，需要同一套解析逻辑，
+ * 因此把这个转换单独导出，避免页面自己再拼一遍域名。
+ */
+export function sourceRefOf(source: Source): SourceRef {
+  return toSourceRef(source)
+}
+
 /** 取第一句作为总览卡片标题，避免长段落挤爆卡片 */
-function firstSentence(text: string, maxLength = 40): string {
+export function firstSentence(text: string, maxLength = 40): string {
   const trimmed = text.trim()
   const match = trimmed.match(/^[^。！？.!?\n]+/)
   const sentence = match ? match[0] : trimmed
@@ -220,6 +239,7 @@ function toViewpointView(
     headline: firstSentence(viewpoint.summary),
     subViewpoints,
     sourceCount: usedIds.size,
+    sources: [...usedIds].map((id) => sourceMap.get(id)!),
     confidence: viewpoint.confidence,
   }
 }

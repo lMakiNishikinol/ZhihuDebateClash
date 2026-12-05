@@ -123,6 +123,16 @@ export function toApiError(error: unknown): ApiError {
       })
     }
 
+    // 没有业务码的 404 说明路由不存在，而不是「没搜到内容」：
+    // 后端的业务 404 一定带 code，因此这里可以安全地按接口缺失处理。
+    if (status === 404) {
+      return new ApiError('ENDPOINT_NOT_FOUND', '请求的接口不存在。', {
+        status,
+        details,
+        cause: error,
+      })
+    }
+
     // 后端异常兜底或代理层返回的非约定响应
     return new ApiError(code || 'INTERNAL_ERROR', message || '服务暂时不可用，请稍后重试。', {
       status,

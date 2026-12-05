@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="zh-CN"><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style><script>window.__resources = {"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js":"blob:null/1f8ab04d-699d-4644-b243-1ae02c179b36","https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js":"blob:null/a2264ca5-8f49-4079-afc1-f2dc0c71ea28"};</script>
+<meta charset="utf-8">
+<title>交锋 · 用户主流程（泳道图）</title>
+<script src="blob:null/ab5b9cf7-6a30-4617-9c85-27633dc214bd"></script>
+<style>x-dc{display:none!important}</style><script src="blob:null/1f8ab04d-699d-4644-b243-1ae02c179b36"></script><script src="blob:null/a2264ca5-8f49-4079-afc1-f2dc0c71ea28"></script><style data-dc-tpl="1">
+body{margin:0}
+.lg{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#5A5A5A}
+.sw{width:18px;height:14px;border-radius:3px;border:1px solid #8C887D;display:inline-block}
+</style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="pmp-prototype"><div data-dc-tpl="2" style="width: 1440px; height: 800px; box-sizing: border-box; padding: 40px 56px; background: rgb(247, 246, 242); font-family: Inter, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif; color: rgb(27, 27, 27); display: flex; flex-direction: column; gap: 16px;"><div data-dc-tpl="3"><h1 data-dc-tpl="4" style="margin: 0px; font-size: 30px;">交锋 · 用户主流程（泳道图，P0 主线）</h1><p data-dc-tpl="5" style="margin: 6px 0px 0px; color: rgb(90, 90, 90); font-size: 15px;">按角色分四条泳道，从左到右是时间顺序。虚线为异常与 P1 分支，数字徽标为待和研发确认的假设。</p></div><div data-dc-tpl="6" style="display: flex; gap: 26px; flex-wrap: wrap;"><span data-dc-tpl="7" class="lg"><span data-dc-tpl="8" class="sw" style="background: rgb(255, 255, 255);"></span>用户操作</span><span data-dc-tpl="9" class="lg"><span data-dc-tpl="10" class="sw" style="background: rgb(232, 240, 253); border-color: rgb(157, 187, 239);"></span>页面与 AI 处理</span><span data-dc-tpl="11" class="lg"><span data-dc-tpl="12" class="sw" style="background: rgb(236, 234, 228);"></span>知乎数据与跳转</span><span data-dc-tpl="13" class="lg"><span data-dc-tpl="14" class="sw" style="background: rgb(252, 239, 227); border: 1px dashed rgb(180, 82, 10);"></span>异常 / P1 分支</span></div><svg data-dc-tpl="15" width="1328" height="484" viewBox="0 0 1328 484" role="img" aria-label="用户主流程泳道图" style="display: block;"><defs data-dc-tpl="16"><marker data-dc-tpl="17" id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path data-dc-tpl="18" d="M0,0 L8,4 L0,8 z" fill="#5A5A5A"></path></marker><marker data-dc-tpl="19" id="ao" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path data-dc-tpl="20" d="M0,0 L8,4 L0,8 z" fill="#B4520A"></path></marker></defs><rect data-dc-tpl="21" x="0" y="8" width="1328" height="118" fill="#fff" stroke="#D9D6CE"></rect><rect data-dc-tpl="22" x="0" y="126" width="1328" height="118" fill="#F1EFE9" stroke="#D9D6CE"></rect><rect data-dc-tpl="23" x="0" y="244" width="1328" height="118" fill="#fff" stroke="#D9D6CE"></rect><rect data-dc-tpl="24" x="0" y="362" width="1328" height="118" fill="#F1EFE9" stroke="#D9D6CE"></rect><g data-dc-tpl="25" font-size="14" font-weight="600" fill="#1B1B1B"><text data-dc-tpl="26" x="14" y="72">用户</text><text data-dc-tpl="27" x="14" y="190">页面</text><text data-dc-tpl="28" x="14" y="308">AI 与后端</text><text data-dc-tpl="29" x="14" y="426">知乎 / 接口</text></g><g data-dc-tpl="30" fill="none" stroke="#5A5A5A" stroke-width="1.5" marker-end="url(#ar)"><path data-dc-tpl="31" d="M238,67 H260"></path><path data-dc-tpl="32" d="M324,102 V185 H410"></path><path data-dc-tpl="33" d="M474,220 V303 H560"></path><path data-dc-tpl="34" d="M624,338 V421 H710"></path><path data-dc-tpl="35" d="M838,421 H924 V338"></path><path data-dc-tpl="36" d="M988,303 H1074 V220"></path><path data-dc-tpl="37" d="M1074,150 V67 H1160"></path><path data-dc-tpl="38" d="M1288,67 H1312 V421 H1288"></path></g><g data-dc-tpl="39" fill="none" stroke="#B4520A" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ao)"><path data-dc-tpl="40" d="M774,386 V220"></path><path data-dc-tpl="41" d="M924,268 V220"></path><path data-dc-tpl="42" d="M1224,102 V150"></path></g><g data-dc-tpl="43" stroke="#8C887D" fill="#fff"><rect data-dc-tpl="44" x="110" y="32" width="128" height="70" rx="8"></rect><rect data-dc-tpl="45" x="260" y="32" width="128" height="70" rx="8"></rect><rect data-dc-tpl="46" x="1160" y="32" width="128" height="70" rx="8"></rect></g><g data-dc-tpl="47" stroke="#9DBBEF" fill="#E8F0FD"><rect data-dc-tpl="48" x="410" y="150" width="128" height="70" rx="8"></rect><rect data-dc-tpl="49" x="560" y="268" width="128" height="70" rx="8"></rect><rect data-dc-tpl="50" x="860" y="268" width="128" height="70" rx="8"></rect><rect data-dc-tpl="51" x="1010" y="150" width="128" height="70" rx="8"></rect></g><g data-dc-tpl="52" stroke="#8C887D" fill="#ECEAE4"><rect data-dc-tpl="53" x="710" y="386" width="128" height="70" rx="8"></rect><rect data-dc-tpl="54" x="1160" y="386" width="128" height="70" rx="8"></rect></g><g data-dc-tpl="55" stroke="#B4520A" fill="#FCEFE3" stroke-dasharray="5 4"><rect data-dc-tpl="56" x="710" y="150" width="128" height="70" rx="8"></rect><rect data-dc-tpl="57" x="860" y="150" width="128" height="70" rx="8"></rect><rect data-dc-tpl="58" x="1160" y="150" width="128" height="70" rx="8"></rect></g><g data-dc-tpl="59" fill="#1B1B1B" font-size="14" font-weight="600"><text data-dc-tpl="60" x="120" y="54">打开首页</text><text data-dc-tpl="61" x="270" y="54">提交问题</text><text data-dc-tpl="62" x="1170" y="54">浏览与点击</text><text data-dc-tpl="63" x="420" y="172">提交并等待</text><text data-dc-tpl="64" x="570" y="290">请求回答</text><text data-dc-tpl="65" x="870" y="290">AI 抽取论证</text><text data-dc-tpl="66" x="1020" y="172">渲染页面</text><text data-dc-tpl="67" x="720" y="408">返回数据</text><text data-dc-tpl="68" x="1170" y="408">跳转原文</text><text data-dc-tpl="69" x="720" y="172">回答数不足</text><text data-dc-tpl="70" x="870" y="172">抽取不确定</text><text data-dc-tpl="71" x="1170" y="172">P1 参与</text></g><g data-dc-tpl="72" fill="#5A5A5A" font-size="12"><text data-dc-tpl="73" x="120" y="74">看到输入框和</text><text data-dc-tpl="74" x="120" y="90">热榜争议问题</text><text data-dc-tpl="75" x="270" y="74">粘贴知乎链接，</text><text data-dc-tpl="76" x="270" y="90">或从热榜选题</text><text data-dc-tpl="77" x="1170" y="74">点节点展开，</text><text data-dc-tpl="78" x="1170" y="90">查看来源</text><text data-dc-tpl="79" x="420" y="194">显示“生成中”</text><text data-dc-tpl="80" x="570" y="312">按问题向知乎</text><text data-dc-tpl="81" x="570" y="328">接口取数据</text><text data-dc-tpl="82" x="870" y="312">立场、论点、论据</text><text data-dc-tpl="83" x="870" y="328">并标注来源</text><text data-dc-tpl="84" x="1020" y="194">论证地图与</text><text data-dc-tpl="85" x="1020" y="210">论证树</text><text data-dc-tpl="86" x="720" y="430">回答全文、答主</text><text data-dc-tpl="87" x="720" y="446">和原文链接</text><text data-dc-tpl="88" x="1170" y="430">回到知乎看</text><text data-dc-tpl="89" x="1170" y="446">完整回答</text><text data-dc-tpl="90" x="720" y="194">提示原因并</text><text data-dc-tpl="91" x="720" y="210">推荐其他问题</text><text data-dc-tpl="92" x="870" y="194">标记为不确定</text><text data-dc-tpl="93" x="870" y="210">并允许重试</text><text data-dc-tpl="94" x="1170" y="194">补充论据、评论、</text><text data-dc-tpl="95" x="1170" y="210">反馈提取有误</text></g><g data-dc-tpl="96" fill="#FFF7DB" stroke="#C9A227"><circle data-dc-tpl="97" cx="828" cy="386" r="10"></circle><circle data-dc-tpl="98" cx="978" cy="268" r="10"></circle><circle data-dc-tpl="99" cx="956" cy="268" r="10"></circle></g><g data-dc-tpl="100" fill="#7A5C00" font-size="12" text-anchor="middle"><text data-dc-tpl="101" x="828" y="390">1</text><text data-dc-tpl="102" x="978" y="272">3</text><text data-dc-tpl="103" x="956" y="272">2</text></g></svg><div data-dc-tpl="104" style="display: flex; gap: 28px; font-size: 13px; color: rgb(122, 92, 0); flex-wrap: wrap;"><span data-dc-tpl="105">1 接口能否按问题取到回答全文、答主、原文链接？</span><span data-dc-tpl="106">2 支持 / 反驳识别是否稳定，结构最多几层？</span><span data-dc-tpl="107">3 生成耗时：现场生成，还是预生成热门问题？</span></div></div></div></div>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:800}}">
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

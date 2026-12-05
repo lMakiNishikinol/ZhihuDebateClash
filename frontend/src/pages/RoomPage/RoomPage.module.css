@@ -1,0 +1,756 @@
+.room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--room-bg);
+  color: var(--room-ink);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--room-line);
+}
+
+.back {
+  color: var(--room-ink-soft);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--room-gold);
+}
+
+.roomBrand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-inline: auto;
+  color: var(--room-gold);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.2em;
+}
+
+.roomBrand small {
+  color: var(--room-ink-soft);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.roomNav {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.toggles {
+  display: flex;
+  gap: 8px;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--room-line);
+  color: var(--room-ink-soft);
+  font-size: 12px;
+}
+
+.crumbLink {
+  color: var(--room-ink-soft);
+  text-decoration: none;
+}
+
+.crumbLink:hover {
+  color: var(--room-gold);
+}
+
+.crumbSep {
+  opacity: 0.5;
+}
+
+.crumbCurrent {
+  color: var(--room-ink);
+}
+
+.layer {
+  margin-left: auto;
+  letter-spacing: 0.08em;
+}
+
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 320px minmax(0, 1fr) 320px;
+  min-height: 0;
+}
+
+.layout[data-archive='off'] {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.layout[data-nav='off'] {
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.layout[data-archive='off'][data-nav='off'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.archive {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  color: var(--room-ink);
+  background: var(--room-archive);
+  border-right: 1px solid var(--room-archive-line);
+  scrollbar-color: var(--room-archive-line) transparent;
+}
+
+.archiveClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  color: var(--room-ink-soft);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.archiveClose:hover {
+  color: var(--room-gold);
+}
+
+.archiveLayer {
+  margin: 0;
+  color: var(--room-gold);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.archiveTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.archiveBody {
+  margin: 0;
+  color: var(--room-ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.speaker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid color-mix(in oklab, var(--room-line) 72%, transparent);
+}
+
+.speaker dt {
+  color: var(--room-ink-soft);
+  font-size: 11px;
+}
+
+.speaker dd {
+  margin: 0;
+  color: var(--room-gold);
+  font-size: 14px;
+}
+
+.archiveSection {
+  display: grid;
+  gap: 8px;
+  --card: color-mix(in oklab, var(--room-archive) 85%, var(--room-gold));
+  --border: var(--room-archive-line);
+  --muted-foreground: var(--room-archive-ink);
+}
+
+.archiveSectionTitle {
+  margin: 0;
+  color: var(--room-archive-ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.archiveAction {
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  border-color: var(--room-gold);
+  color: var(--room-gold);
+}
+
+.stageTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2.6vw, 31px);
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.errorBox {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  place-content: center;
+  justify-items: center;
+  height: calc(100dvh - 112px);
+  min-height: 0;
+  padding: 0 24px;
+  text-align: center;
+  background:
+    radial-gradient(
+      62% 44% at 50% -6%,
+      color-mix(in oklab, var(--room-beam) 10%, transparent),
+      transparent 64%
+    ),
+    var(--room-bg);
+}
+
+.errorTitle {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 16px;
+}
+
+.errorActions {
+  display: flex;
+  gap: 12px;
+}
+
+.note {
+  margin: 0;
+  color: var(--room-ink-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+}
+
+@media (max-width: 80rem) {
+  .layout,
+  .layout[data-archive='off'],
+  .layout[data-nav='off'],
+  .layout[data-archive='off'][data-nav='off'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .archive,
+  .nav {
+    border: 0;
+    border-top: 1px solid var(--room-line);
+  }
+}
+.crumbs > div {
+  margin-left: 8px;
+}
+
+.archiveBody {
+  color: var(--room-archive-ink);
+  font-size: 14px;
+  line-height: 1.85;
+}
+@media (prefers-reduced-motion: reduce) {
+}
+
+/* ==== 苹果味：磨砂材质、8pt 节奏、44px 触控目标、弹性曲线 ==== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--room-bg);
+}
+.toggles button,
+.roomNav a,
+.crumbLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.archiveClose {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.expand,
+.archiveAction,
+.askButton {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+.archiveAction:hover,
+.expand:hover {
+  transform: translateY(-1px);
+}
+.stageEyebrow,
+.stageTitle,
+.stageHint,
+.seats,
+.floorLine {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes rays-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    filter: blur(6px);
+  }
+  50% {
+    opacity: 0.6;
+    filter: blur(9px);
+  }
+}
+@keyframes dust-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 -120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp,
+  .rays,
+  .seats,
+  .table,
+  .dog,
+  .expand,
+  .archiveAction,
+  .askButton {
+    transition: none;
+    transform: none;
+  }
+}
+@keyframes rays-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    filter: blur(4px);
+  }
+  50% {
+    opacity: 0.92;
+    filter: blur(7px);
+  }
+}
+
+/* 光束变亮后标题区让位：压一层暗底 + 提亮说明文字，保证可读 */
+.stageTitle {
+  text-shadow: 0 2px 18px color-mix(in oklab, black 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout,
+  .errorBox,
+  .stage {
+    animation: none;
+  }
+}
+
+/* ==== 整屏房间：三栏各自滚动，页面不滚（原型 calc(100dvh-120px)）==== */
+.room {
+  height: 100dvh;
+  overflow: hidden;
+}
+.layout {
+  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  height: calc(100dvh - 112px);
+  min-height: 0;
+}
+.archive,
+.nav {
+  overflow-y: auto;
+}
+.topbar {
+  flex: none;
+}
+.crumbs {
+  flex: none;
+}
+
+/* ==== 左栏排版：标题降到 22px 减少三行断行，讲述者改为头像行 ==== */
+.archiveTitle {
+  font-size: 22px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.speaker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid color-mix(in oklab, var(--room-line) 72%, transparent);
+}
+.speakerAvatar {
+  width: 46px;
+  height: 60px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px color-mix(in oklab, var(--room-shadow) 62%, transparent));
+}
+.speakerText {
+  display: grid;
+  gap: 2px;
+}
+.speakerText b {
+  color: var(--room-gold);
+  font-size: 14px;
+  font-weight: 500;
+}
+.speakerText span {
+  color: var(--room-ink-soft);
+  font-size: 11px;
+}
+
+.toggle {
+  border-radius: 999px;
+  color: var(--room-ink-soft);
+  transition: color var(--ease-out-spring);
+}
+
+.toggle[data-on='on'] {
+  color: var(--room-gold);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 2px;
+}
+
+/* 1280 以下的笔记本：两侧收窄，舞台优先 */
+@media (max-width: 1200px) {
+  .layout {
+    grid-template-columns: 264px minmax(0, 1fr) 288px;
+  }
+
+  .layout[data-archive='off'] {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+
+  .layout[data-nav='off'] {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+}
+
+/* 讲述者整块可点：点了进这个观点自己那一层 */
+.speakerLink {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background var(--ease-out-spring);
+}
+
+.speakerLink:hover {
+  background: color-mix(in oklab, var(--room-line) 26%, transparent);
+}
+
+.speakerLink:hover b {
+  color: var(--room-gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.speakerLink:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 2px;
+}
+
+.errorHint {
+  max-width: 440px;
+  margin: 0;
+  color: color-mix(in oklab, var(--room-ink-soft) 92%, transparent);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.errorTitle {
+  margin: 0;
+  color: var(--room-gold);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+
+.errorActions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* 窄屏：左右两栏改成盖在舞台上的抽屉，舞台自己占满整行 */
+@media (max-width: 1024px) {
+  .layout,
+  .layout[data-archive='off'],
+  .layout[data-nav='off'],
+  .layout[data-archive='off'][data-nav='off'] {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .archive,
+  .navDrawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(320px, 84vw);
+    background: var(--room-panel);
+    box-shadow: 0 0 48px color-mix(in oklab, var(--room-shadow) 72%, transparent);
+  }
+
+  .archive {
+    left: 0;
+    background: var(--room-archive);
+    border-right: 1px solid var(--room-archive-line);
+  }
+
+  .navDrawer {
+    right: 0;
+    border-left: 1px solid var(--room-line);
+  }
+
+  .stage {
+    grid-row: 1;
+  }
+}
+
+/* 窄屏抽屉的遮罩：点一下就收起，视觉上把舞台压暗 */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  padding: 0;
+  cursor: default;
+  background: color-mix(in oklab, var(--room-shadow) 58%, transparent);
+  border: 0;
+  animation: scrim-in 180ms ease both;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim {
+    animation: none;
+  }
+}
+
+.steps {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 1180px) {
+  .steps {
+    display: none;
+  }
+}
+
+/* 左栏两个功能：查看观点 / 看山对话 */
+.archiveTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 3px 30px 3px 3px;
+  margin-top: 4px;
+  background: color-mix(in oklab, var(--room-archive-line) 24%, var(--room-archive));
+  border: 1px solid color-mix(in oklab, var(--room-line) 76%, transparent);
+  border-radius: 8px;
+}
+
+.archiveTabs button {
+  padding: 7px 4px;
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--room-ink-soft) 92%, transparent);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  transition:
+    color var(--ease-out-spring),
+    background var(--ease-out-spring);
+}
+
+.archiveTabs button[data-active='true'] {
+  color: var(--room-shadow);
+  background: var(--room-gold);
+}
+
+.archiveTabs button:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 1px;
+}
+
+/* 面包屑与返回：键盘焦点也要看得见 */
+.back:focus-visible,
+.crumbLink:focus-visible,
+.crumbUp:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* 桌面保留图标，窄屏加短标签。 */
+.panelToggle {
+  position: absolute;
+  bottom: 20px;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--room-ink-soft);
+  cursor: pointer;
+  background: color-mix(in oklab, var(--room-panel-2) 76%, transparent);
+  border: 1px solid color-mix(in oklab, var(--room-line) 92%, transparent);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  transition:
+    color var(--ease-out-spring),
+    border-color var(--ease-out-spring),
+    opacity var(--ease-out-spring);
+}
+
+.panelToggle[data-side='left'] {
+  left: 20px;
+}
+
+.panelToggle[data-side='right'] {
+  right: 20px;
+}
+
+/* 面板收起时图标略淡，打开时金色 */
+.panelToggle[data-on='off'] {
+  opacity: 0.62;
+}
+
+.panelToggle[data-on='on'] {
+  color: var(--room-gold);
+  border-color: color-mix(in oklab, var(--room-gold) 46%, transparent);
+}
+
+.panelToggle:hover {
+  color: var(--room-gold);
+  opacity: 1;
+  border-color: var(--room-gold);
+}
+
+.panelToggle:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 3px;
+}
+
+.panelToggleLabel {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .panelToggle {
+    bottom: 16px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    width: auto;
+    min-width: 44px;
+    padding-inline: 12px;
+    background: var(--room-panel-2);
+  }
+
+  .panelToggle[data-on='off'] {
+    opacity: 1;
+  }
+
+  .panelToggleLabel {
+    display: inline;
+    font-size: 12px;
+  }
+
+  .panelToggle[data-side='left'] {
+    left: 16px;
+  }
+
+  .panelToggle[data-side='right'] {
+    right: 16px;
+  }
+}
+
+.archiveSeats {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archiveSeats button {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  color: var(--room-archive-ink);
+  white-space: normal;
+  text-align: left;
+  border: 1px solid var(--room-archive-line);
+  border-radius: 4px;
+}
+
+.archiveSeats button:hover {
+  background: var(--room-selected);
+  border-color: var(--room-gold);
+}
+
+.archiveSeats strong {
+  font-weight: 600;
+  color: var(--room-gold-soft);
+}
+
+.archiveSeats span {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.archiveTabs button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}

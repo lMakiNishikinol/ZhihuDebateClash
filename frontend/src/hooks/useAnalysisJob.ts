@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { ApiError, isCancelledError } from '@/api/errors'
 import { createAnalysisJob, getAnalysisJob } from '@/api/roundtable/roundtableApi'
@@ -174,5 +174,6 @@ export function useAnalysisJob(callbacks: UseAnalysisJobCallbacks = {}): UseAnal
     }
   }, [])
 
-  return { submit, cancel }
+  // 返回稳定的对象：调用方常把它放进 effect 依赖，每次渲染换新引用会引发重复订阅。
+  return useMemo(() => ({ submit, cancel }), [submit, cancel])
 }

@@ -1,0 +1,29 @@
+.banner {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 0.9);
+  background: var(--muted);
+}
+
+.title {
+  margin: 0 0 0.375rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.item::marker {
+  color: var(--muted-foreground);
+}

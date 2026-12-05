@@ -1,0 +1,161 @@
+/* 分析进行中：占据整个舞台区域，居中，呼吸感优先，不堆字。 */
+
+.panel {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  place-content: center;
+  justify-items: center;
+  height: calc(100dvh - 112px);
+  min-height: 0;
+  padding: 0 24px;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(
+      62% 44% at 50% -6%,
+      color-mix(in oklab, var(--room-beam) 13%, transparent),
+      transparent 64%
+    ),
+    var(--room-bg);
+}
+
+.panel > * {
+  max-width: 560px;
+}
+
+.orbit {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  margin: 12px 0 4px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklab, var(--room-line) 88%, transparent);
+  border-radius: 50%;
+  animation: spin 9s linear infinite;
+}
+
+.ring[data-ring='1'] {
+  inset: 9px;
+  border-color: color-mix(in oklab, var(--room-gold) 62%, transparent);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  animation-duration: 5.5s;
+}
+
+.ring[data-ring='2'] {
+  border-color: color-mix(in oklab, var(--room-ink-soft) 46%, transparent);
+  border-left-color: transparent;
+  animation-direction: reverse;
+}
+
+.dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--room-gold);
+  border-radius: 50%;
+}
+
+.dot[data-dot='1'] {
+  top: 5px;
+  left: 50%;
+}
+
+.dot[data-dot='2'] {
+  right: 10px;
+  bottom: 13px;
+  background: color-mix(in oklab, var(--room-ink-soft) 70%, transparent);
+}
+
+.core {
+  position: absolute;
+  inset: 44%;
+  background: color-mix(in oklab, var(--room-gold) 78%, transparent);
+  border-radius: 50%;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2.6vw, 31px);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--room-ink);
+}
+
+.query {
+  margin: 6px 0 0;
+  padding: 2px 0 2px 14px;
+  color: color-mix(in oklab, var(--room-ink) 86%, transparent);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.7;
+  text-align: left;
+  border-left: 1px solid color-mix(in oklab, var(--room-gold) 46%, transparent);
+}
+
+.track {
+  position: relative;
+  width: min(100%, 380px);
+  height: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--room-line) 92%, transparent);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--room-gold);
+  transition: width 400ms ease;
+}
+
+.track[data-indeterminate='true'] .bar {
+  width: 32%;
+  animation: slide 1.8s ease-in-out infinite;
+}
+
+.meta {
+  margin: 0;
+  color: color-mix(in oklab, var(--room-ink-soft) 92%, transparent);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .track[data-indeterminate='true'] .bar {
+    animation: none;
+  }
+
+  .track[data-indeterminate='true'] .bar {
+    width: 100%;
+    opacity: 0.4;
+  }
+
+  .bar {
+    transition: none;
+  }
+}
