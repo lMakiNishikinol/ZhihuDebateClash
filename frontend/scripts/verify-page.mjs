@@ -11,7 +11,7 @@
  * 可用环境变量：
  * - `VERIFY_BASE_URL`  复用已在跑的服务器，不再自己起 vite。
  * - `VERIFY_PORT`      自起服务的端口，默认 5183。
- * - `VERIFY_ROUTES`    逗号分隔的路由，默认 `/`。
+ * - `VERIFY_ROUTES`    逗号分隔的路由；不传时跑五条标准路由（大厅 / 提问 / 第 1 层 / 第 2 层 / 404）。
  * - `VERIFY_TIMEOUT_MS` 等待单个路由就绪的上限，默认 30000。
  * - `VERIFY_SETTLE_MS`  页面加载后额外等待的时间，默认 1200；验证分析结果页时可调大。
  *
@@ -28,10 +28,22 @@ const FRONTEND_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 
 const PORT = process.env.VERIFY_PORT || '5183'
 const BASE_URL = process.env.VERIFY_BASE_URL || `http://127.0.0.1:${PORT}`
-const ROUTES = (process.env.VERIFY_ROUTES || '/')
-  .split(',')
-  .map((route) => route.trim())
-  .filter(Boolean)
+/** mock 模式下任意 query 都能出结果，这里用演示议题当默认值 */
+const DEMO_QUESTION = '年轻人第一份工作应该选稳定的还是有机会的'
+const DEFAULT_ROUTES = [
+  '/',
+  '/ask',
+  `/topic/${encodeURIComponent(DEMO_QUESTION)}`,
+  `/topic/${encodeURIComponent(DEMO_QUESTION)}/v1`,
+  '/definitely-not-a-route',
+]
+const ROUTES = (() => {
+  const fromEnv = (process.env.VERIFY_ROUTES || '')
+    .split(',')
+    .map((route) => route.trim())
+    .filter(Boolean)
+  return fromEnv.length > 0 ? fromEnv : DEFAULT_ROUTES
+})()
 const ROUTE_TIMEOUT_MS = Number(process.env.VERIFY_TIMEOUT_MS || 30000)
 /** 页面加载后额外等待多久再断言/截图，给首屏请求与轮询留时间。 */
 const SETTLE_MS = Number(process.env.VERIFY_SETTLE_MS || 1200)

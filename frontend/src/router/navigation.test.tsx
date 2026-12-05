@@ -144,7 +144,7 @@ describe('圆桌递进路由', () => {
     expect(sectors.length).toBeGreaterThan(0)
     fireEvent.click(sectors[0]!)
 
-    expect(await screen.findByText('第 2 层 / 子观点')).toBeTruthy()
+    expect(await screen.findByText(/第 2 层 · .+ 的子观点/)).toBeTruthy()
     expect(decodeURIComponent(router.state.location.pathname)).toBe(`/topic/${QUERY}/v1`)
     // 左栏跟着换成这一层的观点
     expect(screen.getByRole('complementary', { name: '观点档案' })).toBeTruthy()
@@ -167,7 +167,7 @@ describe('圆桌递进路由', () => {
   it('第 2 层换入子观点，并能退回主观点', async () => {
     renderAt(`/topic/${encodeURIComponent(QUERY)}/v1`)
 
-    expect(await screen.findByText('第 2 层 / 子观点')).toBeTruthy()
+    expect(await screen.findByText(/第 2 层 · .+ 的子观点/)).toBeTruthy()
     expect(screen.getByRole('link', { name: '← 回到主观点' })).toBeTruthy()
   })
 

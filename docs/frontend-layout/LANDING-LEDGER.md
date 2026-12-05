@@ -71,7 +71,7 @@ npm run check          # tsc --noEmit + eslint --max-warnings 0 + prettier --che
 npm test               # 47 项（6 个文件）
 npm run build          # entry gzip 98KB / RoomPage 11KB
 npm run check:bundle   # PASS（看山素材 6 个 980KB）
-npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v）
+npm run verify:page    # 默认五条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v、404）
 npm run smoke:interactions  # 交互冒烟：换层 / 两 tab / 罗盘直达 / 窄屏抽屉（需先起服务）
 ```
 

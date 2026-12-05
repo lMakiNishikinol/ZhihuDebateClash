@@ -28,7 +28,7 @@ await page.waitForTimeout(2600)
 await page.locator('a:text-matches("展开 \\\\d+ 个子观点")').first().click()
 await page.waitForTimeout(1200)
 ok('展开子观点进第 2 层', path(page.url()) === `${room}/v1`, path(page.url()))
-ok('第 2 层显示子观点标签', (await page.getByText('第 2 层 / 子观点').count()) > 0)
+ok('第 2 层显示子观点标签', (await page.getByText(/第 2 层 · .+ 的子观点/).count()) > 0)
 
 await page.locator('a:text-matches("上一层")').first().click()
 await page.waitForTimeout(1200)

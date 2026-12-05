@@ -236,7 +236,7 @@ export function RoomPage() {
               ) : (
                 <>
                   <p className={styles.archiveLayer}>
-                    第 {depth} 层 / {focus ? '子观点' : '主观点'}
+                    {focus ? `第 ${depth} 层 · ${focus.label} 的子观点` : `第 ${depth} 层 / 主观点`}
                   </p>
                   <h2 className={styles.archiveTitle}>{archiveViewpoint.headline}</h2>
                   <p className={styles.archiveBody}>{archiveViewpoint.summary}</p>
