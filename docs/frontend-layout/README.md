@@ -47,6 +47,10 @@ node scripts/shot-prototype.mjs ..\docs\frontend-layout\pmp-prototype.html ..\do
 node scripts/extract-prototype.mjs ..\docs\frontend-layout\pmp-prototype.html ..\docs\frontend-layout\proto-src
 ```
 
+## 落地状态与验证口径
+
+每一条「做了什么 / 有意不做什么 / 还差什么」都记在 [LANDING-LEDGER.md](./LANDING-LEDGER.md)，
+含最后一次 `check` / `test` / `build` / `check:bundle` / `verify:page` 的实际数字。
 ## 完工检查
 
 ```powershell

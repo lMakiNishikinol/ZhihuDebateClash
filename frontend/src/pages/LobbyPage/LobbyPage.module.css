@@ -149,13 +149,13 @@
   background:
     repeating-linear-gradient(
       45deg,
-      transparent 0 27px,
-      color-mix(in oklab, var(--hall-gold) 7%, transparent) 27px 28px
+      transparent 0 17px,
+      color-mix(in oklab, var(--hall-gold) 5%, transparent) 17px 18px
     ),
     repeating-linear-gradient(
       -45deg,
-      transparent 0 27px,
-      color-mix(in oklab, var(--hall-gold) 7%, transparent) 27px 28px
+      transparent 0 17px,
+      color-mix(in oklab, var(--hall-gold) 5%, transparent) 17px 18px
     ),
     linear-gradient(
       90deg,
@@ -247,7 +247,10 @@
 }
 
 .row {
+  /* 长廊很长，一屏外的桌子（连看山动画）先别画，滚到再解码 */
   display: grid;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 372px;
   grid-template-columns: minmax(0, 1fr) 246px minmax(0, 1fr);
   align-items: center;
   min-height: 372px;
@@ -310,13 +313,24 @@
   height: 248px;
   margin-top: 14px;
   border-radius: 50%;
-  background: radial-gradient(
-    54% 52% at 44% 34%,
-    color-mix(in oklab, var(--room-table) 58%, var(--hall-gold)) 0%,
-    color-mix(in oklab, var(--room-table) 88%, var(--hall-gold)) 34%,
-    var(--room-table) 62%,
-    color-mix(in oklab, var(--room-table) 58%, var(--hall-wall-deep)) 100%
-  );
+  background:
+    radial-gradient(
+      38% 34% at 42% 28%,
+      color-mix(in oklab, var(--hall-gold) 15%, transparent),
+      transparent 72%
+    ),
+    repeating-radial-gradient(
+      50% 50% at 44% 34%,
+      color-mix(in oklab, var(--hall-gold) 5%, transparent) 0 1px,
+      transparent 1px 13px
+    ),
+    radial-gradient(
+      54% 52% at 44% 34%,
+      color-mix(in oklab, var(--room-table) 58%, var(--hall-gold)) 0%,
+      color-mix(in oklab, var(--room-table) 88%, var(--hall-gold)) 34%,
+      var(--room-table) 62%,
+      color-mix(in oklab, var(--room-table) 58%, var(--hall-wall-deep)) 100%
+    );
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, var(--hall-gold) 30%, transparent),
     inset 0 0 0 1px color-mix(in oklab, var(--hall-gold) 34%, transparent),

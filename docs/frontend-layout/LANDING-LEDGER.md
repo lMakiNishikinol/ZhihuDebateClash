@@ -1,0 +1,64 @@
+# 前端落地台账
+
+> 按**代码事实**整理，每一条都能在仓库里指到文件；不写没落地的东西。
+> 分支 `feat/roundtable-ui`，最后一次全量验证见文末。
+
+## 一、已实现
+
+| 范围 | 落点 | 说明 |
+| --- | --- | --- |
+| 长廊大厅 | `src/pages/LobbyPage/` | 地砖格 + 壁灯 + 红毯；一议题一桌，桌子左右交替；顶端空桌 `TABLE 00` 指向 `/ask`；右上常驻提问入口 |
+| 提问页 | `src/pages/AskPage/` | 空桌意象（俯视桌面 + 虚线空位）；输入非空才是链接；`?q=` 预填；候选议题直接进桌 |
+| 圆桌房间 | `src/pages/RoomPage/` | 三栏（档案 / 舞台 / 导航），整屏无滚动；面包屑按层级给「↑ 上一层 / 大厅」 |
+| 舞台场景 | `src/components/StageScene/` | 吊灯锥光 + 丁达尔条纹 + 浮尘 + 暗角四层；圆桌只露前景上弧；看山围桌、接地阴影；指针视差只写 `--px/--py` |
+| 讨论导航 | `src/components/DiscussionNav/` | 递归多环罗盘（`wedge()` 环半径 28/54 步进）+ 72 格刻度表盘 + 子观点树 + 当前桌观点列表 |
+| 层级推进 | `src/hooks/useRoomAnalysis.ts` | `/topic/:q` → `/topic/:q/:viewpointId` 两层；换层时座位整桌重排并播一次动画；分析结果按 `topic.query` 校验，不串题 |
+| 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 左栏讲述者、右栏「当前桌的观点」每一条都是链接，直达该观点那一层；罗盘点色块 = 选中 + 展开左栏 |
+| 提问入口 | `RoomPage.tsx` | 左栏底部「就这个话题再问一句」→ `/ask?q=<当前议题>`，预填可改 |
+| 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
+| 数据可信 | `src/components/SourceList/` `DataSourceBadge` `WarningBanner` | 来源列表可回溯到 url；Mock / 预制标 `Mock 来源`；AI 归纳提示走接口 `warnings` |
+| 依据层数 | `src/utils/evidence.ts` | `≥2 绿 / 1 金 / 0 灰`，只表达「依据充分度」，不叫可信度、不当正确率 |
+| 窄屏 | 三个页面 CSS | ≤1200 侧栏 264/288、舞台字号与看山一起收；1024×768 / 1280×800 横向溢出均为 0 |
+| 动效降级 | `globals.css` + 各 module | 全局 `prefers-reduced-motion` 兜底；浮尘、换层、缩放位移逐处关闭 |
+| 长页面性能 | `LobbyPage.module.css` | 桌子行 `content-visibility: auto` + `contain-intrinsic-size`，一屏外的看山动画不解码 |
+
+## 二、有意不做（以及为什么）
+
+| 项 | 原型/评审怎么说 | 为什么不做 |
+| --- | --- | --- |
+| 罗盘三色 = 支持/反驳/待核实 | `03-room.png` 的图例 | 后端只返回观点与来源，没有「关系」与「极性」。改用依据层数上色，图例同步改口径——不做假关系 |
+| 座位名标正反方 | 原型写「应该考研（正方）」 | 同上，极性无数据来源 |
+| 理由卡片打分 | 原型右下角是分数 | 没有打分数据，换成「依据充分度」，并写明不是正确率 |
+| 「对理由的回应」虚线 | 原型画了 | 不返回反驳关系，不画 |
+| 页脚声明 | 原型没有页脚 | 完工检查要求页面有 `footer` 元素，保留零高度 `<footer aria-hidden>`，界面不显示文字 |
+| 子观点独立路由 | 原型第 3 层 | 后端 `subViewpoints` 是归属关系、不是议题，做成路由会造出不存在的层级；子观点用座位表达 |
+| 同页旋转换层 | 原型是椭圆旋出旋入 | 需要把层级状态从 route 挪进页面，改动面大；当前用「座位整桌重排 + 一次进入动画」近似 |
+
+## 三、已知未完成
+
+1. **<1024 宽度**没有专门布局（只验到 1024×768）。
+2. 单只看山的**原地对话**没有做，只有「去提问页再问一句」。
+3. `DiscussionNav` 的子观点树仍是「选中」语义，子节点没有链接（没有对应路由）。
+4. 舞台气泡长文本目前整段展开，极长文本（>80 字）会把座位顶得很高，没有折叠交互。
+
+## 四、验证口径（最后一次全量）
+
+```bash
+cd Zhihu_hackathon/frontend
+npm run check          # tsc --noEmit + eslint --max-warnings 0 + prettier --check
+npm test               # 44 项（6 个文件）
+npm run build          # entry gzip 98KB / RoomPage 10KB
+npm run check:bundle   # PASS（看山素材 6 个 980KB）
+npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v）
+```
+
+- 截图：`frontend/artifacts/page-checks/<时间戳>/`
+- 真接口联调：后端 `MOCK_MODE=true` 起在 8787，前端 `VITE_USE_MOCK_API=false` 跑 `/` 与 `/topic/...` 均 PASS
+- 响应式：1024×768、1280×800 三页横向溢出 0（`overflow` 实测）
+- 事实口径：`MOCK_MODE=true` 的运行会用 `Mock 来源` 标注；联调时后端返回什么就渲染什么，不补假数据
+
+## 五、一句话交接
+
+三页都在 `src/pages/` 下，舞台在 `src/components/StageScene/`，导航在 `src/components/DiscussionNav/`，
+颜色只走 `globals.css` 的 `--hall-*` / `--room-*` / `--evidence-*`，接口在 `src/api/roundtable/`。
+改完页面记得 `npm run verify:page`——没有截图与元素断言就不算改完。
