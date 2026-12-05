@@ -142,3 +142,25 @@ npm run smoke:interactions  # 交互冒烟：换层 / 两 tab / 罗盘直达 / �
 - 房间页 DOM 228 个节点，其中罗盘 72 根刻度线是纯 SVG `<line>`，不参与布局计算以外的开销。
 - 页面之间是路由级 `React.lazy` 分包：`LobbyPage` / `AskPage` / `RoomPage` 各自 2–10KB（gzip）。
 
+
+
+## 八、最终快照（2026-12-05 14:09）
+
+| 项 | 值 |
+| --- | --- |
+| 分支 | `feat/roundtable-ui`，HEAD `ed61ac2`，已推送，0 落后 main |
+| PR | [#2](https://github.com/lMakiNishikinol/ZhihuHackathon/pull/2)，mergeable |
+| `npm run check` | PASS（tsc + eslint 0 warning + prettier） |
+| `npm test` | 47 项 / 6 个文件 |
+| `npm run build` | 通过（entry gzip 99KB，RoomPage 13KB，LobbyPage 4KB） |
+| `npm run check:bundle` | PASS（看山素材 6 个 980KB） |
+| `npm run verify:page` | PASS（默认五条路由：大厅 / 提问 / 第 1 层 / 第 2 层 / 404） |
+| `npm run smoke:interactions` | PASS（十项交互断言） |
+| `npm run audit:a11y` | PASS（七处动画 reduce 下全停；对比度最低 6.25:1） |
+| 真接口联调 | 后端 `MOCK_MODE=true` + 前端 `VITE_USE_MOCK_API=false`：`/` 与 `/topic/...` 均 PASS（截图 `2026-12-05T06-08-48-819Z`） |
+
+剩下的三件事（都不影响现场演示）：
+
+1. 看山对话的回复要等后端 `/chat` 端点，前端已就绪（`useKanshanChat.send` 补一条 `role: 'kanshan'` 即可）
+2. 同页椭圆旋转换层未做，当前是「座位整桌重排 + 一次进入动画」
+3. 后端整体不可用时大厅给可重试卡片，没有内置本地备用议题
