@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { isRouteErrorResponse, NavLink, useLocation, useRouteError } from 'react-router'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import styles from './ErrorPage.module.css'
 
 /**
@@ -11,6 +12,7 @@ export function ErrorPage() {
   const { key } = useLocation()
   const heading = useRef<HTMLHeadingElement>(null)
   const status = isRouteErrorResponse(error) ? error.status : 500
+  useDocumentTitle(status === 404 ? '页面未找到' : '页面加载失败')
   const isNotFound = status === 404
 
   useEffect(() => {

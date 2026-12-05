@@ -969,3 +969,20 @@
   outline-offset: 3px;
   border-radius: 6px;
 }
+
+/* 悬停/聚焦时提示尾巴上多一个箭头，暗示可点 */
+.tableHint::after {
+  display: inline-block;
+  margin-left: 6px;
+  content: '↗';
+  opacity: 0.45;
+  transition:
+    transform var(--ease-out-spring),
+    opacity var(--ease-out-spring);
+}
+
+.block:hover .tableHint::after,
+.block:focus-visible .tableHint::after {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
