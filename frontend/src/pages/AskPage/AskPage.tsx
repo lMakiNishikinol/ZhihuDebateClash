@@ -98,6 +98,7 @@ export function AskPage() {
           <Button asChild className={styles.submit} aria-disabled={target === null}>
             <NavLink
               ref={submitLink}
+              viewTransition
               to={target ?? '/ask'}
               aria-disabled={target === null}
               onClick={(event) => {

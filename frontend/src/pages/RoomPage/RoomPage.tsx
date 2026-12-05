@@ -94,7 +94,7 @@ export function RoomPage() {
   return (
     <div className={styles.room}>
       <header className={styles.topbar}>
-        <NavLink className={styles.back} to="/">
+        <NavLink className={styles.back} to="/" viewTransition>
           ← 大厅
         </NavLink>
         <nav className={styles.roomNav} aria-label="主导航">

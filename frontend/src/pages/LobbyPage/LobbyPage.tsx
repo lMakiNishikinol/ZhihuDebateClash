@@ -86,7 +86,7 @@ export function LobbyPage() {
         <ol className={styles.rows}>
           {/* 长廊顶端的第一张桌：空桌，点进去提问 */}
           <li className={styles.row} data-side="left">
-            <NavLink className={styles.block} to="/ask">
+            <NavLink className={styles.block} to="/ask" viewTransition>
               <span className={styles.tableMeta}>TABLE 00 / 提问</span>
               <span className={styles.tableTitle}>说说你想问的</span>
               <span className={styles.tableHint}>空桌 · 等你落座 ↗</span>
@@ -122,6 +122,7 @@ export function LobbyPage() {
               <NavLink
                 className={styles.block}
                 to={`/topic/${encodeURIComponent(item.title)}`}
+                viewTransition
                 aria-label={`进入圆桌：${item.title}`}
               >
                 <span className={styles.tableMeta}>TABLE {String(index + 1).padStart(2, '0')}</span>
