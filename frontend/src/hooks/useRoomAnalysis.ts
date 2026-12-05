@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ViewpointView } from '@/utils/roundtableViewModel'
 import { useTopicAnalysis, useTopicStore } from '@/stores/topic/useTopicStore'
 import { toErrorCopy, toPageState } from '@/utils/topicPageState'
@@ -42,7 +42,7 @@ export function useRoomAnalysis(query: string, viewpointId: string | undefined) 
 
   const page = toPageState({
     status,
-    hasResult: Boolean(result),
+    hasResult: Boolean(result) && result?.topic.query === query,
     error,
     isLoadingRecommendations: false,
   })

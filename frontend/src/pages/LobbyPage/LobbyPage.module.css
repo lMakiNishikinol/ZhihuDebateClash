@@ -1,4 +1,4 @@
-﻿.hall {
+.hall {
   overflow-x: clip;
   min-height: 100dvh;
   background:
@@ -254,5 +254,160 @@
   .tableDisc {
     width: 200px;
     height: 200px;
+  }
+}
+
+/* ==== 顶栏：品牌 + 搜索（提问入口）==== */
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  text-decoration: none;
+}
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--hall-line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--hall-panel) 70%, transparent);
+  color: var(--hall-ink-soft);
+  font-size: 13px;
+  text-decoration: none;
+  transition:
+    border-color 200ms var(--ease-out-spring),
+    color 200ms ease;
+}
+.search:hover {
+  border-color: var(--hall-gold);
+  color: var(--hall-gold);
+}
+.search:focus-visible {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 2px;
+}
+
+/* ==== 空桌：长廊顶端的第一张桌，点进去提问 ==== */
+.askTable {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: min(560px, 100%);
+  margin: 0 auto 56px;
+  padding-top: 96px;
+  text-decoration: none;
+  color: var(--hall-ink);
+}
+.askDogs {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  gap: 40px;
+  transform: translateX(-50%);
+}
+.askDogs img {
+  width: 84px;
+  height: auto;
+  filter: drop-shadow(0 10px 14px color-mix(in oklab, black 55%, transparent));
+}
+.askSurface {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 56px 24px 28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    color-mix(in oklab, var(--room-table) 55%, var(--hall-panel)),
+    var(--hall-panel) 74%
+  );
+  box-shadow:
+    inset 0 10px 24px color-mix(in oklab, black 45%, transparent),
+    0 22px 40px color-mix(in oklab, black 50%, transparent);
+  transition:
+    transform 420ms var(--ease-out-spring),
+    box-shadow 420ms var(--ease-out-spring);
+}
+.askTable:hover .askSurface,
+.askTable:focus-visible .askSurface {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    inset 0 10px 24px color-mix(in oklab, black 45%, transparent),
+    0 30px 54px color-mix(in oklab, black 60%, transparent);
+}
+.askLabel {
+  color: var(--hall-gold);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+}
+.askTitle {
+  font-family: var(--font-serif);
+  font-size: 26px;
+}
+
+/* ==== 桌卡：三只看山围桌 ==== */
+.tableStage {
+  position: relative;
+  display: block;
+  width: 320px;
+  height: 220px;
+}
+.tableDog {
+  position: absolute;
+  bottom: 34px;
+  width: 96px;
+  height: auto;
+  filter: drop-shadow(0 8px 12px color-mix(in oklab, black 55%, transparent));
+}
+.tableDog[data-seat='l'] {
+  left: 18px;
+}
+.tableDog[data-seat='c'] {
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+}
+.tableDog[data-seat='r'] {
+  right: 18px;
+}
+.tableTop {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 300px;
+  height: 96px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    120% 120% at 50% 10%,
+    color-mix(in oklab, var(--room-table) 88%, transparent),
+    var(--hall-panel) 78%
+  );
+  box-shadow:
+    inset 0 8px 18px color-mix(in oklab, black 45%, transparent),
+    0 16px 28px color-mix(in oklab, black 50%, transparent);
+}
+.tableLink:hover .tableStage,
+.tableLink:focus-visible .tableStage {
+  transform: scale(1.03);
+}
+.tableStage {
+  transition: transform 420ms var(--ease-out-spring);
+}
+.tableEnter {
+  color: var(--hall-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .askSurface,
+  .tableStage,
+  .search {
+    transition: none;
   }
 }

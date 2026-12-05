@@ -1,4 +1,4 @@
-﻿import { memo } from 'react'
+import { memo } from 'react'
 import { NavLink } from 'react-router'
 import { KANSHAN_GIFS } from '@/constants/app'
 import { evidenceOf } from '@/components/Compass/evidence'
@@ -39,7 +39,6 @@ export const StageScene = memo(function StageScene({
   seats,
   basePath,
   focusId,
-  depth,
   onOpenArchive,
 }: StageSceneProps) {
   return (
@@ -57,7 +56,7 @@ export const StageScene = memo(function StageScene({
       <span className={styles.vignette} aria-hidden="true" />
 
       <p className={styles.stageEyebrow}>
-        这一桌正在讨论 · 第 {depth} 层
+        这一桌正在讨论
         {onOpenArchive ? (
           <button type="button" className={styles.inlineAction} onClick={onOpenArchive}>
             展开档案
@@ -67,15 +66,11 @@ export const StageScene = memo(function StageScene({
       <h1 className={styles.stageTitle} id="stage-title">
         {query}
       </h1>
-      <p className={styles.stageHint}>点击看山了解观点；有子观点时可以展开继续向下探索。</p>
 
       <ul className={styles.seats} data-count={Math.min(seats.length, 6)}>
         {seats.slice(0, 6).map((seat, index) => (
           <li className={styles.seat} key={seat.id}>
             <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
-              <span className={styles.bubbleTag}>
-                {focusId ? '这个观点下的说法' : '这一桌的主观点'}
-              </span>
               {seat.bubble}
             </p>
             <NavLink
@@ -96,7 +91,7 @@ export const StageScene = memo(function StageScene({
             </NavLink>
             {seat.childCount > 0 ? (
               <NavLink className={styles.expand} to={`${basePath}/${seat.id}`}>
-                展开 {seat.childCount} 个子观点 ↓
+                展开 {seat.childCount} 个子观点
               </NavLink>
             ) : null}
           </li>

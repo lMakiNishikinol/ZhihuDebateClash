@@ -1,4 +1,4 @@
-﻿import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@/hooks/useTheme'
@@ -100,9 +100,7 @@ describe('圆桌递进路由', () => {
 
     renderAt('/')
 
-    expect(
-      await screen.findByText(/接口暂时没有返回议题/, undefined, { timeout: 3000 }),
-    ).toBeTruthy()
+    expect(await screen.findByText(/没有取到议题/, undefined, { timeout: 3000 })).toBeTruthy()
   })
 
   it('提问页可以直接提交一个问题', async () => {

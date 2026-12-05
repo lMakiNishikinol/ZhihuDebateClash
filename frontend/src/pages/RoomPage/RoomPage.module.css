@@ -1055,3 +1055,73 @@
   color: color-mix(in oklab, var(--room-ink) 78%, transparent);
   text-shadow: 0 1px 6px color-mix(in oklab, black 65%, transparent);
 }
+
+/* ==== 角色坐在桌后：桌面压在前面，只看得到上半身 ==== */
+.seats {
+  z-index: 2;
+}
+.table {
+  bottom: 130px;
+  z-index: 3;
+  height: 220px;
+}
+.floor {
+  z-index: 1;
+}
+.floorLine {
+  z-index: 4;
+}
+
+/* ==== 进门推镜：从俯视滑到桌前（点击大厅桌子后的过渡）==== */
+.layout,
+.errorBox,
+[data-room] {
+  animation: dolly-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dolly-in {
+  from {
+    transform: perspective(1600px) translateY(46px) scale(1.14) rotateX(6deg);
+    filter: blur(6px);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(1600px) translateY(0) scale(1) rotateX(0);
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+.stage {
+  animation: light-up 900ms cubic-bezier(0.22, 1, 0.36, 1) both 120ms;
+}
+@keyframes light-up {
+  from {
+    filter: brightness(0.4);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+
+/* 罗盘扇区可点 */
+.compassSlice {
+  cursor: pointer;
+  transition:
+    opacity 200ms ease,
+    stroke-width 200ms ease;
+}
+.compassSlice:hover {
+  opacity: 0.92;
+}
+.compassSlice:focus-visible {
+  outline: none;
+  stroke: var(--room-gold-soft);
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout,
+  .errorBox,
+  .stage {
+    animation: none;
+  }
+}

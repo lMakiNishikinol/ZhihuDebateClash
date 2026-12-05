@@ -1,10 +1,10 @@
-﻿import { NavLink, useParams } from 'react-router'
+import { useState } from 'react'
+import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { Compass } from '@/components/Compass/Compass'
 import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
-import { WarningBanner } from '@/components/WarningBanner/WarningBanner'
 import { Button } from '@/components/ui/Button/Button'
 import { APP_NAME } from '@/constants/app'
 import { usePointerParallax } from '@/hooks/usePointerParallax'
@@ -34,6 +34,7 @@ export function RoomPage() {
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
     useRoomAnalysis(query, viewpointId)
   const seats = useRoomSeats(focus, view?.viewpoints)
+  const [picked, setPicked] = useState<string | null>(null)
 
   const panels = useRoomPanels()
   const parallax = usePointerParallax()
@@ -174,7 +175,6 @@ export function RoomPage() {
                   </p>
                 </div>
               ) : null}
-              <p className={styles.archiveNote}>对话为演示，未接入模型。</p>
             </aside>
           ) : null}
 
@@ -226,7 +226,7 @@ export function RoomPage() {
               </div>
 
               {panels.navTab === 'compass' ? (
-                <Compass stances={seats} />
+                <Compass stances={seats} selectedId={picked} onSelect={setPicked} />
               ) : (
                 <ul className={styles.tree}>
                   {(view.viewpoints ?? []).map((viewpoint) => (
@@ -262,8 +262,6 @@ export function RoomPage() {
           ) : null}
         </div>
       ) : null}
-
-      {mode === 'overview' && view ? <WarningBanner warnings={view.warnings} /> : null}
     </div>
   )
 }
