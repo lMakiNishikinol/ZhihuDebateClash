@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useSearchParams } from 'react-router'
+import { AppSteps } from '@/components/AppSteps/AppSteps'
 import { Button } from '@/components/ui/Button/Button'
 import { Input } from '@/components/ui/Input/Input'
 import { APP_NAME } from '@/constants/app'
@@ -42,6 +43,7 @@ export function AskPage() {
           <strong className={styles.brandName}>{APP_NAME}</strong>
           <span className={styles.brandSub}>ROUND TABLE</span>
         </NavLink>
+        <AppSteps className={styles.steps} current={1} />
         <nav className={styles.nav} aria-label="主导航">
           <NavLink className={styles.navLink} to="/">
             探索大厅

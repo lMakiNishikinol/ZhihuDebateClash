@@ -28,6 +28,8 @@ interface StageSceneProps {
   activeId?: string | null
   /** 这张桌在大厅里的序号，对应原型左上角的 TABLE NN */
   tableIndex?: number
+  /** 议题级 AI 归纳；渲染时必须自带「AI 归纳」标注 */
+  summary?: string
 }
 
 /**
@@ -48,6 +50,7 @@ export const StageScene = memo(function StageScene({
   activeId = null,
   tableIndex = 1,
   depth = 1,
+  summary,
 }: StageSceneProps) {
   return (
     <section className={styles.stage} aria-labelledby="stage-title" ref={containerRef}>
@@ -76,6 +79,12 @@ export const StageScene = memo(function StageScene({
         <h1 className={styles.stageTitle} id="stage-title">
           {query}
         </h1>
+        {summary ? (
+          <p className={styles.stageSummary}>
+            <span className={styles.stageSummaryTag}>AI 归纳</span>
+            {summary}
+          </p>
+        ) : null}
       </div>
 
       <div className={styles.stageFloor}>

@@ -620,3 +620,13 @@
     animation: none;
   }
 }
+
+.steps {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 1180px) {
+  .steps {
+    display: none;
+  }
+}

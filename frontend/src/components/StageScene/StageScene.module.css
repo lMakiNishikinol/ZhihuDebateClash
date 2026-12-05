@@ -235,6 +235,29 @@
   text-wrap: balance;
 }
 
+.stageSummary {
+  max-width: 660px;
+  margin: 14px auto 0;
+  color: color-mix(in oklab, var(--room-ink-soft) 94%, transparent);
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.stageSummaryTag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 6px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--room-gold);
+  vertical-align: 1px;
+  border: 1px solid color-mix(in oklab, var(--room-gold) 34%, transparent);
+  border-radius: 3px;
+}
+
 /* ── 桌面场景 ───────────────────────────────────────── */
 
 .stageFloor {

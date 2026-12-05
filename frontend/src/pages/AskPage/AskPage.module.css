@@ -283,3 +283,13 @@
     transition: none;
   }
 }
+
+.steps {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 900px) {
+  .steps {
+    display: none;
+  }
+}

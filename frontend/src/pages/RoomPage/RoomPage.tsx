@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
+import { AppSteps } from '@/components/AppSteps/AppSteps'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
 import { evidenceOf } from '@/utils/evidence'
 import { SourceList } from '@/components/SourceList/SourceList'
@@ -148,6 +149,7 @@ export function RoomPage() {
             <span className={styles.crumbCurrent}>{focus.label}</span>
           </>
         ) : null}
+        <AppSteps className={styles.steps} current={depth > 1 ? 3 : 2} />
         <span className={styles.layer}>第 {depth} 层</span>
       </div>
       {mode === 'loading' ? (
@@ -261,6 +263,7 @@ export function RoomPage() {
             onOpenArchive={panels.showArchive ? undefined : openArchive}
             activeId={picked ?? focus?.id ?? null}
             tableIndex={tableIndex}
+            summary={view.summary}
           />
 
           {panels.showNav ? (

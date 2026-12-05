@@ -1,0 +1,29 @@
+.steps {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: color-mix(in oklab, var(--room-ink-soft) 62%, transparent);
+  white-space: nowrap;
+  list-style: none;
+}
+
+.steps li + li::before {
+  margin-right: 12px;
+  color: color-mix(in oklab, var(--room-line) 92%, transparent);
+  content: '—';
+}
+
+.steps li[data-current='true'] {
+  color: var(--room-gold);
+}
+
+@media (max-width: 1180px) {
+  .steps {
+    display: none;
+  }
+}
