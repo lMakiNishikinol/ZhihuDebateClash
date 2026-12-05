@@ -1125,3 +1125,64 @@
     animation: none;
   }
 }
+
+/* ==== 圆桌重做：桌沿、厚度、木纹、前缘高光 ==== */
+.table {
+  bottom: 96px;
+  width: 62%;
+  max-width: 560px;
+  height: 150px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklab, var(--room-table) 60%, white 22%);
+  background:
+    repeating-linear-gradient(
+        92deg,
+        color-mix(in oklab, black 12%, transparent) 0 2px,
+        transparent 2px 9px
+      )
+      center / 100% 100%,
+    radial-gradient(
+      120% 130% at 50% 6%,
+      color-mix(in oklab, var(--room-table) 72%, white 28%),
+      var(--room-table) 52%,
+      color-mix(in oklab, var(--room-table) 62%, black) 100%
+    );
+  box-shadow:
+    inset 0 6px 16px color-mix(in oklab, black 30%, transparent),
+    inset 0 -18px 26px color-mix(in oklab, black 42%, transparent),
+    0 14px 0 color-mix(in oklab, var(--room-table) 55%, black),
+    0 34px 46px color-mix(in oklab, black 52%, transparent);
+}
+.table::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -6px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--room-table) 50%, white 40%),
+    transparent 70%
+  );
+  opacity: 0.5;
+}
+.seats {
+  margin-bottom: -72px;
+}
+.dogImg {
+  max-width: 118px;
+}
+
+/* ==== 罗盘：去掉选中后的浏览器方框 ==== */
+.sector:focus,
+.sector:focus-visible {
+  outline: none;
+  stroke: var(--room-gold-soft);
+  stroke-width: 3;
+  filter: brightness(1.18);
+}
+.compass svg :focus {
+  outline: none;
+}

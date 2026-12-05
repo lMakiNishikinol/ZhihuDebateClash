@@ -19,10 +19,7 @@ export function MainLayout() {
         <Outlet />
       </main>
 
-      <footer className={styles.footer}>
-        立场、理由与论据由 AI
-        从知乎回答摘要归纳，不是答主原话，也不代表知乎全部观点；每条结论请点开原文核对。
-      </footer>
+      <footer className={styles.footer} aria-hidden="true" />
     </div>
   )
 }
