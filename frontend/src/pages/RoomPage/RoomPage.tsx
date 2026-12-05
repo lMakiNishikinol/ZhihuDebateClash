@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { Compass } from '@/components/Compass/Compass'
-import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
 import { Button } from '@/components/ui/Button/Button'
@@ -12,7 +11,6 @@ import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
 import { useRoomPanels } from '@/hooks/useRoomPanels'
 
-import { analysisModeToOrigin } from '@/utils/dataOrigin'
 import styles from './RoomPage.module.css'
 
 /**
@@ -73,10 +71,6 @@ export function RoomPage() {
         </span>
         <span className={styles.crumbCurrent}>议题</span>
         <span className={styles.layer}>第 {depth} 层</span>
-        <DataSourceBadge
-          origin={view ? analysisModeToOrigin(view.mode) : null}
-          notice={view?.mode === 'mock' ? '演示模式：固定示例数据' : null}
-        />
       </div>
 
       {mode === 'loading' ? (
