@@ -155,6 +155,12 @@ export function LobbyPage() {
           ))}
         </ol>
 
+        <span className={styles.doorway} aria-hidden="true">
+          <span className={styles.doorArch} />
+          <span className={styles.doorSeam} />
+          <span className={styles.doorLight} />
+        </span>
+
         {isLoading && tables.length === 0 ? (
           <div className={styles.skeleton} role="status" aria-live="polite">
             <span className={styles.skeletonNote}>正在把议题摆上桌面…</span>
