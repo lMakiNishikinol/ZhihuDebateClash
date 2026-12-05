@@ -122,19 +122,19 @@ describe('圆桌递进路由', () => {
     expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
   })
 
-  it('在罗盘上点一个观点会选中它，并展开观点档案', async () => {
-    renderAt(`/topic/${encodeURIComponent(QUERY)}`)
+  it('点罗盘色块会直接换到那一层，档案跟着切', async () => {
+    const router = renderAt(`/topic/${encodeURIComponent(QUERY)}`)
     await screen.findByRole('heading', { level: 1, name: QUERY })
 
-    // 先收起左栏，确认点色块能把它带回来（点击必须有可见反馈）
-    await fireEvent.click(screen.getByRole('button', { name: '观点档案' }))
-    expect(screen.queryByRole('complementary', { name: '观点档案' })).toBeNull()
+    // 色块现在是链接语义：点了就换层，不再只是高亮
+    const sectors = screen.getAllByRole('link', { name: /，/ })
+    expect(sectors.length).toBeGreaterThan(0)
+    fireEvent.click(sectors[0]!)
 
-    const sector = screen.getAllByRole('button', { name: /，/ })[0]!
-    await fireEvent.click(sector)
-
-    expect(await screen.findByRole('complementary', { name: '观点档案' })).toBeTruthy()
-    expect(sector.getAttribute('aria-pressed')).toBe('true')
+    expect(await screen.findByText('第 2 层 / 子观点')).toBeTruthy()
+    expect(decodeURIComponent(router.state.location.pathname)).toBe(`/topic/${QUERY}/v1`)
+    // 左栏跟着换成这一层的观点
+    expect(screen.getByRole('complementary', { name: '观点档案' })).toBeTruthy()
   })
 
   it('左栏讲述者与右栏观点列表都是链接，点了能直接换观点', async () => {

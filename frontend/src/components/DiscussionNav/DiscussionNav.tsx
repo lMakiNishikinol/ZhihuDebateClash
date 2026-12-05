@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useHref, useLinkClickHandler } from 'react-router'
 import styles from './DiscussionNav.module.css'
 
 import type { EvidenceTier } from '@/utils/evidence'
@@ -93,30 +93,18 @@ export const DiscussionNav = memo(function DiscussionNav({
           <>
             <div className={styles.compass} style={{ ['--map-zoom' as string]: zoom }}>
               <svg viewBox={viewBox} role="group" aria-label="全局观点罗盘">
-                {sectors.map((sector) => {
-                  const active = sector.pathIds[sector.pathIds.length - 1] === selectedId
-                  return (
-                    <path
-                      key={sector.key}
-                      d={sector.d}
-                      data-evidence={sector.evidence}
-                      data-active={active ? 'true' : undefined}
-                      className={styles.sector}
-                      tabIndex={0}
-                      role="button"
-                      aria-pressed={active}
-                      aria-label={sector.label}
-                      onClick={() => onSelect(sector.pathIds[sector.pathIds.length - 1]!)}
-                      onKeyDown={(event) => {
-                        if (event.key !== 'Enter' && event.key !== ' ') return
-                        event.preventDefault()
-                        onSelect(sector.pathIds[sector.pathIds.length - 1]!)
-                      }}
-                    >
-                      <title>{sector.label}</title>
-                    </path>
-                  )
-                })}
+                {sectors.map((sector) => (
+                  <CompassSector
+                    key={sector.key}
+                    d={sector.d}
+                    label={sector.label}
+                    evidence={sector.evidence}
+                    active={sector.pathIds[sector.pathIds.length - 1] === selectedId}
+                    to={`${basePath}/${sector.pathIds[0]}`}
+                    targetId={sector.pathIds[0]!}
+                    onSelect={onSelect}
+                  />
+                ))}
                 {Array.from({ length: maxLevel }, (_, index) => 54 + index * 28).map((radius) => (
                   <circle
                     key={radius}
@@ -183,7 +171,7 @@ export const DiscussionNav = memo(function DiscussionNav({
                 <i data-evidence="missing" /> 待补充
               </span>
             </div>
-            <p className={styles.note}>点色块选中观点，左侧档案会跟着换。</p>
+            <p className={styles.note}>点色块直接进那一层，外环色块回到它所属的观点。</p>
           </>
         ) : (
           <div className={styles.tree}>
@@ -236,6 +224,58 @@ function tierLabel(tier: EvidenceTier): string {
   if (tier === 'strong') return '有依据'
   if (tier === 'weak') return '依据薄弱'
   return '待补充'
+}
+
+interface CompassSectorProps {
+  d: string
+  label: string
+  evidence: EvidenceTier
+  active: boolean
+  /** 目标层级地址：一级色块指向自己，二级色块指向它所属的主观点 */
+  to: string
+  targetId: string
+  onSelect: (nodeId: string) => void
+}
+
+/**
+ * 一块罗盘扇区。看着是 path，行为是链接：点击/回车都换层。
+ * 导航走 useLinkClickHandler，等价于点了一个 NavLink，但不写死 <a> 标签。
+ */
+function CompassSector({ d, label, evidence, active, to, targetId, onSelect }: CompassSectorProps) {
+  const href = useHref(to)
+  const handleClick = useLinkClickHandler(to)
+
+  const activate = (event: React.MouseEvent<SVGPathElement>) => {
+    onSelect(targetId)
+    // useLinkClickHandler 的入参是锚点事件；这里只用到 button / 修饰键 / preventDefault，
+    // 扇区是 SVG path，事件形状一致，按 HTMLAnchorElement 声明只是类型层面的事
+    handleClick(event as unknown as React.MouseEvent<HTMLAnchorElement>)
+  }
+
+  return (
+    <path
+      d={d}
+      data-evidence={evidence}
+      data-active={active ? 'true' : undefined}
+      data-href={href}
+      className={styles.sector}
+      tabIndex={0}
+      role="link"
+      aria-current={active ? 'true' : undefined}
+      aria-label={label}
+      onClick={activate}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        // 键盘激活等同点击：派发一次原生 click，让 useLinkClickHandler 收到 MouseEvent
+        event.currentTarget.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+        )
+      }}
+    >
+      <title>{label}</title>
+    </path>
+  )
 }
 
 interface Sector {

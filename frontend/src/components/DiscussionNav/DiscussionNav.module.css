@@ -304,3 +304,8 @@
   stroke: color-mix(in oklab, var(--room-ink-soft) 26%, transparent);
   stroke-width: 0.7;
 }
+
+.sector[aria-current='true'] {
+  stroke: var(--room-gold);
+  stroke-width: 1.4;
+}

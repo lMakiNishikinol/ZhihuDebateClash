@@ -13,7 +13,7 @@
 | 舞台场景 | `src/components/StageScene/` | 吊灯锥光 + 丁达尔条纹 + 浮尘 + 暗角四层；圆桌只露前景上弧；看山围桌、接地阴影；指针视差只写 `--px/--py` |
 | 讨论导航 | `src/components/DiscussionNav/` | 递归多环罗盘（`wedge()` 环半径 28/54 步进）+ 72 格刻度表盘 + 子观点树 + 当前桌观点列表 |
 | 层级推进 | `src/hooks/useRoomAnalysis.ts` | `/topic/:q` → `/topic/:q/:viewpointId` 两层；换层时座位整桌重排并播一次动画；分析结果按 `topic.query` 校验，不串题 |
-| 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 左栏讲述者、右栏「当前桌的观点」每一条都是链接，直达该观点那一层；罗盘点色块 = 选中 + 展开左栏 |
+| 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 四条路都能换层：舞台上的看山、「展开 N 个子观点」、左栏讲述者、右栏「当前桌的观点」；**罗盘色块本身也是链接**——一级色块进它自己的层，外环子观点色块回到它所属的观点层（`useHref` + `useLinkClickHandler`，不碰被禁的 `useNavigate`），点击/回车都生效，左栏档案跟着切 |
 | 提问入口 | `RoomPage.tsx` | 左栏底部「就这个话题再问一句」→ `/ask?q=<当前议题>`，预填可改 |
 | 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
 | 错误与空态 | src/pages/RoomPage/RoomPage.module.css | 后端不可用/请求失败时同样是整屏居中：议题 + 错误标题 + 提示 + 「重新提交 / 回到大厅」；大厅降级为空桌与一句说明 |
