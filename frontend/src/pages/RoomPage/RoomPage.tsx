@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useLocation, useParams } from 'react-router'
 import { getZhihuLoginUrl } from '@/api/auth'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
@@ -16,7 +16,7 @@ import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
 import { useRoomPanels } from '@/hooks/useRoomPanels'
-import { useTopicStageLabel } from '@/stores/topic/useTopicStore'
+import { useTopicStageLabel, useTopicStore } from '@/stores/topic/useTopicStore'
 
 import styles from './RoomPage.module.css'
 
@@ -46,6 +46,28 @@ export function RoomPage() {
     view,
   )
   const seats = useRoomSeats(focus, view?.viewpoints)
+
+  // 罗盘下方推荐其它议题：直接复用推荐接口，不另造数据
+  const recommendations = useTopicStore((state) => state.recommendations)
+  const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
+  const askedForRelated = useRef(false)
+  useEffect(() => {
+    if (recommendations || askedForRelated.current) return
+    askedForRelated.current = true
+    void loadRecommendations(6)
+  }, [recommendations, loadRecommendations])
+
+  const related = useMemo(() => {
+    const items = recommendations?.items ?? []
+    return items
+      .filter((item) => item.title !== query)
+      .slice(0, 4)
+      .map((item) => ({
+        title: item.title,
+        href: `/topic/${encodeURIComponent(item.title)}`,
+        meta: item.source === 'zhihu_hot' ? '知乎热榜' : '备用议题',
+      }))
+  }, [recommendations, query])
   const basePath = `/topic/${encodeURIComponent(query)}`
   const panels = useRoomPanels()
   const { openArchive, toggleNav, compact } = panels
@@ -323,6 +345,7 @@ export function RoomPage() {
               onSelect={pick}
               onNavigate={onCompassNavigate}
               basePath={basePath}
+              related={related}
               onClose={panels.toggleNav}
             />
           ) : null}

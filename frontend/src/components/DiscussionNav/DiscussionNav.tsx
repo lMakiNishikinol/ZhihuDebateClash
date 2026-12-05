@@ -1,9 +1,17 @@
 import { memo, useMemo, useState } from 'react'
 import { useHref, useLinkClickHandler } from 'react-router'
+import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/Button/Button'
 import styles from './DiscussionNav.module.css'
 
 import type { EvidenceTier } from '@/utils/evidence'
+
+/** 罗盘下方推荐的其它议题 */
+export interface RelatedPost {
+  title: string
+  href: string
+  meta: string
+}
 
 export interface NavNode {
   id: string
@@ -21,6 +29,8 @@ interface DiscussionNavProps {
   basePath: string
   /** 外层追加的类名，房间页在窄屏用它把整栏变成抽屉 */
   className?: string
+  /** 相关贴子：罗盘下方推荐其它议题，点了换一张桌 */
+  related: RelatedPost[]
   /** 当前选中的节点 id */
   selectedId: string | null
   /** 已进入的主观点。此层的子观点在原地切换。 */
@@ -52,6 +62,7 @@ export const DiscussionNav = memo(function DiscussionNav({
   onClose,
   basePath,
   className,
+  related,
 }: DiscussionNavProps) {
   const [mode, setMode] = useState<NavMode>('compass')
   const [zoom, setZoom] = useState(1)
@@ -182,7 +193,21 @@ export const DiscussionNav = memo(function DiscussionNav({
               </button>
             </div>
 
-            <p className={styles.compassHint}>内圈进入主观点，外圈直达子观点。</p>
+            <div className={styles.related}>
+              <div className={styles.branchHeading}>
+                相关贴子 <span>{related.length}</span>
+              </div>
+              <div className={styles.branchList}>
+                {related.map((post) => (
+                  <NavLink key={post.href} to={post.href} aria-label={`进入议题：${post.title}`}>
+                    <small>{post.meta}</small>
+                    <b>{post.title}</b>
+                    <span>去看看 ↗</span>
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+
             <div className={styles.legend}>
               <span>
                 <i data-evidence="strong" /> 2 条以上
@@ -196,49 +221,51 @@ export const DiscussionNav = memo(function DiscussionNav({
             </div>
           </>
         ) : (
-          <div className={styles.tree}>
-            {flatten(root, 0).map((node) => (
-              <div
-                key={node.id}
-                className={styles.treeLine}
-                style={{ ['--depth' as string]: node.depth }}
-              >
-                <button
-                  type="button"
-                  disabled={!branches.some((item) => item.id === node.id)}
-                  data-current={node.id === selectedId ? 'true' : undefined}
-                  aria-current={node.id === selectedId ? 'true' : undefined}
-                  onClick={() => onSelect(node.id)}
+          <>
+            <div className={styles.tree}>
+              {flatten(root, 0).map((node) => (
+                <div
+                  key={node.id}
+                  className={styles.treeLine}
+                  style={{ ['--depth' as string]: node.depth }}
                 >
-                  <i data-evidence={node.evidence} />
-                  <span>{node.label}</span>
-                  <small>{node.childCount || '·'}</small>
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+                  <button
+                    type="button"
+                    disabled={!branches.some((item) => item.id === node.id)}
+                    data-current={node.id === selectedId ? 'true' : undefined}
+                    aria-current={node.id === selectedId ? 'true' : undefined}
+                    onClick={() => onSelect(node.id)}
+                  >
+                    <i data-evidence={node.evidence} />
+                    <span>{node.label}</span>
+                    <small>{node.childCount || '·'}</small>
+                  </button>
+                </div>
+              ))}
+            </div>
 
-        <div className={styles.branchHeading}>
-          {branch ? '本层子观点' : '主观点'} <span>{branches.length}</span>
-        </div>
-        <div className={styles.branchList}>
-          {branches.map((node) => (
-            <Button
-              type="button"
-              variant="ghost"
-              key={node.id}
-              onClick={() => onSelect(node.id)}
-              data-current={node.id === selectedId ? 'true' : undefined}
-              aria-pressed={node.id === selectedId}
-              aria-label={'查看档案：' + node.label}
-            >
-              <small data-evidence={node.evidence}>{tierLabel(node.evidence)}</small>
-              <b>{node.label}</b>
-              {node.children.length ? <span>{node.children.length} 个子观点</span> : null}
-            </Button>
-          ))}
-        </div>
+            <div className={styles.branchHeading}>
+              {branch ? '本层子观点' : '主观点'} <span>{branches.length}</span>
+            </div>
+            <div className={styles.branchList}>
+              {branches.map((node) => (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  key={node.id}
+                  onClick={() => onSelect(node.id)}
+                  data-current={node.id === selectedId ? 'true' : undefined}
+                  aria-pressed={node.id === selectedId}
+                  aria-label={'查看档案：' + node.label}
+                >
+                  <small data-evidence={node.evidence}>{tierLabel(node.evidence)}</small>
+                  <b>{node.label}</b>
+                  {node.children.length ? <span>{node.children.length} 个子观点</span> : null}
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </aside>
   )
