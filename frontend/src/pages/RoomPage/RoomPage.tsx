@@ -251,6 +251,7 @@ export function RoomPage() {
 
           {panels.showNav ? (
             <DiscussionNav
+              className={styles.navDrawer}
               root={navRoot}
               selectedId={picked ?? focus?.id ?? null}
               onSelect={pick}

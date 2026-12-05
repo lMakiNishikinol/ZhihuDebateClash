@@ -158,6 +158,38 @@ describe('圆桌递进路由', () => {
     expect(screen.getByRole('link', { name: '← 回到主观点' })).toBeTruthy()
   })
 
+  it('窄屏下两侧栏默认收起，点开一个另一边让位', async () => {
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('1024'),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia
+
+    try {
+      renderAt(`/topic/${encodeURIComponent(QUERY)}`)
+      await screen.findByRole('heading', { level: 1, name: QUERY })
+
+      // 窄屏是抽屉式：舞台先拿满宽度
+      expect(screen.queryByRole('complementary', { name: '观点档案' })).toBeNull()
+      expect(screen.queryByRole('complementary', { name: '观点导航' })).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: '观点档案' }))
+      expect(await screen.findByRole('complementary', { name: '观点档案' })).toBeTruthy()
+
+      fireEvent.click(screen.getByRole('button', { name: '讨论导航' }))
+      expect(await screen.findByRole('complementary', { name: '观点导航' })).toBeTruthy()
+      expect(screen.queryByRole('complementary', { name: '观点档案' })).toBeNull()
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
   it('未匹配路径走 404 错误页', async () => {
     renderAt('/definitely-not-a-route')
 

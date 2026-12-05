@@ -18,6 +18,8 @@ interface DiscussionNavProps {
   root: NavNode
   /** 议题地址前缀，用来把「当前桌的观点」做成链接 */
   basePath: string
+  /** 外层追加的类名，房间页在窄屏用它把整栏变成抽屉 */
+  className?: string
   /** 当前选中的节点 id */
   selectedId: string | null
   onSelect: (nodeId: string) => void
@@ -43,6 +45,7 @@ export const DiscussionNav = memo(function DiscussionNav({
   onSelect,
   onClose,
   basePath,
+  className,
 }: DiscussionNavProps) {
   const [mode, setMode] = useState<NavMode>('compass')
   const [zoom, setZoom] = useState(1)
@@ -54,7 +57,11 @@ export const DiscussionNav = memo(function DiscussionNav({
   const branches = root.children.length > 0 ? root.children : [root]
 
   return (
-    <aside id="room-nav" className={styles.nav} aria-label="观点导航">
+    <aside
+      id="room-nav"
+      className={className ? `${styles.nav} ${className}` : styles.nav}
+      aria-label="观点导航"
+    >
       <div className={styles.heading}>
         <span>讨论导航</span>
         <button type="button" className={styles.close} onClick={onClose} aria-label="关闭右侧边栏">

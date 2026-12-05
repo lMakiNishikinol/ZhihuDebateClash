@@ -556,3 +556,39 @@
   justify-content: center;
   margin-top: 8px;
 }
+
+/* 窄屏：左右两栏改成盖在舞台上的抽屉，舞台自己占满整行 */
+@media (max-width: 1024px) {
+  .layout,
+  .layout[data-archive='off'],
+  .layout[data-nav='off'],
+  .layout[data-archive='off'][data-nav='off'] {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .archive,
+  .navDrawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(320px, 84vw);
+    background: var(--room-bg);
+    box-shadow: 0 0 48px color-mix(in oklab, var(--room-shadow) 72%, transparent);
+  }
+
+  .archive {
+    left: 0;
+    border-right: 1px solid var(--room-line);
+  }
+
+  .navDrawer {
+    right: 0;
+    border-left: 1px solid var(--room-line);
+  }
+
+  .stage {
+    grid-row: 1;
+  }
+}
