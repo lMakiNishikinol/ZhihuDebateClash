@@ -1,6 +1,5 @@
 import { memo, useMemo, useState } from 'react'
 import { useHref, useLinkClickHandler } from 'react-router'
-import { NavLink } from 'react-router'
 import { Button } from '@/components/ui/Button/Button'
 import styles from './DiscussionNav.module.css'
 
@@ -193,20 +192,25 @@ export const DiscussionNav = memo(function DiscussionNav({
               </button>
             </div>
 
-            <div className={styles.related}>
-              <div className={styles.branchHeading}>
-                其他议题 <span>{related.length}</span>
-              </div>
+            {related.length > 0 ? (
               <div className={styles.branchList}>
                 {related.map((post) => (
-                  <NavLink key={post.href} to={post.href} aria-label={`进入议题：${post.title}`}>
+                  <a
+                    key={post.href}
+                    href={post.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={post.title}
+                  >
                     <small>{post.meta}</small>
                     <b>{post.title}</b>
-                    <span>去看看 ↗</span>
-                  </NavLink>
+                    <span>↗</span>
+                  </a>
                 ))}
               </div>
-            </div>
+            ) : (
+              <RoomOrnament />
+            )}
 
             <div className={styles.legend}>
               <span>
@@ -270,6 +274,26 @@ export const DiscussionNav = memo(function DiscussionNav({
     </aside>
   )
 })
+
+/**
+ * 相关帖子位空着时的无字装饰。
+ *
+ * 图形取自 tabler/icons（MIT）的 orbit：一条轨道加中心圆，呼应罗盘与圆桌，
+ * 只做缓慢自转，不承载任何信息。
+ * https://github.com/tabler/tabler-icons/blob/main/icons/outline/orbit.svg
+ */
+function RoomOrnament() {
+  return (
+    <div className={styles.ornament} aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.5}>
+        <path d="M7.628 7.629c-2.76 .854 -4.628 2.491 -4.628 4.371c0 2.761 4.03 5 9 5s9 -2.239 9 -5s-4.03 -5 -9 -5" />
+        <circle cx="12" cy="12" r="2" />
+        <circle cx="4.4" cy="12.6" r="0.5" fill="currentColor" stroke="none" />
+        <circle cx="19.2" cy="9.4" r="0.4" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  )
+}
 
 function tierLabel(tier: EvidenceTier): string {
   if (tier === 'strong') return '2 条以上来源'

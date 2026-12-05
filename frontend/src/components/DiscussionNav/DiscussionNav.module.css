@@ -363,3 +363,30 @@
 .centerGroup:focus-visible .center {
   stroke-width: 2;
 }
+
+/* 相关帖子位留空时的无字装饰：一条轨道缓慢自转 */
+.ornament {
+  display: grid;
+  place-items: center;
+  padding: 18px 0 6px;
+  color: var(--room-ink-soft);
+  opacity: 0.22;
+}
+
+.ornament svg {
+  width: 96px;
+  height: 96px;
+  animation: ornament-spin 64s linear infinite;
+}
+
+@keyframes ornament-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament svg {
+    animation: none;
+  }
+}
