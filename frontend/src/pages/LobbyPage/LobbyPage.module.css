@@ -544,6 +544,13 @@
   background-size:
     100% 132px,
     132px 100%;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--hall-ink) 16%,
+    var(--hall-ink) 72%,
+    transparent 96%
+  );
   mask-image: linear-gradient(
     180deg,
     transparent 0%,
@@ -903,4 +910,18 @@
     width: 240px;
     height: 220px;
   }
+}
+
+/* 键盘用户：整张桌子给一圈可见焦点 */
+.block:focus-visible {
+  outline: none;
+}
+
+.block:focus-visible .tableTop {
+  outline: 2px solid var(--hall-gold);
+  outline-offset: 6px;
+}
+
+.block:focus-visible .tableTitle {
+  color: var(--hall-gold);
 }

@@ -95,6 +95,7 @@
       color-mix(in oklab, var(--room-beam) 3%, transparent) 0 2px,
       transparent 2px 11px
     );
+  -webkit-mask-image: radial-gradient(52% 62% at 27% 8%, var(--room-ink) 0%, transparent 78%);
   mask-image: radial-gradient(52% 62% at 27% 8%, var(--room-ink) 0%, transparent 78%);
   opacity: 0.42;
   mix-blend-mode: screen;
