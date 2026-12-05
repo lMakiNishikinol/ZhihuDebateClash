@@ -26,8 +26,11 @@ const RoomPage = lazy(async () => {
 /** 页面加载期的占位：保持版式不跳，读屏也有交代。 */
 function RouteFallback() {
   return (
-    <div role="status" aria-busy="true" className="route-fallback">
-      正在准备这一页…
+    <div role="status" aria-busy="true">
+      <nav aria-label="主导航" />
+      <h1 className="sr-only">正在准备页面</h1>
+      <div className="route-fallback">正在准备这一页…</div>
+      <footer aria-hidden="true" />
     </div>
   )
 }

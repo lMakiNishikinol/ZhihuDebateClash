@@ -1186,3 +1186,51 @@
 .compass svg :focus {
   outline: none;
 }
+
+/* ==== 整屏房间：三栏各自滚动，页面不滚（原型 calc(100dvh-120px)）==== */
+.room {
+  height: 100dvh;
+  overflow: hidden;
+}
+.layout {
+  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  height: calc(100dvh - 112px);
+  min-height: 0;
+}
+.archive,
+.nav {
+  overflow-y: auto;
+}
+.stage {
+  overflow: hidden;
+}
+.topbar {
+  flex: none;
+}
+.crumbs {
+  flex: none;
+}
+
+/* ==== 触控目标补齐到 44px ==== */
+.expand {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+}
+.inlineAction {
+  min-height: 32px;
+  padding: 0 12px;
+}
+.navTab {
+  min-height: 44px;
+}
+
+/* ==== 座位选中态（罗盘点选后舞台同步高亮）==== */
+.seat[data-active='true'] .dogImg {
+  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--room-gold) 65%, transparent));
+}
+.seat[data-active='true'] .bubble {
+  border-color: var(--room-gold);
+  box-shadow: 0 10px 22px color-mix(in oklab, black 40%, transparent);
+}

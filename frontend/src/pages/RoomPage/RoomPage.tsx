@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
@@ -33,7 +33,20 @@ export function RoomPage() {
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
     useRoomAnalysis(query, viewpointId, view)
   const seats = useRoomSeats(focus, view?.viewpoints)
-  const [picked, setPicked] = useState<string | null>(null)
+  const archiveSources = useMemo(() => {
+    if (!archiveViewpoint) return []
+    const merged = archiveViewpoint.subViewpoints.flatMap((sub) => [
+      ...sub.sources,
+      ...sub.arguments.flatMap((argument) => argument.sources),
+    ])
+    return [...new Map(merged.map((source) => [source.id, source])).values()]
+  }, [archiveViewpoint])
+  const [pickedState, setPickedState] = useState<{ layer?: string; id: string } | null>(null)
+  const picked = pickedState && pickedState.layer === viewpointId ? pickedState.id : null
+  const setPicked = useCallback(
+    (id: string) => setPickedState({ layer: viewpointId, id }),
+    [viewpointId],
+  )
   const navRoot = {
     id: 'root',
     label: query,
@@ -52,6 +65,8 @@ export function RoomPage() {
   }
 
   const panels = useRoomPanels()
+  const toggleArchive = panels.toggleArchive
+  const openArchive = useCallback(() => toggleArchive(), [toggleArchive])
   const parallax = usePointerParallax()
 
   return (
@@ -80,16 +95,25 @@ export function RoomPage() {
       </header>
 
       <div className={styles.crumbs}>
-        <NavLink className={styles.crumbLink} to="/">
-          上一级
+        <NavLink
+          className={styles.crumbUp}
+          to={depth > 1 ? `/topic/${encodeURIComponent(query)}` : '/'}
+        >
+          ↑ {depth > 1 ? '上一层' : '大厅'}
         </NavLink>
-        <span className={styles.crumbSep} aria-hidden="true">
-          /
-        </span>
-        <span className={styles.crumbCurrent}>议题</span>
+        <NavLink className={styles.crumbLink} to="/">
+          {query}
+        </NavLink>
+        {focus ? (
+          <>
+            <span className={styles.crumbSep} aria-hidden="true">
+              /
+            </span>
+            <span className={styles.crumbCurrent}>{focus.label}</span>
+          </>
+        ) : null}
         <span className={styles.layer}>第 {depth} 层</span>
       </div>
-
       {mode === 'loading' ? (
         <AnalysisLoading
           query={query}
@@ -148,14 +172,7 @@ export function RoomPage() {
 
               <div className={styles.archiveSection}>
                 <h3 className={styles.archiveSectionTitle}>原文与上下文</h3>
-                <SourceList
-                  sources={archiveViewpoint.subViewpoints
-                    .flatMap((sub) => [...sub.sources, ...sub.arguments.flatMap((a) => a.sources)])
-                    .filter(
-                      (source, index, all) => all.findIndex((s) => s.id === source.id) === index,
-                    )}
-                  emptyHint="这条归还没有可核查的来源，不能当作事实。"
-                />
+                <SourceList sources={archiveSources} emptyHint="这条归还没有可核查的来源。" />
               </div>
 
               {!focus && archiveViewpoint.subViewpoints.length > 0 ? (
@@ -196,13 +213,8 @@ export function RoomPage() {
             basePath={`/topic/${encodeURIComponent(query)}`}
             focusId={focus ? viewpointId : undefined}
             depth={depth}
-            onOpenArchive={
-              panels.showArchive
-                ? undefined
-                : () => {
-                    panels.toggleArchive()
-                  }
-            }
+            onOpenArchive={panels.showArchive ? undefined : openArchive}
+            activeId={picked ?? focus?.id ?? null}
           />
 
           {panels.showNav ? (

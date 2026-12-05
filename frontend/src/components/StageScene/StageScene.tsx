@@ -23,6 +23,8 @@ interface StageSceneProps {
   focusId?: string
   depth: number
   onOpenArchive?: () => void
+  /** 当前选中的观点 id，用于舞台上高亮 */
+  activeId?: string | null
 }
 
 /**
@@ -40,6 +42,7 @@ export const StageScene = memo(function StageScene({
   basePath,
   focusId,
   onOpenArchive,
+  activeId = null,
 }: StageSceneProps) {
   return (
     <section className={styles.stage} aria-labelledby="stage-title" ref={containerRef}>
@@ -69,7 +72,11 @@ export const StageScene = memo(function StageScene({
 
       <ul className={styles.seats} data-count={Math.min(seats.length, 6)}>
         {seats.slice(0, 6).map((seat, index) => (
-          <li className={styles.seat} key={seat.id}>
+          <li
+            className={styles.seat}
+            key={seat.id}
+            data-active={seat.id === activeId ? 'true' : undefined}
+          >
             <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
               {seat.bubble}
             </p>
