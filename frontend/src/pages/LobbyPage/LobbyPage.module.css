@@ -968,3 +968,138 @@
     height: 162px;
   }
 }
+
+/* ── 手机：红毯收成左边缘的导向，整行让给议题入口 ───── */
+
+@media (max-width: 640px) {
+  .hall {
+    --carpet-width: 46px;
+  }
+
+  .intro {
+    padding: 76px 18px 20px calc(var(--carpet-width) + 18px);
+  }
+
+  .title {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  .counter {
+    top: 20px;
+    right: 16px;
+  }
+
+  .carpet {
+    left: 0;
+    width: var(--carpet-width);
+    border-right: 1px solid color-mix(in oklab, var(--hall-gold) 26%, transparent);
+    border-left: 0;
+    box-shadow: inset -4px 0 color-mix(in oklab, var(--hall-gold) 24%, transparent);
+    transform: none;
+  }
+
+  .doorway {
+    display: none;
+  }
+
+  .rows {
+    width: 100%;
+    gap: 2px;
+    padding: 6px 14px 44px calc(var(--carpet-width) + 8px);
+  }
+
+  .row {
+    display: block;
+    min-height: 0;
+    contain-intrinsic-size: auto 172px;
+  }
+
+  .row[data-side='left'] .block,
+  .row[data-side='right'] .block {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 2px 14px;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 2px;
+  }
+
+  .tableMeta {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+
+  .tableTitle {
+    grid-area: 2 / 2;
+    max-width: none;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .tableHint {
+    grid-area: 3 / 2;
+    align-self: start;
+  }
+
+  .pendant {
+    display: none;
+  }
+
+  .tableTop {
+    grid-area: 1 / 1 / 4 / 2;
+    width: 108px;
+    height: 108px;
+    margin: 0;
+  }
+
+  .tableCenter {
+    gap: 3px;
+    font-size: 8px;
+  }
+
+  .tableRing {
+    width: 24px;
+    height: 24px;
+  }
+
+  .dog {
+    width: 46px;
+  }
+
+  .dog[data-seat='l'] {
+    top: 4px;
+    left: -10px;
+  }
+
+  .dog[data-seat='r'] {
+    top: 4px;
+    right: -10px;
+  }
+
+  .dog[data-seat='c'] {
+    bottom: -12px;
+  }
+
+  .emptySeat {
+    bottom: -12px;
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* 触屏：顶栏入口给足手指的高度 */
+@media (pointer: coarse) {
+  .navLink,
+  .search {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .brand {
+    min-height: 44px;
+  }
+}

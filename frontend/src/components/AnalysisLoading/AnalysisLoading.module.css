@@ -6,10 +6,10 @@
   gap: 16px;
   place-content: center;
   justify-items: center;
-  height: calc(100dvh - 112px);
+  flex: 1;
   min-height: 0;
-  padding: 0 24px;
-  overflow: hidden;
+  padding: 24px;
+  overflow-y: auto;
   text-align: center;
   background:
     radial-gradient(

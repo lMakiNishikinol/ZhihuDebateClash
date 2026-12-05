@@ -18,6 +18,9 @@ const api = vi.hoisted(() => ({
   logoutZhihuUser: vi.fn(),
 }))
 
+// 圆桌交互由路由测试验证，粒子的 Canvas 绘制在真实浏览器中验证。
+vi.mock('@/components/ParticleBackground/ParticleBackground', () => ({ default: () => null }))
+
 vi.mock('@/api/roundtable/roundtableApi', () => ({
   getQuestionRecommendations: api.getQuestionRecommendations,
   createAnalysisJob: api.createAnalysisJob,
@@ -152,9 +155,10 @@ describe('圆桌递进路由', () => {
     const room = '/topic/' + encodeURIComponent(QUERY)
     const router = renderAt(room)
     await screen.findByRole('heading', { name: '本桌观点总览' })
+    // 观点列表现在只在「子观点树」里，罗盘页换成相关贴子
+    fireEvent.click(screen.getByRole('button', { name: '子观点树' }))
     fireEvent.click(screen.getByRole('button', { name: '查看档案：视情况' }))
     expect(await screen.findByRole('heading', { name: '视情况' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '子观点树' }))
     fireEvent.click(screen.getByRole('button', { name: /^先工作\s*1$/ }))
     expect(await screen.findByRole('heading', { name: '先工作' })).toBeTruthy()
     expect(router.state.location.pathname).toBe(room)

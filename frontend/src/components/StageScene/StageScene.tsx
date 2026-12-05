@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import ParticleBackground from '@/components/ParticleBackground/ParticleBackground'
 import { Button } from '@/components/ui/Button/Button'
 import type { AnalysisMode } from '@/api/roundtable/types'
 import { AnalysisModeBadge } from '@/components/AnalysisModeBadge/AnalysisModeBadge'
@@ -59,6 +60,7 @@ export const StageScene = memo(function StageScene({
 
       <span className={styles.rays} aria-hidden="true" />
       <span className={styles.dust} aria-hidden="true" />
+      <ParticleBackground />
 
       <div className={styles.stageHead}>
         {mode ? (
@@ -88,6 +90,9 @@ export const StageScene = memo(function StageScene({
             >
               <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
                 {seat.bubble}
+                <span className={styles.bubbleMeta}>
+                  {seat.sourceCount > 0 ? `${seat.sourceCount} 条来源` : '暂无来源'}
+                </span>
               </p>
               <Button
                 type="button"

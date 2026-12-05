@@ -12,6 +12,7 @@ import { BookOpen, Compass } from 'lucide-react'
 import { Button } from '@/components/ui/Button/Button'
 import { APP_NAME, KANSHAN_GIFS } from '@/constants/app'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useRelatedPosts } from '@/hooks/useRelatedPosts'
 import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
@@ -46,6 +47,9 @@ export function RoomPage() {
     view,
   )
   const seats = useRoomSeats(focus, view?.viewpoints)
+
+  // 相关帖子：后端有这个端点就加载最多三条，没有就返回空、由界面显示无字装饰
+  const related = useRelatedPosts(query)
   const basePath = `/topic/${encodeURIComponent(query)}`
   const panels = useRoomPanels()
   const { openArchive, toggleNav, compact } = panels
@@ -99,24 +103,60 @@ export function RoomPage() {
   return (
     <div className={styles.room}>
       <header className={styles.topbar}>
-        <NavLink className={styles.back} to="/" viewTransition>
-          ← 大厅
-        </NavLink>
-        <nav className={styles.roomNav} aria-label="主导航">
-          <NavLink className={styles.crumbLink} to="/ask">
-            提问
+        <div className={styles.topbarLead}>
+          <NavLink className={styles.back} to="/" viewTransition>
+            ← 大厅
           </NavLink>
-        </nav>
+          <nav className={styles.roomNav} aria-label="主导航">
+            <NavLink className={styles.crumbLink} to="/ask">
+              提问
+            </NavLink>
+          </nav>
+        </div>
         <span className={styles.roomBrand}>
           {APP_NAME}
           <small>观点圆桌</small>
         </span>
+        {/* 桌面停在顶栏，窄屏落到底部拇指区：同一组按钮，两种落点 */}
+        {mode === 'overview' ? (
+          <div className={styles.panelToggles}>
+            <button
+              type="button"
+              className={styles.panelToggle}
+              data-side="left"
+              data-on={panels.showArchive ? 'on' : 'off'}
+              aria-label="观点档案"
+              aria-expanded={panels.showArchive}
+              aria-controls="room-archive"
+              onClick={panels.toggleArchive}
+            >
+              <BookOpen aria-hidden="true" size={18} />
+              <span className={styles.panelToggleLabel} aria-hidden="true">
+                档案
+              </span>
+            </button>
+            <button
+              type="button"
+              className={styles.panelToggle}
+              data-side="right"
+              data-on={panels.showNav ? 'on' : 'off'}
+              aria-label="讨论罗盘"
+              aria-expanded={panels.showNav}
+              aria-controls="room-nav"
+              onClick={panels.toggleNav}
+            >
+              <Compass aria-hidden="true" size={18} />
+              <span className={styles.panelToggleLabel} aria-hidden="true">
+                罗盘
+              </span>
+            </button>
+          </div>
+        ) : (
+          <span aria-hidden="true" />
+        )}{' '}
       </header>
 
       <div className={styles.crumbs}>
-        <NavLink className={styles.crumbUp} to="/">
-          ↑ 大厅
-        </NavLink>
         <span className={styles.crumbLink}>{query}</span>
         {focus ? (
           <>
@@ -287,41 +327,12 @@ export function RoomPage() {
               onSelect={pick}
               onNavigate={onCompassNavigate}
               basePath={basePath}
+              related={related}
               onClose={panels.toggleNav}
             />
           ) : null}
         </div>
       ) : null}
-      <button
-        type="button"
-        className={styles.panelToggle}
-        data-side="left"
-        data-on={panels.showArchive ? 'on' : 'off'}
-        aria-label="观点档案"
-        aria-expanded={panels.showArchive}
-        aria-controls="room-archive"
-        onClick={panels.toggleArchive}
-      >
-        <BookOpen aria-hidden="true" size={18} />
-        <span className={styles.panelToggleLabel} aria-hidden="true">
-          档案
-        </span>
-      </button>
-      <button
-        type="button"
-        className={styles.panelToggle}
-        data-side="right"
-        data-on={panels.showNav ? 'on' : 'off'}
-        aria-label="讨论罗盘"
-        aria-expanded={panels.showNav}
-        aria-controls="room-nav"
-        onClick={panels.toggleNav}
-      >
-        <Compass aria-hidden="true" size={18} />
-        <span className={styles.panelToggleLabel} aria-hidden="true">
-          罗盘
-        </span>
-      </button>
     </div>
   )
 }

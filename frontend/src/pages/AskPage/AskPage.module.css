@@ -447,3 +447,80 @@
     animation: none;
   }
 }
+
+/* ── 手机：顶栏不换行，标题与输入占满宽度 ───────────── */
+
+@media (max-width: 720px) {
+  .topbar {
+    gap: 10px;
+    height: 60px;
+    padding-inline: 14px;
+  }
+
+  .brand {
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .brandName {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  .brandSub {
+    white-space: nowrap;
+  }
+
+  .nav {
+    flex: none;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .navLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 6px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .content {
+    width: min(100% - 28px, 700px);
+    padding-top: 52px;
+    padding-bottom: 96px;
+  }
+
+  .title {
+    margin-top: 22px;
+    font-size: clamp(28px, 8.6vw, 36px);
+  }
+
+  .form {
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brandSub {
+    display: none;
+  }
+}
+
+.brandName {
+  line-height: 1.2;
+}
+
+@media (pointer: coarse) {
+  .brand,
+  .navLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .navLink {
+    padding-inline: 8px;
+  }
+}

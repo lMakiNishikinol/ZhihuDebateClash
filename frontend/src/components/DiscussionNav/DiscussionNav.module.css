@@ -72,6 +72,7 @@
   gap: 12px;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: clip;
   padding: 0 20px 20px;
 }
 
@@ -255,7 +256,7 @@
   gap: 8px;
 }
 
-.branchList button {
+.branchList :is(button, a) {
   height: auto;
   white-space: normal;
   display: grid;
@@ -276,15 +277,20 @@
   cursor: pointer;
 }
 
-.branchList button:hover {
+.branchList :is(button, a):hover {
   background: color-mix(in oklab, var(--room-panel-2) 88%, transparent);
   border-color: color-mix(in oklab, var(--room-gold) 72%, transparent);
   transform: translateY(-1px);
 }
 
-.branchList button[data-current='true'] {
+.branchList :is(button, a)[data-current='true'] {
   background: var(--room-selected);
   border-color: var(--room-gold);
+}
+
+.branchList a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .branchList small {
@@ -357,4 +363,40 @@
 
 .centerGroup:focus-visible .center {
   stroke-width: 2;
+}
+
+/* 相关帖子位留空时的无字装饰：一条轨道，铺满栏宽，极淡，缓慢自转 */
+.ornament {
+  display: grid;
+  place-items: center;
+  margin: 12px 0 0;
+  color: var(--room-ink-soft);
+  opacity: 0.13;
+}
+
+.ornament svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* 转的是 svg 内部的 <g>：整体旋转 <svg> 会让它的外接方框撑大，右栏就多出一条横向滚动条 */
+.ornamentTurn {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: ornament-spin 120s linear infinite;
+}
+
+@keyframes ornament-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornamentTurn {
+    animation: none;
+  }
 }
