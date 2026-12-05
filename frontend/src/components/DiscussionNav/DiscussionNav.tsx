@@ -208,9 +208,7 @@ export const DiscussionNav = memo(function DiscussionNav({
                   </a>
                 ))}
               </div>
-            ) : (
-              <RoomOrnament />
-            )}
+            ) : null}
 
             <div className={styles.legend}>
               <span>
@@ -223,6 +221,8 @@ export const DiscussionNav = memo(function DiscussionNav({
                 <i data-evidence="missing" /> 暂无来源
               </span>
             </div>
+
+            <RoomOrnament />
           </>
         ) : (
           <>
@@ -278,18 +278,17 @@ export const DiscussionNav = memo(function DiscussionNav({
 /**
  * 相关帖子位空着时的无字装饰。
  *
- * 图形取自 tabler/icons（MIT）的 orbit：一条轨道加中心圆，呼应罗盘与圆桌，
- * 只做缓慢自转，不承载任何信息。
+ * 图形改自 tabler/icons（MIT）的 orbit：一条闭合轨道、同心圆与中心点，呼应罗盘与圆桌。
+ * 原图轨道开了一道口子，放大后像断线，这里补成完整椭圆并撑满栏宽，静止不承载任何信息。
  * https://github.com/tabler/tabler-icons/blob/main/icons/outline/orbit.svg
  */
 function RoomOrnament() {
   return (
     <div className={styles.ornament} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.5}>
-        <path d="M7.628 7.629c-2.76 .854 -4.628 2.491 -4.628 4.371c0 2.761 4.03 5 9 5s9 -2.239 9 -5s-4.03 -5 -9 -5" />
-        <circle cx="12" cy="12" r="2" />
-        <circle cx="4.4" cy="12.6" r="0.5" fill="currentColor" stroke="none" />
-        <circle cx="19.2" cy="9.4" r="0.4" fill="currentColor" stroke="none" />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.35}>
+        <ellipse cx="12" cy="12" rx="11.2" ry="7.2" />
+        <circle cx="12" cy="12" r="4.6" />
+        <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
       </svg>
     </div>
   )
