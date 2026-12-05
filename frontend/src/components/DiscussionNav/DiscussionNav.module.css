@@ -241,7 +241,7 @@
   gap: 8px;
 }
 
-.branchList button {
+.branchList :is(a, button) {
   display: grid;
   gap: 2px;
   padding: 10px 12px;
@@ -254,11 +254,11 @@
   cursor: pointer;
 }
 
-.branchList button:hover {
+.branchList :is(a, button):hover {
   border-color: var(--room-gold);
 }
 
-.branchList button[data-current='true'] {
+.branchList :is(a, button)[data-current='true'] {
   border-color: var(--room-gold);
   box-shadow: inset 3px 0 0 var(--room-gold);
 }

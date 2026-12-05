@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from 'react'
+import { NavLink } from 'react-router'
 import styles from './DiscussionNav.module.css'
 
 import type { EvidenceTier } from '@/utils/evidence'
@@ -15,6 +16,8 @@ export type NavMode = 'compass' | 'tree'
 interface DiscussionNavProps {
   /** 根节点（议题） */
   root: NavNode
+  /** 议题地址前缀，用来把「当前桌的观点」做成链接 */
+  basePath: string
   /** 当前选中的节点 id */
   selectedId: string | null
   onSelect: (nodeId: string) => void
@@ -39,6 +42,7 @@ export const DiscussionNav = memo(function DiscussionNav({
   selectedId,
   onSelect,
   onClose,
+  basePath,
 }: DiscussionNavProps) {
   const [mode, setMode] = useState<NavMode>('compass')
   const [zoom, setZoom] = useState(1)
@@ -202,18 +206,18 @@ export const DiscussionNav = memo(function DiscussionNav({
         </div>
         <div className={styles.branchList}>
           {branches.map((node, index) => (
-            <button
+            <NavLink
               key={node.id}
-              type="button"
+              to={`${basePath}/${node.id}`}
               data-current={node.id === selectedId ? 'true' : undefined}
-              onClick={() => onSelect(node.id)}
+              aria-label={`进入观点：${node.label}`}
             >
               <small>
                 {index + 1} / {tierLabel(node.evidence)}
               </small>
               <b>{node.label}</b>
               <span>{node.children.length} 个子观点</span>
-            </button>
+            </NavLink>
           ))}
         </div>
       </div>

@@ -137,6 +137,20 @@ describe('圆桌递进路由', () => {
     expect(sector.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('左栏讲述者与右栏观点列表都是链接，点了能直接换观点', async () => {
+    renderAt(`/topic/${encodeURIComponent(QUERY)}`)
+    await screen.findByRole('heading', { level: 1, name: QUERY })
+
+    // 左栏：讲述者头像 + 观点名整块可点，指向这个观点自己那一层
+    const speaker = await screen.findByRole('link', { name: /查看观点：/ })
+    expect(speaker.getAttribute('href')).toBe(`/topic/${encodeURIComponent(QUERY)}/v1`)
+
+    // 右栏：当前桌的观点每条都是链接，不用先选中再翻
+    const branches = screen.getAllByRole('link', { name: /进入观点：/ })
+    expect(branches.length).toBeGreaterThan(0)
+    expect(branches[0]!.getAttribute('href')).toMatch(/^\/topic\/[^/]+\/[^/]+$/)
+  })
+
   it('第 2 层换入子观点，并能退回主观点', async () => {
     renderAt(`/topic/${encodeURIComponent(QUERY)}/v1`)
 

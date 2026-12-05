@@ -36,6 +36,12 @@ export function RoomPage() {
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
     useRoomAnalysis(query, viewpointId, view)
   const seats = useRoomSeats(focus, view?.viewpoints)
+  const basePath = `/topic/${encodeURIComponent(query)}`
+  const speakerIndex = Math.max(
+    0,
+    archiveViewpoint ? (view?.viewpoints ?? []).indexOf(archiveViewpoint) : 0,
+  )
+  const speakerSrc = KANSHAN_GIFS[speakerIndex % KANSHAN_GIFS.length]
   const panels = useRoomPanels()
   const { showArchive, toggleArchive } = panels
   const recommendations = useTopicStore((state) => state.recommendations)
@@ -193,26 +199,19 @@ export function RoomPage() {
               <h2 className={styles.archiveTitle}>{archiveViewpoint.headline}</h2>
               <p className={styles.archiveBody}>{archiveViewpoint.summary}</p>
 
-              <dl className={styles.speaker}>
-                <img
-                  className={styles.speakerAvatar}
-                  src={
-                    KANSHAN_GIFS[
-                      (archiveViewpoint ? (view?.viewpoints ?? []).indexOf(archiveViewpoint) : 0) %
-                        KANSHAN_GIFS.length
-                    ]
-                  }
-                  alt=""
-                  width={200}
-                  height={200}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className={styles.speakerText}>
-                  <b>{archiveViewpoint.label}</b>
-                  <span>当前观点的讲述者</span>
-                </div>
-              </dl>
+              <div className={styles.speaker}>
+                {focus ? (
+                  <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
+                ) : (
+                  <NavLink
+                    className={styles.speakerLink}
+                    to={`${basePath}/${archiveViewpoint.id}`}
+                    aria-label={`查看观点：${archiveViewpoint.label}`}
+                  >
+                    <SpeakerFace src={speakerSrc} label={archiveViewpoint.label} />
+                  </NavLink>
+                )}
+              </div>
 
               <div className={styles.archiveSection}>
                 <h3 className={styles.archiveSectionTitle}>原文与上下文</h3>
@@ -255,11 +254,33 @@ export function RoomPage() {
               root={navRoot}
               selectedId={picked ?? focus?.id ?? null}
               onSelect={pick}
+              basePath={basePath}
               onClose={panels.toggleNav}
             />
           ) : null}
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** 讲述者：看山头 + 观点名。左栏普通展示与「跳进这一层」的链接共用一份 */
+function SpeakerFace({ src, label }: { src: string; label: string }) {
+  return (
+    <>
+      <img
+        className={styles.speakerAvatar}
+        src={src}
+        alt=""
+        width={200}
+        height={200}
+        loading="lazy"
+        decoding="async"
+      />
+      <div className={styles.speakerText}>
+        <b>{label}</b>
+        <span>当前观点的讲述者</span>
+      </div>
+    </>
   )
 }

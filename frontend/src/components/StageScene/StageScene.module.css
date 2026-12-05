@@ -510,13 +510,9 @@
   }
 
   .bubble {
-    display: -webkit-box;
     padding: 8px 10px;
-    overflow: hidden;
     font-size: 11px;
-    line-height: 1.55;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    line-height: 1.6;
   }
 
   .dogImg {
