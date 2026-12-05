@@ -15,6 +15,8 @@ export function useRoomQuery(topicId: string | undefined): string {
 }
 
 /** 分析结果转成视图模型。store 不变就不重算，避免下游 memo 全部失效。 */
+export type RoomViewInput = ReturnType<typeof toRoundtableView> | undefined
+
 export function useRoomView() {
   const result = useTopicStore((state) => state.result)
   return useMemo(() => (result ? toRoundtableView(result) : undefined), [result])

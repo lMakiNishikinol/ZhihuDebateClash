@@ -3,7 +3,7 @@ import type { ViewpointView } from '@/utils/roundtableViewModel'
 import { useTopicAnalysis, useTopicStore } from '@/stores/topic/useTopicStore'
 import { toErrorCopy, toPageState } from '@/utils/topicPageState'
 import { toProgressView } from '@/utils/roundtableViewModel'
-import { useRoomDepth, useRoomView } from './useRoomView'
+import { useRoomDepth, type RoomViewInput } from './useRoomView'
 
 /**
  * 房间的取数与状态机。
@@ -11,14 +11,16 @@ import { useRoomDepth, useRoomView } from './useRoomView'
  * 只负责「这个议题要不要重新分析、现在是哪一层、失败文案是什么」，
  * 不碰任何布局与样式，房间页因此可以只做渲染。
  */
-export function useRoomAnalysis(query: string, viewpointId: string | undefined) {
+export function useRoomAnalysis(
+  query: string,
+  viewpointId: string | undefined,
+  view: RoomViewInput,
+) {
   const status = useTopicStore((state) => state.status)
   const progress = useTopicStore((state) => state.progress)
   const result = useTopicStore((state) => state.result)
   const error = useTopicStore((state) => state.error)
   const { submitQuery, cancelAnalysis } = useTopicAnalysis()
-
-  const view = useRoomView()
 
   // 每个议题只自动提交一次；卸载只取消在途任务，保留已有结果。
   const requestedQuery = useRef<string | null>(null)

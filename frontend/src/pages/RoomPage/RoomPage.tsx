@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
-import { evidenceOf } from '@/components/Compass/evidence'
+import { evidenceOf } from '@/utils/evidence'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
 import { Button } from '@/components/ui/Button/Button'
@@ -31,7 +31,7 @@ export function RoomPage() {
 
   const view = useRoomView()
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
-    useRoomAnalysis(query, viewpointId)
+    useRoomAnalysis(query, viewpointId, view)
   const seats = useRoomSeats(focus, view?.viewpoints)
   const [picked, setPicked] = useState<string | null>(null)
   const navRoot = {

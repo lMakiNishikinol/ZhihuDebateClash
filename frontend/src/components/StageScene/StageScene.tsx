@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { NavLink } from 'react-router'
 import { KANSHAN_GIFS } from '@/constants/app'
-import { evidenceOf } from '@/components/Compass/evidence'
+import { evidenceOf } from '@/utils/evidence'
 import styles from '@/pages/RoomPage/RoomPage.module.css'
 
 export interface StageSeat {

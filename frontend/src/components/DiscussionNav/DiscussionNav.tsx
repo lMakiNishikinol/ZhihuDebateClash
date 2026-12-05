@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import styles from './DiscussionNav.module.css'
 
-import type { EvidenceTier } from '@/components/Compass/evidence'
+import type { EvidenceTier } from '@/utils/evidence'
 
 export interface NavNode {
   id: string
