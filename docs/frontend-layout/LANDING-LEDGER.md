@@ -16,7 +16,7 @@
 | 层级推进 | `src/hooks/useRoomAnalysis.ts` | `/topic/:q` → `/topic/:q/:viewpointId` 两层；换层时座位整桌重排并播一次动画；分析结果按 `topic.query` 校验，不串题 |
 | 探索进度 | `src/components/AppSteps/` | 三页共用一条进度：01 提问 / 02 汇聚观点 / 03 深入理由，提问页停 01、圆桌第 1 层 02、进层后 03；窄屏隐藏 |
 | 左栏双功能 | `src/components/KanshanChat/` + `src/hooks/useKanshanChat.ts` | 「查看观点 / 看山对话」两个 tab：观点页是档案与来源；对话页是看山对话，输入/发送/清空/起手式都有，消息只存 sessionStorage（同标签页切层级、刷新都在，关标签页即清），换议题用 `key` 重挂载读新会话；后端还没有对话接口，回复留空不伪造 |
-| 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 四条路都能换层：舞台上的看山、「展开 N 个子观点」、左栏讲述者、右栏「当前桌的观点」；**罗盘色块本身也是链接**——一级色块进它自己的层，外环子观点色块回到它所属的观点层（`useHref` + `useLinkClickHandler`，不碰被禁的 `useNavigate`），点击/回车都生效，左栏档案跟着切 |
+| 快捷跳转 | `RoomPage.tsx` / `DiscussionNav.tsx` | 四条路都能换层：舞台上的看山、「展开 N 个子观点」、左栏讲述者、右栏「当前桌的观点」；**罗盘中心与色块本身都是链接**（中心回议题全景，一级色块进自己那层，外环回所属观点层）——一级色块进它自己的层，外环子观点色块回到它所属的观点层（`useHref` + `useLinkClickHandler`，不碰被禁的 `useNavigate`），点击/回车都生效，左栏档案跟着切 |
 | 提问入口 | `RoomPage.tsx` | 左栏底部「就这个话题再问一句」→ `/ask?q=<当前议题>`，预填可改 |
 | 分析中状态 | `src/components/AnalysisLoading/` | 整屏居中：双层光环、衬线标题、议题引文、2px 进度线；阶段文案取 `useTopicStageLabel` |
 | 议题级归纳 | `src/components/StageScene/StageScene.tsx` | 舞台标题下显示议题级 AI 归纳，带「AI 归纳」标签（数据来自 `view.summary`，此前算了没渲染） |
@@ -68,7 +68,7 @@
 ```bash
 cd Zhihu_hackathon/frontend
 npm run check          # tsc --noEmit + eslint --max-warnings 0 + prettier --check
-npm test               # 47 项（6 个文件）
+npm test               # 48 项（6 个文件）
 npm run build          # entry gzip 98KB / RoomPage 11KB
 npm run check:bundle   # PASS（看山素材 6 个 980KB）
 npm run verify:page    # 默认五条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v、404）

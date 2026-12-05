@@ -133,10 +133,12 @@ export const DiscussionNav = memo(function DiscussionNav({
                     )
                   })}
                 </g>
-                <circle cx={160} cy={160} r={25} className={styles.center} />
-                <text x={160} y={164} textAnchor="middle" pointerEvents="none">
-                  议题
-                </text>
+                <CompassCenter
+                  to={basePath}
+                  label={root.label}
+                  onSelect={onSelect}
+                  rootId={root.id}
+                />
               </svg>
             </div>
 
@@ -171,7 +173,7 @@ export const DiscussionNav = memo(function DiscussionNav({
                 <i data-evidence="missing" /> 待补充
               </span>
             </div>
-            <p className={styles.note}>点色块直接进那一层，外环色块回到它所属的观点。</p>
+            <p className={styles.note}>点色块进那一层，外环回到所属观点，点中心回议题全景。</p>
           </>
         ) : (
           <div className={styles.tree}>
@@ -275,6 +277,52 @@ function CompassSector({ d, label, evidence, active, to, targetId, onSelect }: C
     >
       <title>{label}</title>
     </path>
+  )
+}
+
+interface CompassCenterProps {
+  /** 议题入口地址，点了回到最上一层 */
+  to: string
+  label: string
+  rootId: string
+  onSelect: (nodeId: string) => void
+}
+
+/**
+ * 罗盘中心：整个议题的入口，点它回到第 1 层。
+ * 和扇区用同一套导航（useLinkClickHandler），键盘也能激活。
+ */
+function CompassCenter({ to, label, rootId, onSelect }: CompassCenterProps) {
+  const href = useHref(to)
+  const handleClick = useLinkClickHandler(to)
+
+  const activate = (event: React.MouseEvent<SVGGElement>) => {
+    onSelect(rootId)
+    handleClick(event as unknown as React.MouseEvent<HTMLAnchorElement>)
+  }
+
+  return (
+    <g
+      className={styles.centerGroup}
+      role="link"
+      tabIndex={0}
+      aria-label={`回到议题全景：${label}`}
+      data-href={href}
+      onClick={activate}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        event.currentTarget.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+        )
+      }}
+    >
+      <circle cx={160} cy={160} r={25} className={styles.center} />
+      <text x={160} y={164} textAnchor="middle" pointerEvents="none">
+        议题
+      </text>
+      <title>回到议题全景（第 1 层）</title>
+    </g>
   )
 }
 

@@ -315,3 +315,28 @@
   stroke: var(--room-gold);
   stroke-width: 1.4;
 }
+
+/* 罗盘中心是入口：可点、可聚焦 */
+.centerGroup {
+  cursor: pointer;
+}
+
+.centerGroup .center {
+  transition:
+    stroke var(--ease-out-spring),
+    fill var(--ease-out-spring);
+}
+
+.centerGroup:hover .center,
+.centerGroup:focus-visible .center {
+  fill: color-mix(in oklab, var(--room-panel-2) 82%, transparent);
+  stroke: var(--room-gold);
+}
+
+.centerGroup:focus-visible {
+  outline: none;
+}
+
+.centerGroup:focus-visible .center {
+  stroke-width: 2;
+}

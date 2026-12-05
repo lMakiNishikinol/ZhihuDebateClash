@@ -41,6 +41,11 @@ await page.getByRole('tab', { name: '查看观点' }).click()
 await page.waitForTimeout(300)
 ok('切回查看观点', (await page.locator('#room-archive h2').count()) === 1)
 
+const center = page.locator('#room-nav g[role="link"]').first()
+await center.click()
+await page.waitForTimeout(1000)
+ok('点罗盘中心回议题全景', path(page.url()) === room, path(page.url()))
+
 const sector = page.locator('#room-nav path[role="link"]').first()
 const href = decodeURIComponent((await sector.getAttribute('data-href')) ?? '')
 await sector.click()

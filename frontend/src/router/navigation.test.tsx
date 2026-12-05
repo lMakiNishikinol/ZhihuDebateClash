@@ -220,6 +220,18 @@ describe('圆桌递进路由', () => {
     expect(screen.queryByLabelText('对看山说')).toBeNull()
   })
 
+  it('罗盘中心点一下回到议题全景（第 1 层）', async () => {
+    const router = renderAt(`/topic/${encodeURIComponent(QUERY)}/v1`)
+    await screen.findByRole('heading', { level: 1, name: QUERY })
+
+    const center = await screen.findByRole('link', { name: /回到议题全景/ })
+    expect(decodeURIComponent(center.getAttribute('data-href') ?? '')).toBe(`/topic/${QUERY}`)
+
+    fireEvent.click(center)
+    expect(await screen.findByRole('heading', { level: 1, name: QUERY })).toBeTruthy()
+    expect(decodeURIComponent(router.state.location.pathname)).toBe(`/topic/${QUERY}`)
+  })
+
   it('未匹配路径走 404 错误页', async () => {
     renderAt('/definitely-not-a-route')
 
