@@ -925,3 +925,39 @@
 .block:focus-visible .tableTitle {
   color: var(--hall-gold);
 }
+
+/* 取议题失败：说清楚 + 给两个出口，不再只留一句提示 */
+.failure {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 420px;
+  padding: 26px 24px;
+  margin: 32px auto 0;
+  text-align: center;
+  background: color-mix(in oklab, var(--hall-panel) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--hall-line) 96%, transparent);
+  border-radius: 12px;
+}
+
+.failureTitle {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--hall-gold);
+}
+
+.failureHint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--hall-ink-soft);
+}
+
+.failureActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}

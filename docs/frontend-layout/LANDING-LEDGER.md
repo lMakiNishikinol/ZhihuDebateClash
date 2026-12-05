@@ -67,7 +67,7 @@
 ```bash
 cd Zhihu_hackathon/frontend
 npm run check          # tsc --noEmit + eslint --max-warnings 0 + prettier --check
-npm test               # 45 项（6 个文件）
+npm test               # 47 项（6 个文件）
 npm run build          # entry gzip 98KB / RoomPage 11KB
 npm run check:bundle   # PASS（看山素材 6 个 980KB）
 npm run verify:page    # 四条路由 PASS（/、/ask、/topic/:q、/topic/:q/:v）

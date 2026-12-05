@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router'
 import { KANSHAN_GIFS } from '@/constants/app'
+import { Button } from '@/components/ui/Button/Button'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { describeApiError } from '@/utils/apiErrorMessages'
 import { useTopicStore } from '@/stores/topic/useTopicStore'
 import styles from './LobbyPage.module.css'
 
@@ -23,6 +25,7 @@ export function LobbyPage() {
 
   const recommendations = useTopicStore((state) => state.recommendations)
   const isLoading = useTopicStore((state) => state.isLoadingRecommendations)
+  const recommendationsError = useTopicStore((state) => state.recommendationsError)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
 
   const requested = useRef(false)
@@ -78,6 +81,41 @@ export function LobbyPage() {
             向下探索 <span aria-hidden="true">↓</span>
           </p>
         </section>
+
+        {isLoading && tables.length === 0 ? (
+          <div className={styles.skeleton} role="status" aria-live="polite">
+            <span className={styles.skeletonNote}>正在把议题摆上桌面…</span>
+            <span className={styles.skeletonRow} />
+            <span className={styles.skeletonRow} data-offset="true" />
+          </div>
+        ) : null}
+
+        {!isLoading && recommendationsError ? (
+          <div className={styles.failure} role="alert">
+            <p className={styles.failureTitle}>
+              {describeApiError(recommendationsError.code).title}
+            </p>
+            <p className={styles.failureHint}>
+              议题没取到，但长廊随时可以再走一遍，或者直接提一个问题。
+            </p>
+            <div className={styles.failureActions}>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void loadRecommendations(RECOMMENDATION_COUNT)}
+              >
+                重新获取
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <NavLink to="/ask">去提问</NavLink>
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {!isLoading && tables.length === 0 && !recommendationsError ? (
+          <p className={styles.note}>这次没有取到议题，可以从右上角提一个新问题。</p>
+        ) : null}
 
         <p className={styles.counter} aria-hidden="true">
           <b>{String(tables.length).padStart(2, '0')}</b> / 圆桌
@@ -161,18 +199,6 @@ export function LobbyPage() {
           <span className={styles.doorSeam} />
           <span className={styles.doorLight} />
         </span>
-
-        {isLoading && tables.length === 0 ? (
-          <div className={styles.skeleton} role="status" aria-live="polite">
-            <span className={styles.skeletonNote}>正在把议题摆上桌面…</span>
-            <span className={styles.skeletonRow} />
-            <span className={styles.skeletonRow} data-offset="true" />
-          </div>
-        ) : null}
-
-        {!isLoading && tables.length === 0 ? (
-          <p className={styles.note}>这次没有取到议题，可以从右上角提一个新问题。</p>
-        ) : null}
       </div>
     </div>
   )

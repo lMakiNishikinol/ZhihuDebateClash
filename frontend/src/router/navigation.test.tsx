@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '@/api/errors'
 import { ThemeProvider } from '@/hooks/useTheme'
 import { MainLayout } from '@/layouts/MainLayout/MainLayout'
 import { ErrorPage } from '@/pages/ErrorPage/ErrorPage'
@@ -101,6 +102,18 @@ describe('圆桌递进路由', () => {
     renderAt('/')
 
     expect(await screen.findByText(/没有取到议题/, undefined, { timeout: 3000 })).toBeTruthy()
+  })
+
+  it('推荐接口出错时给「重新获取 / 去提问」两个出口', async () => {
+    api.getQuestionRecommendations.mockRejectedValue(
+      new ApiError('NETWORK_ERROR', '无法连接服务器'),
+    )
+
+    renderAt('/')
+
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '重新获取' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: '去提问' })).toBeTruthy()
   })
 
   it('提问页可以直接提交一个问题', async () => {
