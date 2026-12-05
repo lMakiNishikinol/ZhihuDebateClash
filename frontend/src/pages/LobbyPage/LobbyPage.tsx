@@ -110,9 +110,7 @@ export function LobbyPage() {
                 to={`/topic/${encodeURIComponent(item.title)}`}
                 aria-label={`进入圆桌：${item.title}`}
               >
-                <span className={styles.tableMeta}>
-                  TABLE {String(index + 1).padStart(2, '0')}
-                </span>
+                <span className={styles.tableMeta}>TABLE {String(index + 1).padStart(2, '0')}</span>
                 <h2 className={styles.tableTitle}>{item.title}</h2>
                 <span className={styles.tableHint}>灯下圆桌 · 点击进入 ↗</span>
                 <span className={styles.tableTop}>

@@ -227,10 +227,10 @@
   line-height: 1.7;
 }
 
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce) {
 }
 
-@media (max-width: 80rem){
+@media (max-width: 80rem) {
   .layout,
   .layout[data-archive='off'],
   .layout[data-nav='off'],
@@ -282,7 +282,7 @@
   font-size: 14px;
   line-height: 1.9;
 }
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce) {
 }
 
 /* ==== 苹果味：磨砂材质、8pt 节奏、44px 触控目标、弹性曲线 ==== */
@@ -347,7 +347,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce) {
   .lamp,
   .rays,
   .seats,
@@ -404,7 +404,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce) {
   .layout,
   .errorBox,
   .stage {

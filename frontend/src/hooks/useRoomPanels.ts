@@ -29,14 +29,6 @@ export function useRoomPanels() {
       selectCompass,
       selectTree,
     }),
-    [
-      showArchive,
-      showNav,
-      navTab,
-      toggleArchive,
-      toggleNav,
-      selectCompass,
-      selectTree,
-    ],
+    [showArchive, showNav, navTab, toggleArchive, toggleNav, selectCompass, selectTree],
   )
 }

@@ -11,7 +11,7 @@ import { usePointerParallax } from '@/hooks/usePointerParallax'
 import { useRoomQuery, useRoomSeats, useRoomView } from '@/hooks/useRoomView'
 import { useRoomAnalysis } from '@/hooks/useRoomAnalysis'
 import { useRoomPanels } from '@/hooks/useRoomPanels'
-import { useTopicStore } from '@/stores/topic/useTopicStore'
+import { useTopicStageLabel, useTopicStore } from '@/stores/topic/useTopicStore'
 
 import styles from './RoomPage.module.css'
 
@@ -29,6 +29,8 @@ import styles from './RoomPage.module.css'
 export function RoomPage() {
   const { topicId, viewpointId } = useParams()
   const query = useRoomQuery(topicId)
+  // 分析阶段文案统一从 store 读，页面不再自己维护一份映射
+  const stageLabel = useTopicStageLabel()
 
   const view = useRoomView()
   const { mode, depth, focus, archiveViewpoint, errorCopy, progressView, submitQuery, cancel } =
@@ -143,7 +145,7 @@ export function RoomPage() {
       {mode === 'loading' ? (
         <AnalysisLoading
           query={query}
-          stageLabel={undefined}
+          stageLabel={stageLabel}
           progress={progressView}
           onCancel={cancel}
         />

@@ -58,7 +58,6 @@ export function AnalysisLoading({ query, stageLabel, progress, onCancel }: Analy
           ? `已收集 ${progress.collected} / 目标 ${progress.target} 条来源`
           : '来源收集完成后开始整理观点'}
       </p>
-      <p className={styles.note}>来源收集数量不代表分析完成百分比，分析完成后会自动进入圆桌。</p>
 
       {onCancel ? (
         <Button variant="ghost" size="sm" onClick={onCancel}>

@@ -10,7 +10,11 @@
       color-mix(in oklab, var(--room-beam) 14%, transparent),
       transparent 58%
     ),
-    linear-gradient(180deg, var(--room-bg), color-mix(in oklab, var(--room-bg) 72%, var(--room-shadow)));
+    linear-gradient(
+      180deg,
+      var(--room-bg),
+      color-mix(in oklab, var(--room-bg) 72%, var(--room-shadow))
+    );
 }
 
 /* ── 吊灯 ───────────────────────────────────────────── */
@@ -30,15 +34,22 @@
 .lampCord {
   width: 1px;
   height: 74px;
-  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--room-ink) 36%, transparent));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--room-ink) 36%, transparent)
+  );
 }
 
 .lampShade {
   width: 92px;
   height: 30px;
   border-radius: 46px 46px 8px 8px;
-  background:
-    linear-gradient(180deg, color-mix(in oklab, var(--room-ink) 26%, var(--room-shadow)), var(--room-shadow));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--room-ink) 26%, var(--room-shadow)),
+    var(--room-shadow)
+  );
   box-shadow:
     inset 0 -6px 10px color-mix(in oklab, var(--room-beam) 24%, transparent),
     0 20px 44px color-mix(in oklab, var(--room-beam) 16%, transparent);
@@ -78,11 +89,7 @@
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--room-beam) 9%, transparent),
-      transparent 58%
-    ),
+    linear-gradient(180deg, color-mix(in oklab, var(--room-beam) 9%, transparent), transparent 58%),
     repeating-linear-gradient(
       92deg,
       color-mix(in oklab, var(--room-beam) 3%, transparent) 0 2px,
@@ -99,11 +106,31 @@
   inset: 0;
   z-index: 1;
   background-image:
-    radial-gradient(1.4px 1.4px at 22% 34%, color-mix(in oklab, var(--room-beam) 62%, transparent), transparent 60%),
-    radial-gradient(1.1px 1.1px at 63% 22%, color-mix(in oklab, var(--room-beam) 46%, transparent), transparent 60%),
-    radial-gradient(1.6px 1.6px at 41% 58%, color-mix(in oklab, var(--room-beam) 52%, transparent), transparent 60%),
-    radial-gradient(1.2px 1.2px at 78% 47%, color-mix(in oklab, var(--room-beam) 40%, transparent), transparent 60%),
-    radial-gradient(1px 1px at 31% 71%, color-mix(in oklab, var(--room-beam) 34%, transparent), transparent 60%);
+    radial-gradient(
+      1.4px 1.4px at 22% 34%,
+      color-mix(in oklab, var(--room-beam) 62%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.1px 1.1px at 63% 22%,
+      color-mix(in oklab, var(--room-beam) 46%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.6px 1.6px at 41% 58%,
+      color-mix(in oklab, var(--room-beam) 52%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 78% 47%,
+      color-mix(in oklab, var(--room-beam) 40%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      1px 1px at 31% 71%,
+      color-mix(in oklab, var(--room-beam) 34%, transparent),
+      transparent 60%
+    );
   opacity: 0.85;
   animation: drift 26s linear infinite;
   pointer-events: none;
@@ -128,8 +155,11 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background:
-    radial-gradient(88% 74% at 50% 42%, transparent 42%, color-mix(in oklab, var(--room-shadow) 62%, transparent) 100%);
+  background: radial-gradient(
+    88% 74% at 50% 42%,
+    transparent 42%,
+    color-mix(in oklab, var(--room-shadow) 62%, transparent) 100%
+  );
   pointer-events: none;
 }
 
@@ -307,12 +337,15 @@
   width: clamp(96px, 10vw, 140px);
   height: auto;
   filter: drop-shadow(0 16px 16px color-mix(in oklab, var(--room-shadow) 58%, transparent));
-  transition: transform var(--ease-out-spring), filter var(--ease-out-spring);
+  transition:
+    transform var(--ease-out-spring),
+    filter var(--ease-out-spring);
 }
 
 .dog:hover .dogImg {
   transform: translateY(-4px);
-  filter: drop-shadow(0 20px 20px color-mix(in oklab, var(--room-shadow) 62%, transparent)) brightness(1.06);
+  filter: drop-shadow(0 20px 20px color-mix(in oklab, var(--room-shadow) 62%, transparent))
+    brightness(1.06);
 }
 
 .dogName {
@@ -326,7 +359,8 @@
 }
 
 .seat[data-active='true'] .dogImg {
-  filter: drop-shadow(0 0 22px color-mix(in oklab, var(--room-gold) 52%, transparent)) brightness(1.1);
+  filter: drop-shadow(0 0 22px color-mix(in oklab, var(--room-gold) 52%, transparent))
+    brightness(1.1);
 }
 
 .seat[data-active='true'] .bubble {

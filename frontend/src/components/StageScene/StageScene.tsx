@@ -80,11 +80,7 @@ export const StageScene = memo(function StageScene({
 
       <div className={styles.stageFloor}>
         {/* 换层时整桌重排：key 带上层级，座位按新一层重新挂载并播一次换桌动画 */}
-        <ul
-          className={styles.seats}
-          key={depth}
-          data-count={Math.min(seats.length, 6)}
-        >
+        <ul className={styles.seats} key={depth} data-count={Math.min(seats.length, 6)}>
           {seats.slice(0, 6).map((seat, index) => (
             <li
               className={styles.seat}

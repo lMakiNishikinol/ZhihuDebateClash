@@ -1,136 +1,151 @@
+/* 分析进行中：占据整个舞台区域，居中，呼吸感优先，不堆字。 */
+
 .panel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  place-content: center;
+  justify-items: center;
+  height: calc(100dvh - 112px);
+  min-height: 0;
+  padding: 0 24px;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(
+      62% 44% at 50% -6%,
+      color-mix(in oklab, var(--room-beam) 13%, transparent),
+      transparent 64%
+    ),
+    var(--room-bg);
+}
+
+.panel > * {
+  max-width: 560px;
 }
 
 .eyebrow {
   margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  color: color-mix(in oklab, var(--room-ink-soft) 86%, transparent);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
 }
 
 .orbit {
   position: relative;
-  width: 5.5rem;
-  height: 5.5rem;
-  margin-block: 0.5rem;
+  width: 82px;
+  height: 82px;
+  margin: 12px 0 4px;
 }
 
 .ring {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in oklab, var(--room-line) 88%, transparent);
   border-radius: 50%;
   animation: spin 9s linear infinite;
 }
 
 .ring[data-ring='1'] {
-  inset: 0.5rem;
-  border-color: var(--primary);
+  inset: 9px;
+  border-color: color-mix(in oklab, var(--room-gold) 62%, transparent);
   border-right-color: transparent;
   border-bottom-color: transparent;
   animation-duration: 5.5s;
 }
 
 .ring[data-ring='2'] {
-  border-color: var(--muted-foreground);
+  border-color: color-mix(in oklab, var(--room-ink-soft) 46%, transparent);
   border-left-color: transparent;
   animation-direction: reverse;
 }
 
 .dot {
   position: absolute;
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 5px;
+  height: 5px;
+  background: var(--room-gold);
   border-radius: 50%;
-  background: var(--primary);
 }
 
 .dot[data-dot='1'] {
-  top: 0.35rem;
+  top: 5px;
   left: 50%;
 }
 
 .dot[data-dot='2'] {
-  right: 0.6rem;
-  bottom: 0.8rem;
-  background: var(--muted-foreground);
+  right: 10px;
+  bottom: 13px;
+  background: color-mix(in oklab, var(--room-ink-soft) 70%, transparent);
 }
 
 .core {
   position: absolute;
-  inset: 42%;
+  inset: 44%;
+  background: color-mix(in oklab, var(--room-gold) 78%, transparent);
   border-radius: 50%;
-  background: var(--primary);
-  opacity: 0.7;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2.6vw, 31px);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--room-ink);
 }
 
 .title em {
-  color: var(--primary);
+  color: var(--room-gold);
   font-style: normal;
 }
 
 .stage {
   margin: 0;
-  color: var(--primary);
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--room-gold);
+  font-size: 12px;
+  letter-spacing: 0.14em;
 }
 
 .query {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-left: 2px solid var(--primary);
-  color: var(--foreground);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  margin: 6px 0 0;
+  padding: 2px 0 2px 14px;
+  color: color-mix(in oklab, var(--room-ink) 86%, transparent);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.7;
+  text-align: left;
+  border-left: 1px solid color-mix(in oklab, var(--room-gold) 46%, transparent);
 }
 
 .track {
   position: relative;
-  width: 100%;
-  height: 0.25rem;
+  width: min(100%, 380px);
+  height: 2px;
+  margin-top: 6px;
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--muted);
+  background: color-mix(in oklab, var(--room-line) 92%, transparent);
 }
 
 .bar {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--primary);
+  background: var(--room-gold);
   transition: width 400ms ease;
 }
 
 .track[data-indeterminate='true'] .bar {
-  width: 35%;
-  animation: slide 1.6s ease-in-out infinite;
+  width: 32%;
+  animation: slide 1.8s ease-in-out infinite;
 }
 
 .meta {
   margin: 0;
-  color: var(--foreground);
-  font-size: 0.8125rem;
-}
-
-.note {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  line-height: 1.6;
+  color: color-mix(in oklab, var(--room-ink-soft) 92%, transparent);
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 @keyframes spin {
@@ -143,6 +158,7 @@
   0% {
     transform: translateX(-120%);
   }
+
   100% {
     transform: translateX(320%);
   }
