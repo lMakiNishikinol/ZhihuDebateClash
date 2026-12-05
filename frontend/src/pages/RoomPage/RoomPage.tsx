@@ -1,11 +1,11 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { WarningBanner } from '@/components/WarningBanner/WarningBanner'
 import { Button } from '@/components/ui/Button/Button'
-import { APP_NAME } from '@/constants/app'
+import { APP_NAME, KANSHAN_GIFS } from '@/constants/app'
 import { useTopicAnalysis, useTopicStageLabel, useTopicStore } from '@/stores/topic/useTopicStore'
 import { analysisModeToOrigin } from '@/utils/dataOrigin'
 import { toErrorCopy, toPageState } from '@/utils/topicPageState'
@@ -50,6 +50,7 @@ export function RoomPage() {
   const [showArchive, setShowArchive] = useState(true)
   const [showNav, setShowNav] = useState(true)
   const [navTab, setNavTab] = useState<'compass' | 'tree'>('compass')
+  const [askOpen, setAskOpen] = useState(false)
 
   const requestedQuery = useRef<string | null>(null)
   useEffect(() => {
@@ -139,6 +140,10 @@ export function RoomPage() {
         </span>
         <span className={styles.crumbCurrent}>议题</span>
         <span className={styles.layer}>第 {depth} 层</span>
+        <DataSourceBadge
+          origin={analysisModeToOrigin(view?.mode)}
+          notice={view?.mode === 'mock' ? '演示模式：固定示例数据' : null}
+        />
       </div>
 
       {mode === 'loading' ? (
@@ -223,12 +228,34 @@ export function RoomPage() {
                 </Button>
               ) : null}
 
+              <Button
+                className={styles.askButton}
+                onClick={() => {
+                  setAskOpen((open) => !open)
+                }}
+                aria-expanded={askOpen}
+              >
+                {askOpen ? '收起询问' : '向这只看山询问'}
+              </Button>
+              {askOpen ? (
+                <div className={styles.askPanel} role="status">
+                  <p>
+                    这里会是和「{archiveViewpoint.label}
+                    」的对话。模型接口还没接，所以现在只有这句说明。
+                  </p>
+                </div>
+              ) : null}
               <p className={styles.archiveNote}>对话为演示，未接入模型。</p>
             </aside>
           ) : null}
 
           <section className={styles.stage} aria-labelledby="stage-title">
-            <span className={styles.lamp} aria-hidden="true" />
+            <span className={styles.lamp} aria-hidden="true">
+              <i className={styles.lampCord} />
+              <i className={styles.lampShade} />
+              <i className={styles.lampBulb} />
+              <i className={styles.lampCone} />
+            </span>
             <p className={styles.stageEyebrow}>这一桌正在讨论</p>
             <h1 className={styles.stageTitle} id="stage-title">
               {query}
@@ -236,11 +263,11 @@ export function RoomPage() {
             <p className={styles.stageHint}>点击看山了解观点；有子观点时可以展开继续向下探索。</p>
 
             <ul className={styles.seats} data-count={Math.min(seats.length, 6)}>
-              {seats.slice(0, 6).map((seat) => (
+              {seats.slice(0, 6).map((seat, index) => (
                 <li className={styles.seat} key={seat.id}>
                   <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
                     <span className={styles.bubbleTag}>
-                      {focus ? '子观点 · 演示' : '主观点 · 演示'}
+                      {focus ? '这个观点下的说法' : '这一桌的主观点'}
                     </span>
                     {seat.bubble}
                   </p>
@@ -253,7 +280,15 @@ export function RoomPage() {
                     }
                     aria-label={`选择观点：${seat.label}`}
                   >
-                    <span className={styles.dogFace} aria-hidden="true" />
+                    <img
+                      className={styles.dogImg}
+                      src={KANSHAN_GIFS[index % KANSHAN_GIFS.length]}
+                      alt=""
+                      width={200}
+                      height={200}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <span className={styles.dogName}>{seat.label}</span>
                   </NavLink>
                   {seat.childCount > 0 ? (
@@ -272,15 +307,10 @@ export function RoomPage() {
               <p className={styles.note}>这次没有整理出观点，可以返回大厅换一个议题。</p>
             ) : null}
 
+            <span className={styles.table} aria-hidden="true" />
+            <span className={styles.floor} aria-hidden="true" />
+
             <p className={styles.floorLine}>把不同的想法，放在同一张桌上。</p>
-            <DataSourceBadge
-              origin={analysisModeToOrigin(view.mode)}
-              notice={
-                view.mode === 'mock'
-                  ? '后端当前为演示模式（MOCK_MODE=true），立场与理由是固定示例。'
-                  : null
-              }
-            />
           </section>
 
           {showNav ? (

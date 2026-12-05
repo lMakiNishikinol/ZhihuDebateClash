@@ -1,4 +1,4 @@
-﻿.room {
+.room {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -317,21 +317,6 @@
   text-decoration: none;
 }
 
-.dogFace {
-  width: 96px;
-  height: 96px;
-  border-radius: 48px 48px 40px 40px;
-  background:
-    radial-gradient(circle at 34% 46%, var(--room-bg) 0 7%, transparent 8%),
-    radial-gradient(circle at 66% 46%, var(--room-bg) 0 7%, transparent 8%),
-    linear-gradient(180deg, #f7f5ef, #dedbcf);
-}
-
-.dog:hover .dogFace,
-.dog:focus-visible .dogFace {
-  box-shadow: 0 0 0 2px var(--room-gold);
-}
-
 .dogName {
   padding: 1px 8px;
   border-radius: 3px;
@@ -575,4 +560,246 @@
   .seats {
     flex-wrap: wrap;
   }
+}
+
+/* ==== 场景实体化（原型 03-room 的构图）==== */
+.stage {
+  background:
+    radial-gradient(
+      120% 60% at 50% -10%,
+      color-mix(in oklab, var(--room-beam) 22%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      var(--room-bg) 0%,
+      color-mix(in oklab, var(--room-bg) 82%, black) 62%,
+      var(--room-bg) 100%
+    );
+  padding-bottom: 120px;
+}
+.lamp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: none;
+  background: none;
+  clip-path: none;
+}
+.lampCord {
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 1px;
+  height: 44px;
+  background: color-mix(in oklab, var(--room-ink-soft) 55%, transparent);
+}
+.lampShade {
+  position: absolute;
+  top: 44px;
+  left: -34px;
+  width: 68px;
+  height: 22px;
+  border-radius: 50% 50% 6px 6px;
+  background: linear-gradient(180deg, #6a6f62, #3b4038 70%, #2a2f29);
+  box-shadow: inset 0 -6px 10px color-mix(in oklab, black 45%, transparent);
+}
+.lampBulb {
+  position: absolute;
+  top: 62px;
+  left: -7px;
+  width: 14px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--room-beam);
+  box-shadow: 0 0 22px 8px color-mix(in oklab, var(--room-beam) 55%, transparent);
+}
+.lampCone {
+  position: absolute;
+  top: 66px;
+  left: -190px;
+  width: 380px;
+  height: 420px;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--room-beam) 26%, transparent),
+    transparent 78%
+  );
+  pointer-events: none;
+}
+.table {
+  position: absolute;
+  bottom: 108px;
+  left: 50%;
+  width: 74%;
+  max-width: 760px;
+  height: 190px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    110% 120% at 50% 8%,
+    color-mix(in oklab, var(--room-table) 88%, white 12%),
+    var(--room-table) 58%,
+    color-mix(in oklab, var(--room-table) 70%, black) 100%
+  );
+  box-shadow:
+    inset 0 10px 26px color-mix(in oklab, black 38%, transparent),
+    inset 0 -4px 10px color-mix(in oklab, black 22%, transparent),
+    0 26px 48px color-mix(in oklab, black 45%, transparent);
+}
+.floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 210px;
+  background: radial-gradient(
+    120% 80% at 50% 0%,
+    color-mix(in oklab, var(--room-table) 26%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.seats {
+  position: relative;
+  z-index: 1;
+  margin-top: 40px;
+  margin-bottom: -64px;
+}
+.dogImg {
+  width: 100%;
+  max-width: 132px;
+  height: auto;
+  filter: drop-shadow(0 10px 14px color-mix(in oklab, black 55%, transparent));
+}
+.seats[data-count='1'] .dogImg {
+  max-width: 172px;
+}
+.seats[data-count='5'] .dogImg,
+.seats[data-count='6'] .dogImg {
+  max-width: 104px;
+}
+.bubble {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--room-panel-2) 92%, transparent);
+  box-shadow: 0 10px 20px color-mix(in oklab, black 32%, transparent);
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-right: 1px solid var(--room-line);
+  border-bottom: 1px solid var(--room-line);
+}
+.floorLine {
+  position: relative;
+  z-index: 1;
+  margin-top: 76px;
+}
+.askButton {
+  min-height: 46px;
+  height: auto;
+  margin-top: auto;
+  background: var(--room-gold);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+.askButton:hover {
+  background: var(--room-gold-soft);
+}
+.askPanel {
+  padding: 10px 12px;
+  border: 1px solid var(--room-gold);
+  border-radius: 8px;
+  color: var(--room-ink);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.askPanel p {
+  margin: 0;
+}
+.archiveNote {
+  margin-top: 8px;
+}
+.compassSvg {
+  max-width: 100%;
+}
+.crumbs > div {
+  margin-left: 8px;
+}
+
+/* ==== 去 AI 味：颗粒、字阶 ==== */
+.stage::after,
+.archive::after,
+.nav::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: repeating-radial-gradient(
+    circle at 0 0,
+    var(--room-ink) 0 1px,
+    transparent 1px 3px
+  );
+  background-size: 3px 3px;
+}
+.stageHint {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.archiveBody {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dogImg {
+    filter: none;
+  }
+}
+
+/* 灯与内容让位：灯罩悬在标题上方，锥光落在桌面 */
+.stage {
+  padding-top: 168px;
+}
+.lampCone {
+  height: 300px;
+}
+.stageEyebrow {
+  margin-top: -56px;
+}
+.seats {
+  margin-top: 56px;
+  margin-bottom: -88px;
+}
+.bubble::after {
+  bottom: -5px;
+}
+.expand {
+  margin-top: 4px;
+}
+.floorLine {
+  margin-top: 104px;
+}
+.table {
+  bottom: 96px;
+  height: 210px;
+}
+/* 罗盘扇区加缝隙与描边，单色时也读得清边界 */
+.compassSvg path {
+  stroke: var(--room-bg);
+  stroke-width: 1.5;
 }

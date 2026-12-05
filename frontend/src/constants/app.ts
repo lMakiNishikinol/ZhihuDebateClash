@@ -13,6 +13,21 @@ export const THEME_STORAGE_KEY = 'zhihu-theme-mode'
 export const DEMO_DATA_LABEL = '演示数据'
 
 /**
+ * 看山素材，按顺序循环分配给圆桌上的观点。
+ *
+ * 原型 `scroll-demo/assets/` 只有 hello / idle / work 三只，仓库 `资料/素材/`
+ * 里有六只，这里全部用上，避免观点多的时候每只长得一样。
+ */
+export const KANSHAN_GIFS = [
+  '/static/images/kanshan/idle.gif',
+  '/static/images/kanshan/work.gif',
+  '/static/images/kanshan/hello.gif',
+  '/static/images/kanshan/sway.gif',
+  '/static/images/kanshan/sleep.gif',
+  '/static/images/kanshan/ball.gif',
+] as const
+
+/**
  * 站内主要导航项，与 PM 原型一致。
  *
  * 「我的论证图」在原型里就只是入口占位，后端还没有保存态，因此 `to` 为空时
