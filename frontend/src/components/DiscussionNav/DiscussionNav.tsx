@@ -116,6 +116,24 @@ export const DiscussionNav = memo(function DiscussionNav({
                     aria-hidden="true"
                   />
                 ))}
+                {/* 刻度：72 格，每 5° 一格，凑成一块像方向盘的表盘 */}
+                <g className={styles.ticks} aria-hidden="true">
+                  {Array.from({ length: 72 }, (_, index) => {
+                    const angle = (index * 5 - 90) * (Math.PI / 180)
+                    const long = index % 6 === 0
+                    const outer = outerR - 1
+                    const inner = outerR - (long ? 9 : 5)
+                    return (
+                      <line
+                        key={index}
+                        x1={160 + inner * Math.cos(angle)}
+                        y1={160 + inner * Math.sin(angle)}
+                        x2={160 + outer * Math.cos(angle)}
+                        y2={160 + outer * Math.sin(angle)}
+                      />
+                    )
+                  })}
+                </g>
                 <circle cx={160} cy={160} r={25} className={styles.center} />
                 <text x={160} y={164} textAnchor="middle" pointerEvents="none">
                   议题
