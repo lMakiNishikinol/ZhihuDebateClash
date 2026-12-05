@@ -13,6 +13,12 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  css: {
+    modules: {
+      localsConvention: 'camelCaseOnly',
+      generateScopedName: '[name]**[local]**_[hash:base64:8]',
+    },
+  },
   /**
    * 开发期把 `/api` 反代到后端。
    *
@@ -20,24 +26,10 @@ export default defineConfig({
    * 不需要在 URL 里写后端地址，Cookie 也能正常收发。
    */
   server: {
-    proxy: {
-      '/api': {
-        target: BACKEND_ORIGIN,
-        changeOrigin: true,
-      },
-    },
-  },
-  css: {
-    modules: {
-      localsConvention: 'camelCaseOnly',
-      generateScopedName: '[name]**[local]**_[hash:base64:8]',
-    },
-  },
-  server: {
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.VITE_PROXY_TARGET || 'http://localhost:8787',
+        target: BACKEND_ORIGIN,
         changeOrigin: true,
       },
     },
