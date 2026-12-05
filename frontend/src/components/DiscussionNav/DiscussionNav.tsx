@@ -286,9 +286,11 @@ function RoomOrnament() {
   return (
     <div className={styles.ornament} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.35}>
-        <ellipse cx="12" cy="12" rx="11.2" ry="7.2" />
-        <circle cx="12" cy="12" r="4.6" />
-        <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
+        <g className={styles.ornamentTurn}>
+          <ellipse cx="12" cy="12" rx="11.2" ry="7.2" />
+          <circle cx="12" cy="12" r="4.6" />
+          <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
+        </g>
       </svg>
     </div>
   )

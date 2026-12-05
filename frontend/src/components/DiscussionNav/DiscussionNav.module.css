@@ -72,6 +72,7 @@
   gap: 12px;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: clip;
   padding: 0 20px 20px;
 }
 
@@ -379,6 +380,11 @@
   max-width: 300px;
   height: auto;
   aspect-ratio: 1;
+}
+
+/* 转的是 svg 内部的 <g>：整体旋转 <svg> 会让它的外接方框撑大，右栏就多出一条横向滚动条 */
+.ornamentTurn {
+  transform-box: view-box;
   transform-origin: 50% 50%;
   animation: ornament-spin 120s linear infinite;
 }
@@ -390,7 +396,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ornament svg {
+  .ornamentTurn {
     animation: none;
   }
 }
