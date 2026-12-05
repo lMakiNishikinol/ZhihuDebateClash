@@ -62,7 +62,7 @@ ok(
   (await narrow.locator('#room-archive').count()) === 0 &&
     (await narrow.locator('#room-nav').count()) === 0,
 )
-await narrow.getByRole('button', { name: '观点档案' }).click()
+await narrow.getByRole('button', { name: '观点档案', exact: true }).click()
 await narrow.waitForTimeout(300)
 ok(
   '抽屉可打开且带遮罩',

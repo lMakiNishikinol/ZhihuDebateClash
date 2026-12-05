@@ -95,9 +95,7 @@ export function LobbyPage() {
             <p className={styles.failureTitle}>
               {describeApiError(recommendationsError.code).title}
             </p>
-            <p className={styles.failureHint}>
-              议题没取到，但长廊随时可以再走一遍，或者直接提一个问题。
-            </p>
+            <p className={styles.failureHint}></p>
             <div className={styles.failureActions}>
               <Button
                 type="button"
@@ -111,10 +109,6 @@ export function LobbyPage() {
               </Button>
             </div>
           </div>
-        ) : null}
-
-        {!isLoading && tables.length === 0 && !recommendationsError ? (
-          <p className={styles.note}>这次没有取到议题，可以从右上角提一个新问题。</p>
         ) : null}
 
         <p className={styles.counter} aria-hidden="true">
@@ -165,7 +159,7 @@ export function LobbyPage() {
               >
                 <span className={styles.tableMeta}>TABLE {String(index + 1).padStart(2, '0')}</span>
                 <h2 className={styles.tableTitle}>{item.title}</h2>
-                <span className={styles.tableHint}>灯下圆桌 · 点击进入 ↗</span>
+                <span className={styles.tableHint}>点击进入 ↗</span>
                 <span className={styles.pendant} aria-hidden="true">
                   <i className={styles.pendantCord} />
                   <i className={styles.pendantShade} />

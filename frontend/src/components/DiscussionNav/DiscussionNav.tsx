@@ -173,7 +173,6 @@ export const DiscussionNav = memo(function DiscussionNav({
                 <i data-evidence="missing" /> 待补充
               </span>
             </div>
-            <p className={styles.note}>点色块进那一层，外环回到所属观点，点中心回议题全景。</p>
           </>
         ) : (
           <div className={styles.tree}>

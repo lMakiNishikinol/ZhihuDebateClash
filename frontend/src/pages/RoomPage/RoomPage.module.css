@@ -1,4 +1,5 @@
 .room {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -663,4 +664,68 @@
   outline: 2px solid var(--room-gold);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* 左右下角的圆形图标开关：只画图标，名字给读屏 */
+.panelToggle {
+  position: absolute;
+  bottom: 20px;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--room-ink-soft);
+  cursor: pointer;
+  background: color-mix(in oklab, var(--room-panel-2) 76%, transparent);
+  border: 1px solid color-mix(in oklab, var(--room-line) 92%, transparent);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  transition:
+    color var(--ease-out-spring),
+    border-color var(--ease-out-spring),
+    opacity var(--ease-out-spring);
+}
+
+.panelToggle[data-side='left'] {
+  left: 20px;
+}
+
+.panelToggle[data-side='right'] {
+  right: 20px;
+}
+
+/* 面板收起时图标略淡，打开时金色 */
+.panelToggle[data-on='off'] {
+  opacity: 0.62;
+}
+
+.panelToggle[data-on='on'] {
+  color: var(--room-gold);
+  border-color: color-mix(in oklab, var(--room-gold) 46%, transparent);
+}
+
+.panelToggle:hover {
+  color: var(--room-gold);
+  opacity: 1;
+  border-color: var(--room-gold);
+}
+
+.panelToggle:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1024px) {
+  .panelToggle {
+    bottom: 16px;
+  }
+
+  .panelToggle[data-side='left'] {
+    left: 16px;
+  }
+
+  .panelToggle[data-side='right'] {
+    right: 16px;
+  }
 }

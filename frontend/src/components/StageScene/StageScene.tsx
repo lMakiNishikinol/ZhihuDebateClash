@@ -25,7 +25,6 @@ interface StageSceneProps {
   /** 当前处在第 2 层时的观点 id */
   focusId?: string
   depth: number
-  onOpenArchive?: () => void
   /** 当前选中的观点 id，用于舞台上高亮 */
   activeId?: string | null
   /** 这张桌在大厅里的序号，对应原型左上角的 TABLE NN */
@@ -50,7 +49,6 @@ export const StageScene = memo(function StageScene({
   seats,
   basePath,
   focusId,
-  onOpenArchive,
   activeId = null,
   tableIndex = 1,
   depth = 1,
@@ -73,15 +71,11 @@ export const StageScene = memo(function StageScene({
       <span className={styles.dust} aria-hidden="true" />
 
       <div className={styles.stageHead}>
-        <p className={styles.stageEyebrow}>
-          这一桌正在讨论
-          {mode ? <AnalysisModeBadge mode={mode} /> : null}
-          {onOpenArchive ? (
-            <button type="button" className={styles.inlineAction} onClick={onOpenArchive}>
-              展开档案
-            </button>
-          ) : null}
-        </p>
+        {mode ? (
+          <p className={styles.stageEyebrow}>
+            <AnalysisModeBadge mode={mode} />
+          </p>
+        ) : null}
         <h1 className={styles.stageTitle} id="stage-title">
           {query}
         </h1>
@@ -140,11 +134,6 @@ export const StageScene = memo(function StageScene({
       <span className={styles.vignette} aria-hidden="true" />
 
       <span className={styles.grain} aria-hidden="true" />
-
-      <div className={styles.sceneFooter} aria-hidden="true">
-        <span>观点探索 / {depth}</span>
-        <span>灯下圆桌</span>
-      </div>
     </section>
   )
 })

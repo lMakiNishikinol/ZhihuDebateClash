@@ -56,7 +56,7 @@ export function AnalysisLoading({ query, stageLabel, progress, onCancel }: Analy
       <p className={styles.meta}>
         {showCount
           ? `已收集 ${progress.collected} / 目标 ${progress.target} 条来源`
-          : '来源收集完成后开始整理观点'}
+          : 'SETTING THE TABLE'}
       </p>
 
       {onCancel ? (

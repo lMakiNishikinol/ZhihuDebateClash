@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useSearchParams } from 'react-router'
-import { AppSteps } from '@/components/AppSteps/AppSteps'
 import { Button } from '@/components/ui/Button/Button'
 import { Input } from '@/components/ui/Input/Input'
 import { APP_NAME } from '@/constants/app'
@@ -50,7 +49,6 @@ export function AskPage() {
           <strong className={styles.brandName}>{APP_NAME}</strong>
           <span className={styles.brandSub}>ROUND TABLE</span>
         </NavLink>
-        <AppSteps className={styles.steps} current={1} />
         <nav className={styles.nav} aria-label="主导航">
           <NavLink className={styles.navLink} to="/">
             探索大厅
@@ -78,9 +76,7 @@ export function AskPage() {
 
         <p className={styles.eyebrow}>TABLE 00 / 空桌</p>
         <h1 className={styles.title}>把你想问的，放上圆桌</h1>
-        <p className={styles.lead}>
-          写下有争议的问题，或者贴一个知乎问题链接。我们会去检索知乎上的回答，把不同的立场分到座位上。
-        </p>
+        <p className={styles.lead}>写下一个有争议的问题，或者贴上知乎链接。</p>
 
         <form className={styles.form} onSubmit={onSubmit}>
           <label className={styles.srOnly} htmlFor="question">

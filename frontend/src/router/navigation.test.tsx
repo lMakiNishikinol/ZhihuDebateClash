@@ -96,12 +96,15 @@ describe('圆桌递进路由', () => {
     expect(table.getAttribute('href')).toBe(`/topic/${encodeURIComponent(QUERY)}`)
   })
 
-  it('大厅在推荐不可用时给出可操作的提示', async () => {
-    api.getQuestionRecommendations.mockRejectedValue(new Error('离线'))
+  it('推荐接口不可用时不白屏，空桌与提问入口仍在', async () => {
+    api.getQuestionRecommendations.mockRejectedValue(new ApiError('NETWORK_ERROR', '离线'))
 
     renderAt('/')
 
-    expect(await screen.findByText(/没有取到议题/, undefined, { timeout: 3000 })).toBeTruthy()
+    // 议题列表为空，但长廊与提问入口都还在，用户不至于卡死
+    expect(await screen.findByRole('heading', { level: 1, name: '走进观点的大厅' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /说说你想问的/ })).toBeTruthy()
+    expect(await screen.findByRole('alert')).toBeTruthy()
   })
 
   it('推荐接口出错时给「重新获取 / 去提问」两个出口', async () => {

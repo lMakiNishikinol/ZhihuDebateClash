@@ -129,7 +129,7 @@ export function KanshanChat({ topic, viewpointLabel }: KanshanChatProps) {
         </Button>
       </form>
 
-      <p className={styles.note}>对话只留在这个标签页；看山的回复等后端接口接上。</p>
+      <p className={styles.note}>SESSION ONLY · REPLIES PENDING</p>
     </div>
   )
 }

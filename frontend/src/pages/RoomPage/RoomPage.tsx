@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import { NavLink, useParams } from 'react-router'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
-import { AppSteps } from '@/components/AppSteps/AppSteps'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
 import { KanshanChat } from '@/components/KanshanChat/KanshanChat'
 import { evidenceOf } from '@/utils/evidence'
 import { SourceList } from '@/components/SourceList/SourceList'
 import { StageScene } from '@/components/StageScene/StageScene'
+import { BookOpen, Compass } from 'lucide-react'
 import { Button } from '@/components/ui/Button/Button'
 import { APP_NAME, KANSHAN_GIFS } from '@/constants/app'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -88,7 +88,6 @@ export function RoomPage() {
     })),
   }
 
-  const openArchive = useCallback(() => toggleArchive(), [toggleArchive])
   const parallax = usePointerParallax()
 
   return (
@@ -106,30 +105,6 @@ export function RoomPage() {
           {APP_NAME}
           <small>ROUND TABLE</small>
         </span>
-        <div className={styles.toggles}>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={styles.toggle}
-            data-on={panels.showArchive ? 'on' : 'off'}
-            aria-expanded={panels.showArchive}
-            aria-controls="room-archive"
-            onClick={panels.toggleArchive}
-          >
-            观点档案
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={styles.toggle}
-            data-on={panels.showNav ? 'on' : 'off'}
-            aria-expanded={panels.showNav}
-            aria-controls="room-nav"
-            onClick={panels.toggleNav}
-          >
-            讨论导航
-          </Button>
-        </div>
       </header>
 
       <div className={styles.crumbs}>
@@ -150,7 +125,6 @@ export function RoomPage() {
             <span className={styles.crumbCurrent}>{focus.label}</span>
           </>
         ) : null}
-        <AppSteps className={styles.steps} current={depth > 1 ? 3 : 2} />
         <span className={styles.layer}>第 {depth} 层</span>
       </div>
       {mode === 'loading' ? (
@@ -166,7 +140,6 @@ export function RoomPage() {
         <section className={styles.errorBox} role="alert">
           <h1 className={styles.stageTitle}>{query}</h1>
           <p className={styles.errorTitle}>{errorCopy.title}</p>
-          {errorCopy.hint ? <p className={styles.errorHint}>{errorCopy.hint}</p> : null}
           <div className={styles.errorActions}>
             <Button
               onClick={() => {
@@ -284,7 +257,6 @@ export function RoomPage() {
             basePath={`/topic/${encodeURIComponent(query)}`}
             focusId={focus ? viewpointId : undefined}
             depth={depth}
-            onOpenArchive={panels.showArchive ? undefined : openArchive}
             activeId={picked ?? focus?.id ?? null}
             tableIndex={tableIndex}
             summary={view.summary}
@@ -303,6 +275,30 @@ export function RoomPage() {
           ) : null}
         </div>
       ) : null}
+      <button
+        type="button"
+        className={styles.panelToggle}
+        data-side="left"
+        data-on={panels.showArchive ? 'on' : 'off'}
+        aria-label="观点档案"
+        aria-expanded={panels.showArchive}
+        aria-controls="room-archive"
+        onClick={panels.toggleArchive}
+      >
+        <BookOpen aria-hidden="true" size={18} />
+      </button>
+      <button
+        type="button"
+        className={styles.panelToggle}
+        data-side="right"
+        data-on={panels.showNav ? 'on' : 'off'}
+        aria-label="讨论导航"
+        aria-expanded={panels.showNav}
+        aria-controls="room-nav"
+        onClick={panels.toggleNav}
+      >
+        <Compass aria-hidden="true" size={18} />
+      </button>
     </div>
   )
 }
