@@ -69,6 +69,7 @@ export async function getQuestionRecommendations(session: ZhihuSession | undefin
           generatedAt: new Date().toISOString(),
         }
       }
+      return hotResult(candidates, limit, oauthAvailable, hot.fromCache, 'no_recent_favorites')
     } catch {
       return hotResult(candidates, limit, oauthAvailable, hot.fromCache, 'oauth_user_data_unavailable')
     }
