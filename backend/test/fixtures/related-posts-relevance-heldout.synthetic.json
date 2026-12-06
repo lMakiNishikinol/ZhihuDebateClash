@@ -1,0 +1,1620 @@
+{
+  "provenance": "synthetic fixture; invented content, votes and URL IDs; never visit these URLs",
+  "version": 1,
+  "purpose": "frozen independent validation topics before ranking implementation; not blind human annotation or real Zhihu accuracy",
+  "annotationPolicy": {
+    "grade0": "无关",
+    "grade1": "部分相关但不满足限定意图",
+    "grade2": "相关",
+    "grade3": "直接且高度相关",
+    "binaryRelevant": "grade >= 2"
+  },
+  "cases": [
+    {
+      "id": "financing-deep-learning",
+      "provenance": "synthetic fixture",
+      "query": "深度学习 融资",
+      "intent": "寻找深度学习企业融资而非课程收费",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000001",
+          "grade": 0,
+          "rationale": "培训促销非企业融资",
+          "post": {
+            "Title": "[synthetic fixture] 深度学习课程优惠",
+            "ContentText": "[synthetic fixture] 报名融资课程的组合优惠",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000001",
+            "VoteUpCount": 90000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000002",
+          "grade": 3,
+          "rationale": "直接回答",
+          "post": {
+            "Title": "[synthetic fixture] 深度学习企业融资进展",
+            "ContentText": "[synthetic fixture] 介绍新一轮资本投入",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000002",
+            "VoteUpCount": 5
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000003",
+          "grade": 0,
+          "rationale": "明确排除目标主题",
+          "post": {
+            "Title": "[synthetic fixture] 融资周报",
+            "ContentText": "[synthetic fixture] 不讨论深度学习企业",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000003",
+            "VoteUpCount": 80000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000004",
+          "grade": 2,
+          "rationale": "摘要补充全部意图",
+          "post": {
+            "Title": "[synthetic fixture] 创业观察",
+            "ContentText": "[synthetic fixture] 深度学习公司的融资与投资阶段",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000004",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000005",
+          "grade": 2,
+          "rationale": "概念近义但无字面全覆盖",
+          "post": {
+            "Title": "[synthetic fixture] 神经网络初创投资",
+            "ContentText": "[synthetic fixture] 神经网络企业的资本支持",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000005",
+            "VoteUpCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "federated-privacy",
+      "provenance": "synthetic fixture",
+      "query": "联邦学习 隐私保护",
+      "intent": "寻找联邦学习的隐私保护机制",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000006",
+          "grade": 3,
+          "rationale": "直接相关",
+          "post": {
+            "Title": "[synthetic fixture] 联邦学习隐私保护方案",
+            "ContentText": "[synthetic fixture] 讨论数据不出本地的机制",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000006",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000007",
+          "grade": 0,
+          "rationale": "联邦和学习分散出现并非技术",
+          "post": {
+            "Title": "[synthetic fixture] 联邦制度学习笔记",
+            "ContentText": "[synthetic fixture] 政治制度下的隐私保护条例",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000007",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000008",
+          "grade": 2,
+          "rationale": "跨字段互补",
+          "post": {
+            "Title": "[synthetic fixture] 隐私保护概览",
+            "ContentText": "[synthetic fixture] 采用联邦学习训练统计模型",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000008",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000009",
+          "grade": 1,
+          "rationale": "明确缺少限定目标",
+          "post": {
+            "Title": "[synthetic fixture] 联邦学习入门",
+            "ContentText": "[synthetic fixture] 只介绍模型训练，不涉及隐私保护",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000009",
+            "VoteUpCount": 6000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000010",
+          "grade": 2,
+          "rationale": "同义表达",
+          "post": {
+            "Title": "[synthetic fixture] 分布式训练与数据保密",
+            "ContentText": "[synthetic fixture] 多方协作模型训练的隐私保障",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000010",
+            "VoteUpCount": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev-winter-range",
+      "provenance": "synthetic fixture",
+      "query": "电动车 低温 续航",
+      "intent": "寻找电动汽车冬季续航问题",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000011",
+          "grade": 3,
+          "rationale": "全意图",
+          "post": {
+            "Title": "[synthetic fixture] 电动车低温续航测量",
+            "ContentText": "[synthetic fixture] 冬季路测结果",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000011",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000012",
+          "grade": 0,
+          "rationale": "否定主题",
+          "post": {
+            "Title": "[synthetic fixture] 低温食品物流",
+            "ContentText": "[synthetic fixture] 冷链车队的运营，并非电动车续航",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000012",
+            "VoteUpCount": 80000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000013",
+          "grade": 2,
+          "rationale": "标题摘要互补",
+          "post": {
+            "Title": "[synthetic fixture] 电动车评测",
+            "ContentText": "[synthetic fixture] 低温天气的续航里程变化",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000013",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000014",
+          "grade": 2,
+          "rationale": "同义替换",
+          "post": {
+            "Title": "[synthetic fixture] 冬季电动汽车行驶里程",
+            "ContentText": "[synthetic fixture] 寒冷天气车辆能耗记录",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000014",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000015",
+          "grade": 1,
+          "rationale": "只有主体相同",
+          "post": {
+            "Title": "[synthetic fixture] 电动车外观设计",
+            "ContentText": "[synthetic fixture] 车漆配色，不研究续航",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000015",
+            "VoteUpCount": 9000
+          }
+        }
+      ]
+    },
+    {
+      "id": "database-recovery",
+      "provenance": "synthetic fixture",
+      "query": "数据库 备份 恢复",
+      "intent": "寻找数据库备份恢复操作",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000016",
+          "grade": 0,
+          "rationale": "否定核心能力",
+          "post": {
+            "Title": "[synthetic fixture] 数据库恢复工具评测",
+            "ContentText": "[synthetic fixture] 明确不支持数据库备份恢复",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000016",
+            "VoteUpCount": 80000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000017",
+          "grade": 3,
+          "rationale": "直接相关",
+          "post": {
+            "Title": "[synthetic fixture] 数据库备份与恢复步骤",
+            "ContentText": "[synthetic fixture] 备份文件回放方法",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000017",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000018",
+          "grade": 2,
+          "rationale": "仅摘要覆盖",
+          "post": {
+            "Title": "[synthetic fixture] 运维实践",
+            "ContentText": "[synthetic fixture] 数据库备份后的恢复演练",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000018",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000019",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 数据存储快照还原",
+            "ContentText": "[synthetic fixture] 关系型数据持久化副本回滚",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000019",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000020",
+          "grade": 1,
+          "rationale": "只命中数据库",
+          "post": {
+            "Title": "[synthetic fixture] 数据库索引设计",
+            "ContentText": "[synthetic fixture] 查询优化，没有备份主题",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000020",
+            "VoteUpCount": 9999
+          }
+        }
+      ]
+    },
+    {
+      "id": "garbage-collector",
+      "provenance": "synthetic fixture",
+      "query": "垃圾回收 算法",
+      "intent": "寻找编程运行时的垃圾回收算法",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000021",
+          "grade": 3,
+          "rationale": "程序运行时",
+          "post": {
+            "Title": "[synthetic fixture] 垃圾回收算法概览",
+            "ContentText": "[synthetic fixture] 程序内存的标记清扫",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000021",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000022",
+          "grade": 0,
+          "rationale": "同形词是环卫垃圾",
+          "post": {
+            "Title": "[synthetic fixture] 垃圾回收路线算法",
+            "ContentText": "[synthetic fixture] 环卫车辆路线计算",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000022",
+            "VoteUpCount": 99000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000023",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 运行时实践",
+            "ContentText": "[synthetic fixture] 垃圾回收算法的延迟比较",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000023",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000024",
+          "grade": 2,
+          "rationale": "近义概念",
+          "post": {
+            "Title": "[synthetic fixture] 内存自动释放机制",
+            "ContentText": "[synthetic fixture] 对象生命周期与清理策略",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000024",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000025",
+          "grade": 1,
+          "rationale": "只有泛化词",
+          "post": {
+            "Title": "[synthetic fixture] 算法题练习",
+            "ContentText": "[synthetic fixture] 排序与查找，不涉及运行时内存",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000025",
+            "VoteUpCount": 5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "apple-repair",
+      "provenance": "synthetic fixture",
+      "query": "苹果 手机 维修",
+      "intent": "寻找苹果手机维修",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000026",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] 苹果手机维修流程",
+            "ContentText": "[synthetic fixture] 更换屏幕和电池",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000026",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000027",
+          "grade": 0,
+          "rationale": "苹果为水果",
+          "post": {
+            "Title": "[synthetic fixture] 苹果种植机械维修",
+            "ContentText": "[synthetic fixture] 果园设备维护",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000027",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000028",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 售后服务",
+            "ContentText": "[synthetic fixture] 苹果手机的维修报价",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000028",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000029",
+          "grade": 2,
+          "rationale": "英文品牌和近义词",
+          "post": {
+            "Title": "[synthetic fixture] iPhone售后修理",
+            "ContentText": "[synthetic fixture] 屏幕和主板的检修",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000029",
+            "VoteUpCount": 4
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000030",
+          "grade": 1,
+          "rationale": "缺维修限定",
+          "post": {
+            "Title": "[synthetic fixture] 苹果手机摄影",
+            "ContentText": "[synthetic fixture] 拍照技巧",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000030",
+            "VoteUpCount": 4000
+          }
+        }
+      ]
+    },
+    {
+      "id": "opensource-license",
+      "provenance": "synthetic fixture",
+      "query": "开源软件 许可证",
+      "intent": "寻找开源软件许可证约束",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000031",
+          "grade": 3,
+          "rationale": "直接相关",
+          "post": {
+            "Title": "[synthetic fixture] 开源软件许可证对照",
+            "ContentText": "[synthetic fixture] 授权范围和义务",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000031",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000032",
+          "grade": 0,
+          "rationale": "不是开源",
+          "post": {
+            "Title": "[synthetic fixture] 软件许可证销售",
+            "ContentText": "[synthetic fixture] 商业闭源产品授权",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000032",
+            "VoteUpCount": 9999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000033",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 开发者合规",
+            "ContentText": "[synthetic fixture] 开源软件的许可证兼容性",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000033",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000034",
+          "grade": 1,
+          "rationale": "明确不满足限定",
+          "post": {
+            "Title": "[synthetic fixture] 开源软件指南",
+            "ContentText": "[synthetic fixture] 不涉及许可证，仅谈社区协作",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000034",
+            "VoteUpCount": 9000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000035",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 开放源码授权协议",
+            "ContentText": "[synthetic fixture] 再分发及衍生作品规定",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000035",
+            "VoteUpCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "remote-communication",
+      "provenance": "synthetic fixture",
+      "query": "远程办公 沟通",
+      "intent": "寻找远程办公团队沟通方法",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000036",
+          "grade": 3,
+          "rationale": "完整主题",
+          "post": {
+            "Title": "[synthetic fixture] 远程办公团队沟通",
+            "ContentText": "[synthetic fixture] 异步协作与会议记录",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000036",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000037",
+          "grade": 0,
+          "rationale": "不是团队办公",
+          "post": {
+            "Title": "[synthetic fixture] 远程控制设备",
+            "ContentText": "[synthetic fixture] 机器人通信协议",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000037",
+            "VoteUpCount": 50000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000038",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 团队工作实践",
+            "ContentText": "[synthetic fixture] 远程办公的沟通和反馈",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000038",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000039",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 居家协作交流经验",
+            "ContentText": "[synthetic fixture] 分布式团队协同讨论",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000039",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000040",
+          "grade": 1,
+          "rationale": "缺核心限定",
+          "post": {
+            "Title": "[synthetic fixture] 远程办公设备清单",
+            "ContentText": "[synthetic fixture] 不讨论沟通，只列桌椅",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000040",
+            "VoteUpCount": 90000
+          }
+        }
+      ]
+    },
+    {
+      "id": "pet-rail",
+      "provenance": "synthetic fixture",
+      "query": "高铁 宠物 托运",
+      "intent": "寻找高铁宠物托运服务说明",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000041",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] 高铁宠物托运指南",
+            "ContentText": "[synthetic fixture] 服务范围与办理流程",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000041",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000042",
+          "grade": 0,
+          "rationale": "明确不提供目标服务",
+          "post": {
+            "Title": "[synthetic fixture] 高铁服务公告",
+            "ContentText": "[synthetic fixture] 本服务不提供宠物托运",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000042",
+            "VoteUpCount": 9999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000043",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 携宠出行",
+            "ContentText": "[synthetic fixture] 高铁宠物托运的规则和费用",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000043",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000044",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 铁路动物运输手续",
+            "ContentText": "[synthetic fixture] 伴侣动物随车运输的办理",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000044",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000045",
+          "grade": 0,
+          "rationale": "完全缺少宠物及托运",
+          "post": {
+            "Title": "[synthetic fixture] 高铁旅行摄影",
+            "ContentText": "[synthetic fixture] 站台景色",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000045",
+            "VoteUpCount": 6000
+          }
+        }
+      ]
+    },
+    {
+      "id": "solar-storage",
+      "provenance": "synthetic fixture",
+      "query": "光伏 储能 成本",
+      "intent": "寻找光伏储能系统成本分析",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000046",
+          "grade": 3,
+          "rationale": "全主题",
+          "post": {
+            "Title": "[synthetic fixture] 光伏储能成本拆解",
+            "ContentText": "[synthetic fixture] 电池与逆变器的费用",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000046",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000047",
+          "grade": 1,
+          "rationale": "仅部分主题",
+          "post": {
+            "Title": "[synthetic fixture] 光伏组件色彩",
+            "ContentText": "[synthetic fixture] 面板外观展示",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000047",
+            "VoteUpCount": 90000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000048",
+          "grade": 2,
+          "rationale": "摘要互补",
+          "post": {
+            "Title": "[synthetic fixture] 能源项目财务",
+            "ContentText": "[synthetic fixture] 光伏项目配套储能的成本测算",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000048",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000049",
+          "grade": 2,
+          "rationale": "近义概念",
+          "post": {
+            "Title": "[synthetic fixture] 太阳能蓄电系统造价",
+            "ContentText": "[synthetic fixture] 系统建设与维护开支",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000049",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000050",
+          "grade": 1,
+          "rationale": "明确限定缺失",
+          "post": {
+            "Title": "[synthetic fixture] 储能成本报告",
+            "ContentText": "[synthetic fixture] 只算电网储能，不涉及光伏",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000050",
+            "VoteUpCount": 99999
+          }
+        }
+      ]
+    },
+    {
+      "id": "rl-reward",
+      "provenance": "synthetic fixture",
+      "query": "强化学习 奖励设计",
+      "intent": "寻找强化学习奖励函数设计",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000051",
+          "grade": 3,
+          "rationale": "直接相关",
+          "post": {
+            "Title": "[synthetic fixture] 强化学习奖励设计",
+            "ContentText": "[synthetic fixture] 奖励稀疏性与反馈",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000051",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000052",
+          "grade": 0,
+          "rationale": "普通教学奖励非强化学习",
+          "post": {
+            "Title": "[synthetic fixture] 学习奖励制度",
+            "ContentText": "[synthetic fixture] 教师课堂积分",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000052",
+            "VoteUpCount": 9999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000053",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 训练策略",
+            "ContentText": "[synthetic fixture] 强化学习中的奖励设计方法",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000053",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000054",
+          "grade": 1,
+          "rationale": "明确缺限定",
+          "post": {
+            "Title": "[synthetic fixture] 强化学习课程",
+            "ContentText": "[synthetic fixture] 不讨论奖励设计",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000054",
+            "VoteUpCount": 90000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000055",
+          "grade": 2,
+          "rationale": "近义概念",
+          "post": {
+            "Title": "[synthetic fixture] 智能体回报函数构造",
+            "ContentText": "[synthetic fixture] 策略优化的反馈目标",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000055",
+            "VoteUpCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "nlp-sentiment",
+      "provenance": "synthetic fixture",
+      "query": "自然语言处理 情感分析",
+      "intent": "寻找NLP情感分析技术",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000056",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] 自然语言处理情感分析",
+            "ContentText": "[synthetic fixture] 文本分类模型研究",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000056",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000057",
+          "grade": 0,
+          "rationale": "不是计算语言技术",
+          "post": {
+            "Title": "[synthetic fixture] 自然语言学习",
+            "ContentText": "[synthetic fixture] 语言课堂情感交流",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000057",
+            "VoteUpCount": 90000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000058",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 文本模型实验",
+            "ContentText": "[synthetic fixture] 自然语言处理中的情感分析应用",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000058",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000059",
+          "grade": 2,
+          "rationale": "中英近义",
+          "post": {
+            "Title": "[synthetic fixture] NLP sentiment classification",
+            "ContentText": "[synthetic fixture] 对评论进行情绪分类",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000059",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000060",
+          "grade": 1,
+          "rationale": "限定缺失",
+          "post": {
+            "Title": "[synthetic fixture] 自然语言处理入门",
+            "ContentText": "[synthetic fixture] 只谈分词，不涉及情感分析",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000060",
+            "VoteUpCount": 88888
+          }
+        }
+      ]
+    },
+    {
+      "id": "security-patch",
+      "provenance": "synthetic fixture",
+      "query": "网络安全 漏洞 修复",
+      "intent": "寻找网络安全漏洞修复方法",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000061",
+          "grade": 3,
+          "rationale": "全主题",
+          "post": {
+            "Title": "[synthetic fixture] 网络安全漏洞修复实践",
+            "ContentText": "[synthetic fixture] 补丁验证与回滚",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000061",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000062",
+          "grade": 0,
+          "rationale": "不是技术主题",
+          "post": {
+            "Title": "[synthetic fixture] 漏洞笑话集",
+            "ContentText": "[synthetic fixture] 无网络安全技术",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000062",
+            "VoteUpCount": 60000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000063",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 运维排查",
+            "ContentText": "[synthetic fixture] 网络安全漏洞的修复验证",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000063",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000064",
+          "grade": 1,
+          "rationale": "只通报不讲修复",
+          "post": {
+            "Title": "[synthetic fixture] 网络安全漏洞通报",
+            "ContentText": "[synthetic fixture] 不提供修复方式",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000064",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000065",
+          "grade": 2,
+          "rationale": "近义概念",
+          "post": {
+            "Title": "[synthetic fixture] 信息安全缺陷补救",
+            "ContentText": "[synthetic fixture] 系统弱点的补丁处理",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000065",
+            "VoteUpCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "rust-memory",
+      "provenance": "synthetic fixture",
+      "query": "Rust 并发 内存",
+      "intent": "寻找Rust并发内存管理资料",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000066",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] Rust并发内存模型",
+            "ContentText": "[synthetic fixture] 所有权与线程安全",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000066",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000067",
+          "grade": 0,
+          "rationale": "英文子串和否定",
+          "post": {
+            "Title": "[synthetic fixture] thrust并发内存笔记",
+            "ContentText": "[synthetic fixture] C++计算库，不涉及Rust",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000067",
+            "VoteUpCount": 90000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000068",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 系统语言实践",
+            "ContentText": "[synthetic fixture] Rust并发场景的内存管理",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000068",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000069",
+          "grade": 1,
+          "rationale": "部分主题",
+          "post": {
+            "Title": "[synthetic fixture] Rust语法入门",
+            "ContentText": "[synthetic fixture] 仅介绍变量与循环",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000069",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000070",
+          "grade": 2,
+          "rationale": "混合表达",
+          "post": {
+            "Title": "[synthetic fixture] Rust ownership threads",
+            "ContentText": "[synthetic fixture] 线程共享时的内存所有权",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000070",
+            "VoteUpCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpp-tests",
+      "provenance": "synthetic fixture",
+      "query": "C++ 单元测试",
+      "intent": "寻找C++单元测试资料",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000071",
+          "grade": 3,
+          "rationale": "完整主题",
+          "post": {
+            "Title": "[synthetic fixture] C++单元测试组织",
+            "ContentText": "[synthetic fixture] 测试夹具与断言",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000071",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000072",
+          "grade": 0,
+          "rationale": "语言不同且否定",
+          "post": {
+            "Title": "[synthetic fixture] C单元测试经验",
+            "ContentText": "[synthetic fixture] 仅支持C，不涉及C++",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000072",
+            "VoteUpCount": 99000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000073",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 代码质量",
+            "ContentText": "[synthetic fixture] 在C++中编写单元测试",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000073",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000074",
+          "grade": 1,
+          "rationale": "限定缺失",
+          "post": {
+            "Title": "[synthetic fixture] C++编译配置",
+            "ContentText": "[synthetic fixture] 不讨论单元测试",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000074",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000075",
+          "grade": 2,
+          "rationale": "中英对应",
+          "post": {
+            "Title": "[synthetic fixture] C++ unit testing",
+            "ContentText": "[synthetic fixture] 独立函数验证与测试替身",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000075",
+            "VoteUpCount": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpu-memory",
+      "provenance": "synthetic fixture",
+      "query": "GPU 推理 显存",
+      "intent": "寻找GPU推理显存使用资料",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000076",
+          "grade": 3,
+          "rationale": "完整主题",
+          "post": {
+            "Title": "[synthetic fixture] GPU推理显存优化",
+            "ContentText": "[synthetic fixture] 批大小与缓存管理",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000076",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000077",
+          "grade": 1,
+          "rationale": "缺推理意图",
+          "post": {
+            "Title": "[synthetic fixture] GPU渲染参数",
+            "ContentText": "[synthetic fixture] 仅图形，不涉及推理",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000077",
+            "VoteUpCount": 90000
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000078",
+          "grade": 2,
+          "rationale": "跨字段",
+          "post": {
+            "Title": "[synthetic fixture] 模型部署",
+            "ContentText": "[synthetic fixture] GPU推理时的显存占用",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000078",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000079",
+          "grade": 2,
+          "rationale": "中英近义",
+          "post": {
+            "Title": "[synthetic fixture] inference GPU memory",
+            "ContentText": "[synthetic fixture] 生成模型的设备内存管理",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000079",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000080",
+          "grade": 0,
+          "rationale": "推理为小说类型",
+          "post": {
+            "Title": "[synthetic fixture] 推理小说集",
+            "ContentText": "[synthetic fixture] 谜题情节",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000080",
+            "VoteUpCount": 99999
+          }
+        }
+      ]
+    },
+    {
+      "id": "battery-reuse",
+      "provenance": "synthetic fixture",
+      "query": "电池 回收 利用",
+      "intent": "寻找废旧电池回收利用资料",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000081",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] 电池回收利用路径",
+            "ContentText": "[synthetic fixture] 梯次使用和材料再生",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000081",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000082",
+          "grade": 0,
+          "rationale": "无回收利用",
+          "post": {
+            "Title": "[synthetic fixture] 电池销售价格",
+            "ContentText": "[synthetic fixture] 新产品零售价",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000082",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000083",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 环保工程",
+            "ContentText": "[synthetic fixture] 电池回收后的再生利用",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000083",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000084",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 废旧蓄电池再生",
+            "ContentText": "[synthetic fixture] 材料循环使用技术",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000084",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000085",
+          "grade": 1,
+          "rationale": "缺利用流程",
+          "post": {
+            "Title": "[synthetic fixture] 电池回收网点",
+            "ContentText": "[synthetic fixture] 不负责再生利用",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000085",
+            "VoteUpCount": 88888
+          }
+        }
+      ]
+    },
+    {
+      "id": "counseling-cost",
+      "provenance": "synthetic fixture",
+      "query": "心理咨询 服务费用",
+      "intent": "寻找心理咨询服务费用说明",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000086",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] 心理咨询服务费用组成",
+            "ContentText": "[synthetic fixture] 收费项目说明",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000086",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000087",
+          "grade": 0,
+          "rationale": "主体服务不同",
+          "post": {
+            "Title": "[synthetic fixture] 心理咨询培训费用",
+            "ContentText": "[synthetic fixture] 课程报名而非咨询服务",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000087",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000088",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 服务介绍",
+            "ContentText": "[synthetic fixture] 心理咨询的服务费用及计价",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000088",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000089",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 心理辅导收费标准",
+            "ContentText": "[synthetic fixture] 专业面谈的计费说明",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000089",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000090",
+          "grade": 1,
+          "rationale": "限定缺失",
+          "post": {
+            "Title": "[synthetic fixture] 心理咨询随笔",
+            "ContentText": "[synthetic fixture] 不讨论服务费用",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000090",
+            "VoteUpCount": 88888
+          }
+        }
+      ]
+    },
+    {
+      "id": "bert-classifier",
+      "provenance": "synthetic fixture",
+      "query": "BERT 文本分类",
+      "intent": "寻找BERT文本分类技术",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000091",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] BERT文本分类实践",
+            "ContentText": "[synthetic fixture] 编码模型的监督训练",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000091",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000092",
+          "grade": 0,
+          "rationale": "英语子串",
+          "post": {
+            "Title": "[synthetic fixture] Robert文本整理",
+            "ContentText": "[synthetic fixture] 人名不是BERT模型",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000092",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000093",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 模型实验记录",
+            "ContentText": "[synthetic fixture] 使用BERT进行文本分类",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000093",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000094",
+          "grade": 2,
+          "rationale": "中英对应",
+          "post": {
+            "Title": "[synthetic fixture] BERT text classification",
+            "ContentText": "[synthetic fixture] 分类头和训练样本",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000094",
+            "VoteUpCount": 1
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000095",
+          "grade": 1,
+          "rationale": "缺应用限定",
+          "post": {
+            "Title": "[synthetic fixture] BERT预训练日志",
+            "ContentText": "[synthetic fixture] 仅预训练，不涉及文本分类",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000095",
+            "VoteUpCount": 88888
+          }
+        }
+      ]
+    },
+    {
+      "id": "digital-payments",
+      "provenance": "synthetic fixture",
+      "query": "数字人民币 跨境支付",
+      "intent": "寻找数字人民币跨境支付资料",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000096",
+          "grade": 3,
+          "rationale": "全主题",
+          "post": {
+            "Title": "[synthetic fixture] 数字人民币跨境支付进展",
+            "ContentText": "[synthetic fixture] 结算流程与试点",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000096",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000097",
+          "grade": 0,
+          "rationale": "分散词非支付主题",
+          "post": {
+            "Title": "[synthetic fixture] 数字艺术人民币图样",
+            "ContentText": "[synthetic fixture] 艺术作品展示",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000097",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000098",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 金融基础设施",
+            "ContentText": "[synthetic fixture] 数字人民币的跨境支付场景",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000098",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000099",
+          "grade": 1,
+          "rationale": "明确功能缺失",
+          "post": {
+            "Title": "[synthetic fixture] 数字人民币钱包说明",
+            "ContentText": "[synthetic fixture] 不支持跨境支付",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000099",
+            "VoteUpCount": 88888
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000100",
+          "grade": 2,
+          "rationale": "近义表达",
+          "post": {
+            "Title": "[synthetic fixture] 央行数字货币国际结算",
+            "ContentText": "[synthetic fixture] 跨国转账流程",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000100",
+            "VoteUpCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "self-supervised",
+      "provenance": "synthetic fixture",
+      "query": "自监督学习 样本",
+      "intent": "寻找自监督学习样本构造",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000101",
+          "grade": 3,
+          "rationale": "直接主题",
+          "post": {
+            "Title": "[synthetic fixture] 自监督学习样本构造",
+            "ContentText": "[synthetic fixture] 正负样本选择",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000101",
+            "VoteUpCount": 3
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000102",
+          "grade": 0,
+          "rationale": "概念不同",
+          "post": {
+            "Title": "[synthetic fixture] 监督学习样本清洗",
+            "ContentText": "[synthetic fixture] 有标注监督任务，不是自监督",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000102",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000103",
+          "grade": 2,
+          "rationale": "摘要完整",
+          "post": {
+            "Title": "[synthetic fixture] 表征训练实验",
+            "ContentText": "[synthetic fixture] 自监督学习的样本生成",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000103",
+            "VoteUpCount": 2
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000104",
+          "grade": 1,
+          "rationale": "缺限定",
+          "post": {
+            "Title": "[synthetic fixture] 自监督学习概览",
+            "ContentText": "[synthetic fixture] 只讨论评测，不涉及样本",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000104",
+            "VoteUpCount": 88888
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000105",
+          "grade": 2,
+          "rationale": "英文对应",
+          "post": {
+            "Title": "[synthetic fixture] self-supervised data construction",
+            "ContentText": "[synthetic fixture] 无人工标签的训练材料构建",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000105",
+            "VoteUpCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-service-match",
+      "provenance": "synthetic fixture",
+      "query": "海水淡化 能耗",
+      "intent": "寻找海水淡化能耗资料，本组无相关内容",
+      "candidates": [
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000106",
+          "grade": 0,
+          "rationale": "只摄影",
+          "post": {
+            "Title": "[synthetic fixture] 海水摄影作品",
+            "ContentText": "[synthetic fixture] 海滨风景",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000106",
+            "VoteUpCount": 99999
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000107",
+          "grade": 0,
+          "rationale": "非淡化",
+          "post": {
+            "Title": "[synthetic fixture] 淡水鱼饲养",
+            "ContentText": "[synthetic fixture] 观赏鱼管理",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000107",
+            "VoteUpCount": 88888
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-question-910000000000108",
+          "grade": 1,
+          "rationale": "只有设施主题",
+          "post": {
+            "Title": "[synthetic fixture] 海水淡化风景介绍",
+            "ContentText": "[synthetic fixture] 只讲园区景色，不讨论能耗",
+            "ContentType": "Question",
+            "Url": "https://www.zhihu.com/question/910000000000108",
+            "VoteUpCount": 77777
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-answer-910000000000109",
+          "grade": 0,
+          "rationale": "非海水淡化",
+          "post": {
+            "Title": "[synthetic fixture] 能耗监测",
+            "ContentText": "[synthetic fixture] 家庭电器功耗",
+            "ContentType": "Answer",
+            "Url": "https://www.zhihu.com/question/910000000000001/answer/910000000000109",
+            "VoteUpCount": 66666
+          }
+        },
+        {
+          "provenance": "synthetic fixture",
+          "expectedId": "zhihu-article-910000000000110",
+          "grade": 0,
+          "rationale": "完全无关",
+          "post": {
+            "Title": "[synthetic fixture] 食盐菜谱",
+            "ContentText": "[synthetic fixture] 厨房调味",
+            "ContentType": "Article",
+            "Url": "https://zhuanlan.zhihu.com/p/910000000000110",
+            "VoteUpCount": 55555
+          }
+        }
+      ]
+    }
+  ]
+}
