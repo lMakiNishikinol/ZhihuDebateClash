@@ -4,6 +4,7 @@ import axios from 'axios'
 
 import { env } from '../config/env.js'
 import { sharedStore } from './memoryStore.js'
+import { OAuthSessionStore } from './oauthSessionStore.js'
 import { AppError } from '../utils/errors.js'
 
 export interface ZhihuOAuthUser {
@@ -28,7 +29,10 @@ interface OAuthState {
 }
 
 const STATE_KEY_PREFIX = 'oauth-state:'
-const SESSION_KEY_PREFIX = 'oauth-session:'
+const persistentSessions = new OAuthSessionStore<ZhihuSession>(
+  env.ZHIHU_OAUTH_SESSION_STORE_PATH,
+  env.ZHIHU_OAUTH_APP_KEY ?? 'oauth-not-configured',
+)
 
 export function buildZhihuAuthorizationUrl() {
   requireOAuthConfig()
@@ -88,13 +92,14 @@ export async function exchangeOAuthCode(code: string, callbackState?: string) {
     }
 
     const expiresInMs = Math.max(60_000, (tokenResponse.data.expires_in ?? 3_600) * 1000)
+    const sessionLifetimeMs = Math.min(env.ZHIHU_OAUTH_SESSION_TTL_MS, expiresInMs)
     const sessionId = randomUUID()
     const session: ZhihuSession = {
       accessToken,
-      expiresAt: Date.now() + expiresInMs,
+      expiresAt: Date.now() + sessionLifetimeMs,
       user,
     }
-    await sharedStore.set(sessionKey(sessionId), session, Math.min(env.ZHIHU_OAUTH_SESSION_TTL_MS, expiresInMs))
+    await persistentSessions.set(sessionId, session)
     return { sessionId, user, expiresAt: session.expiresAt }
   } catch (error) {
     if (error instanceof AppError) {
@@ -113,9 +118,9 @@ export async function getSession(sessionId: string | undefined) {
   if (!sessionId) {
     throw new AppError(401, 'ZHIHU_NOT_LOGGED_IN', '请先登录知乎。')
   }
-  const session = await sharedStore.get<ZhihuSession>(sessionKey(sessionId))
+  const session = await persistentSessions.get(sessionId)
   if (!session || session.expiresAt <= Date.now()) {
-    await sharedStore.delete(sessionKey(sessionId))
+    await persistentSessions.delete(sessionId)
     throw new AppError(401, 'ZHIHU_SESSION_EXPIRED', '知乎登录已过期，请重新登录。')
   }
   return session
@@ -123,7 +128,7 @@ export async function getSession(sessionId: string | undefined) {
 
 export async function deleteSession(sessionId: string | undefined) {
   if (sessionId) {
-    await sharedStore.delete(sessionKey(sessionId))
+    await persistentSessions.delete(sessionId)
   }
 }
 
@@ -135,10 +140,6 @@ function requireOAuthConfig() {
 
 function stateKey(state: string) {
   return `${STATE_KEY_PREFIX}${state}`
-}
-
-function sessionKey(sessionId: string) {
-  return `${SESSION_KEY_PREFIX}${sessionId}`
 }
 
 function normalizeUser(user: ZhihuOAuthUser) {

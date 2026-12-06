@@ -8,6 +8,11 @@ import { AppError } from '../utils/errors.js'
 
 export const recommendationsRouter = Router()
 
+recommendationsRouter.use((_request, response, next) => {
+  response.setHeader('Cache-Control', 'private, no-store')
+  next()
+})
+
 recommendationsRouter.get('/recommendations/questions', async (request, response, next) => {
   try {
     const limit = parseLimit(request.query.limit)
