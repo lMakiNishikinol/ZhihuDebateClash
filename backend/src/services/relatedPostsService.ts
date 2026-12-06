@@ -1,6 +1,7 @@
 import { env } from '../config/env.js'
 import { AppError } from '../utils/errors.js'
 import { ZhihuClient } from './zhihuClient.js'
+import { buildQueryProfile, scoreRelatedPost, selectDiverse } from './relatedPostsRanking.js'
 
 export interface RelatedPost {
   id: string
@@ -78,6 +79,7 @@ interface Link {
 interface Ranked {
   post: RelatedPost
   score: number
+  relevanceScore?: number
   index: number
 }
 type RecordValue = Record<string, unknown>
@@ -87,6 +89,7 @@ const record = (value: unknown): RecordValue =>
 export async function getRelatedPosts(
   rawQuery: unknown,
   rawLimit?: unknown,
+  ranking: 'v1' | 'v2' = 'v2', // Internal comparison only; HTTP route accepts no ranking parameter.
 ): Promise<RelatedPostsResponse> {
   const { query, limit } = parseInput(rawQuery, rawLimit)
   if (env.MOCK_MODE)
@@ -97,19 +100,18 @@ export async function getRelatedPosts(
       generatedAt: new Date().toISOString(),
     }
   const question = findQuestion(query)
-  const ranked = question ? await fromQuestion(question) : await fromSearch(query)
+  const ranked = question ? await fromQuestion(question) : await fromSearch(query, ranking)
   const unique = new Map<string, Ranked>()
   for (const candidate of ranked) {
     const previous = unique.get(candidate.post.url)
     if (!previous || compare(candidate, previous) < 0) unique.set(candidate.post.url, candidate)
   }
+  const ordered = [...unique.values()].sort(compare)
+  const selected = ranking === 'v2' && !question ? selectDiverse(ordered, limit) : ordered.slice(0, limit)
   return {
     mode: 'live',
     query,
-    items: [...unique.values()]
-      .sort(compare)
-      .slice(0, limit)
-      .map((item) => item.post),
+    items: selected.map((item) => item.post),
     generatedAt: new Date().toISOString(),
   }
 }
@@ -128,13 +130,20 @@ function parseInput(rawQuery: unknown, rawLimit: unknown) {
     throw new AppError(400, 'INVALID_REQUEST', 'limit 必须是 1 到 3 之间的整数。')
   return { query: rawQuery.trim(), limit }
 }
-async function fromSearch(query: string): Promise<Ranked[]> {
+async function fromSearch(query: string, ranking: 'v1' | 'v2'): Promise<Ranked[]> {
   const response = await client.search(query, POOL_SIZE)
   const terms = keywords(query)
+  const profile = ranking === 'v2' ? buildQueryProfile(query) : undefined
   return items(response).flatMap((raw, index) => {
     const value = record(raw),
       post = searchPost(value)
     if (!post) return []
+    if (profile) {
+      const scored = scoreRelatedPost(profile, post)
+      if (!scored) return []
+      post.reason = scored.reason
+      return [{ post, score: scored.score, relevanceScore: scored.relevanceScore, index }]
+    }
     const titleHits = terms.filter((term) => contains(post.title, term))
     const excerptHits = terms.filter((term) => contains(post.excerpt ?? '', term))
     const hits = terms.filter((term) => titleHits.includes(term) || excerptHits.includes(term))

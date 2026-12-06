@@ -132,13 +132,17 @@ Invoke-RestMethod 'http://127.0.0.1:8787/api/topics/related-posts?query=mock%3An
 完整契约和前端待办见 [相关帖子接口说明](../docs/前端-待接入-相关帖子接口.md)；本次验收见 [Issue #4 后端报告](../docs/acceptance/issue4-related-posts-backend.md)。前端仍需消费 mode、修正任意错误永久禁用请求的问题；后端完成不代表整个 Issue 已完成。
 
 
-## 相关帖子离线相关性评估
+## 相关帖子 V2 排序与离线评估
+
+普通文本相关帖子默认使用 V2：保留短语/概念，先检查覆盖和明确否定，再以有限字段证据及有界点赞重排；同相关分内可作类型软多样性。问题链接模式、外部 DTO、limit≤3、Count=10 及错误机制不变。纯关键词无法保证消除多义/否定误判，见下面报告。
 
 ```bash
-# 不需要 .env 或真实凭证；只调用绑定回环地址的 HTTP fixture
-npm run evaluate:relevance -- --output ../docs/acceptance/issue4-related-posts-relevance/baseline.json
+# 不需要 .env 或真实凭证，仅回环 HTTP fixture；固定输出本阶段 comparison.json
+npm run evaluate:relevance
+# 构建后可运行本地 CPU 微基准，不是 API 耗时
+node scripts/benchmark-related-posts-ranking.mjs
 ```
 
-17 个 synthetic fixture 用例、逐条 grade/rationale 与明确查询意图，评估实际未修改的 relatedPostsService。grade>=2 视为相关；Precision@3 固定以 3 为分母，Recall/MRR 对有相关标注的用例计算，无结果场景单独统计。完整指标定义、候选池边界、逐例排序与未实施的改进方案见 [评估报告](../docs/acceptance/issue4-related-posts-relevance.md)。
+原17例及历史baseline逐字节保留；新增22议题/110候选在实现前冻结。比较器为两算法使用相同输入，包含 P@3、Recall@3、MRR、NDCG@3、覆盖率及实际返回精度。标签和案例均是 synthetic fixture，不能当真实知乎数据或真实检索准确率。历史未标注真实响应不计入指标。
 
-评估使用本地占位认证和本地 Search API 替身，屏蔽 dotenv 默认文件查找，不读取真实凭证、不访问合成 URL、不调用真实知乎或 AI。生产分支返回的 mode=live 仅意味着未走内建 Mock，不能把合成评估称为真实准确率。原有未标注真实响应不计入质量指标。npm test 包含指标/标签/重复基线的回归；排序算法本身未在本轮修改。
+当前报告：[V1/V2实施验收](../docs/acceptance/issue4-related-posts-ranking-v2.md)；历史阶段四报告：[原始基线](../docs/acceptance/issue4-related-posts-relevance.md)。旧报告中的命令与默认算法属于历史阶段；当前统一使用上述入口，输出 comparison.json，不改写原 baseline.json。npm test 包含冻结校验、历史V1复现、V2门槛与生产默认路径对照。

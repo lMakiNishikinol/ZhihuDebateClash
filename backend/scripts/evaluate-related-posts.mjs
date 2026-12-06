@@ -7,12 +7,14 @@ import path from 'node:path'
 
 const backend = fileURLToPath(new URL('../', import.meta.url))
 export const datasetPath = path.join(backend, 'test/fixtures/related-posts-relevance.synthetic.json')
-export function metricsAt3(ranking, relevantIds) {
+export function metricsAt3(ranking, relevantIds, grades = new Map(relevantIds.map(id => [id, 1]))) {
   assert.equal(new Set(ranking).size, ranking.length, 'Ranking must contain unique canonical IDs')
   const relevant = new Set(relevantIds), first = ranking.slice(0, 3)
   const hits = first.filter(id => relevant.has(id)).length
   const index = first.findIndex(id => relevant.has(id))
-  return { hits, returned: first.length, relevantTotal: relevant.size, precisionAt3: hits / 3,
+  const dcg = values => values.slice(0, 3).reduce((sum, grade, i) => sum + (2 ** grade - 1) / Math.log2(i + 2), 0)
+  const ideal = dcg([...grades.values()].sort((a, b) => b - a))
+  return { ndcgAt3: ideal ? dcg(first.map(id => grades.get(id) ?? 0)) / ideal : null, hits, returned: first.length, relevantTotal: relevant.size, precisionAt3: hits / 3,
     returnedPrecision: first.length ? hits / first.length : null,
     recallAt3: relevant.size ? hits / relevant.size : null,
     reciprocalRank: relevant.size ? (index < 0 ? 0 : 1 / (index + 1)) : null }
@@ -24,7 +26,7 @@ export function summarize(rows) {
   const hits = rows.reduce((s, row) => s + row.metrics.hits, 0)
   const returned = rows.reduce((s, row) => s + row.metrics.returned, 0)
   return { caseCount: rows.length, answerableCases: answerable.length,
-    precisionAt3: average('precisionAt3'), recallAt3: average('recallAt3'), mrr: average('reciprocalRank'),
+    ndcgAt3: average('ndcgAt3'), precisionAt3: average('precisionAt3'), recallAt3: average('recallAt3'), mrr: average('reciprocalRank'),
     relevantResultCoverage: answerable.length ? answerable.filter(r => r.metrics.hits > 0).length / answerable.length : null,
     nonemptyValidResultCoverage: rows.filter(r => r.metrics.returned > 0).length / rows.length,
     microReturnedPrecision: returned ? hits / returned : null,
@@ -32,9 +34,9 @@ export function summarize(rows) {
     noAnswerCases: rows.length - answerable.length,
     noAnswerCorrectEmpty: rows.filter(r => !r.metrics.relevantTotal && !r.metrics.returned).length }
 }
-export async function evaluateRelevance({ repeats = 2 } = {}) {
+export async function evaluateRelevance({ repeats = 2, datasetFile = datasetPath, algorithm = 'v1' } = {}) {
   assert.ok(Number.isInteger(repeats) && repeats >= 1)
-  const dataset = JSON.parse(await readFile(datasetPath, 'utf8'))
+  const dataset = JSON.parse(await readFile(datasetFile, 'utf8'))
   assert.match(dataset.provenance, /synthetic fixture/)
   let active, candidateRows = [], calls = []
   const fixture = createServer((request, response) => {
@@ -55,7 +57,11 @@ export async function evaluateRelevance({ repeats = 2 } = {}) {
   process.env.ZHIHU_ACCESS_SECRET = 'synthetic-fixture-only-not-a-credential'
   process.env.NO_PROXY = '127.0.0.1,localhost'
   try {
-    const { getRelatedPosts } = await import('../dist/services/relatedPostsService.js')
+    const { env } = await import('../dist/config/env.js')
+    env.ZHIHU_API_BASE = process.env.ZHIHU_API_BASE
+    env.ZHIHU_ACCESS_SECRET = process.env.ZHIHU_ACCESS_SECRET
+    env.MOCK_MODE = false
+    const { getRelatedPosts } = await import(`../dist/services/relatedPostsService.js?evaluation=${fixture.address().port}`)
     async function run(testCase, rows = testCase.candidates) {
       active = testCase; candidateRows = rows
       const startCalls = calls.length, labels = new Map()
@@ -65,7 +71,7 @@ export async function evaluateRelevance({ repeats = 2 } = {}) {
         if (labels.has(row.expectedId)) assert.equal(labels.get(row.expectedId).grade, row.grade)
         labels.set(row.expectedId, row)
       }
-      const result = await getRelatedPosts(testCase.query, 3)
+      const result = await getRelatedPosts(testCase.query, 3, algorithm === 'production' ? undefined : algorithm)
       assert.equal(calls.length - startCalls, 1, 'One LOCAL search call per evaluation')
       assert.ok(result.items.length <= 3)
       assert.equal(new Set(result.items.map(i => i.url)).size, result.items.length)
@@ -79,7 +85,7 @@ export async function evaluateRelevance({ repeats = 2 } = {}) {
       return { id: testCase.id, query: testCase.query, intent: testCase.intent,
         fixtureRows: rows.length, observedRows: Math.min(rows.length, 10), uniqueLabelledEntities: labels.size,
         searchRequest: calls.at(-1), ranking,
-        metrics: metricsAt3(ranking.map(i => i.id), positives),
+        metrics: metricsAt3(ranking.map(i => i.id), positives, new Map([...labels].map(([id, row]) => [id, row.grade]))),
         windowRecallAt3: windowPositiveIds.length ? ranking.filter(i => i.relevant).length / windowPositiveIds.length : null,
         falseNegatives: positives.filter(id => !ranking.some(item => item.id === id)).map(id => ({ id, annotation: labels.get(id).rationale, presentInTopTen: rows.slice(0, 10).some(r => r.expectedId === id) })),
         oracleRecallAt3FullFixture: positives.length ? Math.min(3, positives.length) / positives.length : null,
@@ -93,12 +99,12 @@ export async function evaluateRelevance({ repeats = 2 } = {}) {
     }
     for (const other of runs.slice(1)) assert.deepEqual(other, runs[0], 'Repeated rankings/metrics must be identical')
     const boundary = dataset.cases.find(c => c.id === 'outside-top-ten'), poolSensitivity = []
-    for (const size of [3, 5, 10, 12]) poolSensitivity.push({ suppliedPrefixRows: size, result: await run(boundary, boundary.candidates.slice(0, size)) })
-    const control = await run(boundary, [...boundary.candidates.slice(10), ...boundary.candidates.slice(0, 8)])
+    for (const size of boundary ? [3, 5, 10, 12] : []) poolSensitivity.push({ suppliedPrefixRows: size, result: await run(boundary, boundary.candidates.slice(0, size)) })
+    const control = boundary ? await run(boundary, [...boundary.candidates.slice(10), ...boundary.candidates.slice(0, 8)]) : null
     const algorithmHash = createHash('sha256').update(await readFile(path.join(backend, 'src/services/relatedPostsService.ts'))).digest('hex')
     return { provenance: 'OFFLINE SYNTHETIC FIXTURE EVALUATION; not real Zhihu accuracy', annotationPolicy: dataset.annotationPolicy,
       methodology: { cutoff: 3, positiveThreshold: 2, summaryDenominator: 'answerable cases only; full unique labelled fixture universe for recall', noAnswerMetrics: 'recall and RR null; empty correctness reported separately', precisionDenominator: 'always 3; additionally report precision over actual returned items', candidateLimit: 10, builtInMockUsed: false, historicalRealEvidenceIncluded: false },
-      environment: { node: process.version, icu: process.versions.icu, algorithmSha256: algorithmHash, datasetSha256: createHash('sha256').update(await readFile(datasetPath)).digest('hex') },
+      algorithm, environment: { node: process.version, icu: process.versions.icu, algorithmSha256: algorithmHash, datasetSha256: createHash('sha256').update(await readFile(datasetFile)).digest('hex') },
       summary: summarize(runs[0]), cases: runs[0], repeatCount: repeats, reproducible: true,
       poolSensitivity, relevantInsideWindowControl: control, localSearchCalls: calls.length, realZhihuCalls: 0, realAiCalls: 0 }
   } finally {
@@ -111,6 +117,8 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
   if (outputIndex >= 0) {
     assert.ok(process.argv[outputIndex + 1], '--output requires a path')
     const output = path.resolve(process.argv[outputIndex + 1])
+    assert.notEqual(output, path.resolve(backend, '../docs/acceptance/issue4-related-posts-relevance/baseline.json'), 'Historical baseline is immutable')
+    assert.notEqual(output, datasetPath, 'Frozen dataset is immutable')
     await mkdir(path.dirname(output), { recursive: true })
     await writeFile(output, JSON.stringify(report, null, 2) + '\n')
   }

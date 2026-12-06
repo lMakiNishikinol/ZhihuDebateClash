@@ -39,7 +39,7 @@ test('all synthetic cases have intent, labels and consistent canonical entity ju
   }
 })
 
-test('unchanged production ranking has a reproducible LOCAL HTTP quality baseline and known limitations', async () => {
+test('legacy V1 comparison reproduces the frozen LOCAL HTTP baseline and known limitations', async () => {
   const result = await evaluateRelevance()
   assert.equal(result.repeatCount, 2)
   assert.equal(result.reproducible, true)
