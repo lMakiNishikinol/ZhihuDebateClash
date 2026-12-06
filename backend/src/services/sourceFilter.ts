@@ -66,15 +66,13 @@ export function filterAndRankCandidates(candidates: SourceCandidate[], now = new
     if (!editedAt) {
       stats.unknownDate += 1
     }
-    if (!hasEngagementData(candidate)) {
-      stats.unknownEngagement += 1
-    }
 
     const key = candidate.contentId || canonicalUrl(candidate.url)
     const existing = byKey.get(key)
     if (existing) {
       stats.duplicates += 1
-      if (rankScore(candidate) > rankScore(existing)) {
+      // Match the final ranking policy: observed zero counts beat unknown data too.
+      if (compareCandidates(candidate, existing) < 0) {
         byKey.set(key, candidate)
       }
       continue
@@ -84,6 +82,7 @@ export function filterAndRankCandidates(candidates: SourceCandidate[], now = new
 
   const items = [...byKey.values()].sort(compareCandidates)
   stats.kept = items.length
+  stats.unknownEngagement = items.filter((item) => !hasEngagementData(item)).length
   return { items, stats }
 }
 
@@ -110,7 +109,7 @@ function compareCandidates(left: SourceCandidate, right: SourceCandidate) {
     || (right.voteUpCount || 0) - (left.voteUpCount || 0)
 }
 
-function hasEngagementData(candidate: SourceCandidate) {
+export function hasEngagementData(candidate: SourceCandidate) {
   return candidate.commentCount !== undefined
     || candidate.favoriteCount !== undefined
     || candidate.voteUpCount !== undefined

@@ -68,3 +68,15 @@ test('prioritizes replies, then favorites and likes, while demoting missing enga
   assert.deepEqual(result.items.map((item) => item.title), ['高回复', '高收藏', '高赞', '互动未知'])
   assert.equal(result.stats.unknownEngagement, 1)
 })
+
+
+test('unknown interaction count refers to deduplicated retained sources, including zero as known data', () => {
+ const common = { title: '测试来源', excerpt: '测试摘要', contentType: 'Answer' }
+ const url = 'https://www.zhihu.com/question/1/answer/1'
+ const duplicateUnknown = filterAndRankCandidates([{...common, url}, {...common, url: url+'?tracking=1'}])
+ assert.equal(duplicateUnknown.stats.duplicates, 1)
+ assert.equal(duplicateUnknown.stats.unknownEngagement, 1)
+ const knownDuplicate = filterAndRankCandidates([{...common, url}, {...common, url, commentCount: 0}])
+ assert.equal(knownDuplicate.stats.unknownEngagement, 0)
+ assert.equal(knownDuplicate.items[0].commentCount, 0)
+})
