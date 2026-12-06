@@ -130,3 +130,15 @@ Invoke-RestMethod 'http://127.0.0.1:8787/api/topics/related-posts?query=mock%3An
 ```
 
 完整契约和前端待办见 [相关帖子接口说明](../docs/前端-待接入-相关帖子接口.md)；本次验收见 [Issue #4 后端报告](../docs/acceptance/issue4-related-posts-backend.md)。前端仍需消费 mode、修正任意错误永久禁用请求的问题；后端完成不代表整个 Issue 已完成。
+
+
+## 相关帖子离线相关性评估
+
+```bash
+# 不需要 .env 或真实凭证；只调用绑定回环地址的 HTTP fixture
+npm run evaluate:relevance -- --output ../docs/acceptance/issue4-related-posts-relevance/baseline.json
+```
+
+17 个 synthetic fixture 用例、逐条 grade/rationale 与明确查询意图，评估实际未修改的 relatedPostsService。grade>=2 视为相关；Precision@3 固定以 3 为分母，Recall/MRR 对有相关标注的用例计算，无结果场景单独统计。完整指标定义、候选池边界、逐例排序与未实施的改进方案见 [评估报告](../docs/acceptance/issue4-related-posts-relevance.md)。
+
+评估使用本地占位认证和本地 Search API 替身，屏蔽 dotenv 默认文件查找，不读取真实凭证、不访问合成 URL、不调用真实知乎或 AI。生产分支返回的 mode=live 仅意味着未走内建 Mock，不能把合成评估称为真实准确率。原有未标注真实响应不计入质量指标。npm test 包含指标/标签/重复基线的回归；排序算法本身未在本轮修改。

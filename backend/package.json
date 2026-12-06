@@ -7,7 +7,8 @@
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "npm run build && node --test test/sourceFilter.test.mjs test/aiParser.test.mjs test/recommendationService.test.mjs test/analysisJobRecovery.test.mjs test/analysisServiceExpansion.test.mjs test/relatedPosts.test.mjs",
+    "test": "npm run build && node --test test/sourceFilter.test.mjs test/aiParser.test.mjs test/recommendationService.test.mjs test/analysisJobRecovery.test.mjs test/analysisServiceExpansion.test.mjs test/relatedPosts.test.mjs test/relatedPostsRelevance.test.mjs",
+    "evaluate:relevance": "npm run build && node scripts/evaluate-related-posts.mjs",
     "start": "node dist/server.js"
   },
   "dependencies": {
