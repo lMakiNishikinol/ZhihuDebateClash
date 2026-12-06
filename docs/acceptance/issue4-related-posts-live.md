@@ -2,6 +2,23 @@
 
 验收日期：2026-12-06（北京时间）。分支：`codex/related-posts-frontend`。PR：[#9](https://github.com/lMakiNishikinol/ZhihuHackathon/pull/9)，目标 `codex/related-posts-api`。本轮运行代码为 `51af20940e1dd4ba6be4074708d85388e04f55ae`，后端继承 PR #8 的 `78e35531067e3f3ab075d319afbf713852bcd80e`。
 
+## 最终收口：V2.1历史窗口回放修复（2026-12-06）
+
+本轮只使用第七阶段历史候选进行本地回放，没有再次调用知乎API、AI或打开原文；旧报告、证据和标签不变。后端修复提交4216de4c8d30f1115e0cb4f2d2673231d1ead41c，经正常双亲merge提交3297813676d88a18efa1ef2746fda6e67ac2217f进入前端分支，保留原a2d5cf0历史，不强推。PR #9目标仍codex/related-posts-api。
+
+- 融资：将深度学习保护为完整概念；融资行为和AI/大模型等行业词须有同字段、80字符局部关系支持，保留课程/培训与明确否定控制，不添加公司白名单、不下调所有查询覆盖门槛。历史窗口从0条变3条，目标真实融资候选进入结果。
+- Rust：用有多任务/同时性证据的异步任务、异步状态、同时等待补充并发概念，Rust和内存要求不变。真实“100万个任务同时等待”文章被识别并入选。
+- 排序：移除0.06类型奖励，相关性优先、互动分其次，仅完全同分才作类型平局。原2赞G1回答退出前三，36赞相关文章保留；趋势三条及顺序不变。
+- 验证：backend typecheck、44/44测试、build、evaluate:relevance、git diff --check通过。原17例指标不变，已见22例MRR由0.97619到1、NDCG由0.84072到0.85436，其他主要指标未退化。没有改标签或原门槛；已见集合不能称新盲测。
+
+[完整修复验收与文件清单](issue4-related-posts-live/v2-live/followup-fix.md) · [真实历史窗口前后回放](issue4-related-posts-live/v2-live/followup-replay.json) · [已见合成集本轮指标](issue4-related-posts-live/v2-live/followup-metrics.json)。旧baseline、旧comparison和17/22例冻结SHA保持不变。
+
+前端业务源码/脚本未改，后端目录与PR #8最新代码一致。合并时有一次仅因已核对的LF/CRLF状态被Git保护拦下，确认无内容修改后正常合并成功，没有未解决冲突；未使用覆盖式恢复、stash或强推。前端worktree额外编译一次合并后后端以避免旧dist，未重复运行整套前端测试。
+
+当前无本地工程阻塞。仍有规则语义局限、同问题多个回答可能同时出现，以及此前40362原文访问限制；本轮没有重试真实验证，不能据此宣称原文可读性通过。两个PR保持打开，等待最终合并审核，不部署、不关闭Issue #4。
+
+---
+
 ## 第七阶段：V2三题真实数据验收（2026-12-06）
 
 本轮执行前确认远程HEAD仍06aa2c8，包含后端8097955且默认V2。独立127.0.0.1:8792服务显式MOCK_MODE=false，health实际200/mockMode=false。固定三题各一次GET、共3次Search(Count=10)，AI任务0；没有重试、换词或修改算法。
