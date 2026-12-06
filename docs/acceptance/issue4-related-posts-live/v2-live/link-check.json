@@ -1,0 +1,49 @@
+{
+  "startedAt": "2026-12-06T09:47:00.748Z",
+  "browser": "installed Google Chrome, fresh isolated context; no existing cookies/profile read",
+  "opened": 1,
+  "checks": [
+    {
+      "query": "人工智能行业的发展趋势",
+      "expectedUrl": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+      "expectedTitle": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+      "attempted": true,
+      "startedAt": "2026-12-06T09:47:01.338Z",
+      "navigationStatuses": [
+        403,
+        403
+      ],
+      "httpStatus": 403,
+      "finalUrl": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+      "queryOmittedForPrivacy": false,
+      "pageTitle": "",
+      "accessRestricted": true,
+      "visibleTextLength": 118,
+      "titleMatches": null,
+      "readable": false,
+      "accessCode": "40362",
+      "completedAt": "2026-12-06T09:47:03.300Z",
+      "loginPromptDetected": false,
+      "loginRequired": null,
+      "loginAssessment": "受40362限制，是否登录可解除未知；未尝试登录或绕过。"
+    },
+    {
+      "query": "深度学习 融资",
+      "attempted": false,
+      "reason": "No rank-one item: live empty result"
+    },
+    {
+      "query": "Rust 并发 内存",
+      "expectedUrl": "https://zhuanlan.zhihu.com/p/661868937",
+      "expectedTitle": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+      "attempted": false,
+      "reason": "Not opened after prior access restriction/error"
+    }
+  ],
+  "stopped": true,
+  "stopReason": "Access restriction/login/HTTP failure: no further original pages opened",
+  "finishedAt": "2026-12-06T09:47:03.312Z",
+  "explicitGotoCalls": 1,
+  "navigationObservationNote": "脚本只调用一次goto；浏览器记录两条主文档403响应事件。未显式刷新或重试，未再打开其他原文；不将一次页面打开宣称为一次底层网络事件。",
+  "originalAccessConclusion": "第一条HTTP403/40362，内容不可读；融资题无第一条；Rust按停止规则未尝试，不能判定其不可访问。"
+}
