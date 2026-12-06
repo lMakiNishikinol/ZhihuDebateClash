@@ -58,7 +58,8 @@ export async function compareRankings() {
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const result = await compareRankings()
-  await mkdir(outputDirectory, { recursive: true })
-  await writeFile(path.join(outputDirectory, 'comparison.json'), JSON.stringify(result, null, 2) + '\n')
+  const followupDirectory = path.join(root, 'docs/acceptance/issue4-related-posts-live/v2-live')
+  await mkdir(followupDirectory, { recursive: true })
+  await writeFile(path.join(followupDirectory, 'followup-metrics.json'), JSON.stringify(result, null, 2) + '\n')
   console.log(JSON.stringify({ summaries: Object.fromEntries(Object.entries(result.datasets).map(([name, d]) => [name, { v1: d.v1.summary, v2: d.v2.summary }])), gate: result.gate, eligibleForProduction: result.eligibleForProduction }, null, 2))
 }
