@@ -14,6 +14,11 @@ import {
 
 export const authRouter = Router()
 
+authRouter.use((_request, response, next) => {
+  response.setHeader('Cache-Control', 'private, no-store')
+  next()
+})
+
 authRouter.get('/auth/zhihu/start', async (_request, response, next) => {
   try {
     const { url, state } = buildZhihuAuthorizationUrl()

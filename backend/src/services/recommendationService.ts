@@ -32,6 +32,7 @@ interface HotCache {
 const FRESH_HOT_KEY = 'recommendations:hot:fresh'
 const STALE_HOT_KEY = 'recommendations:hot:stale'
 const zhihuClient = new ZhihuClient()
+let previousHotSelectionKey = ''
 
 const staticQuestions: QuestionRecommendation[] = [
   { title: '大学毕业后，应该考研还是直接工作？', source: 'static', reason: '热门讨论示例' },
@@ -69,6 +70,7 @@ export async function getQuestionRecommendations(session: ZhihuSession | undefin
           generatedAt: new Date().toISOString(),
         }
       }
+      return hotResult(candidates, limit, oauthAvailable, hot.fromCache, 'no_recent_favorites')
     } catch {
       return hotResult(candidates, limit, oauthAvailable, hot.fromCache, 'oauth_user_data_unavailable')
     }
@@ -143,9 +145,38 @@ function hotResult(
     personalized: false,
     oauthAvailable,
     fallbackReason,
-    items: items.slice(0, limit).map((item) => toRecommendation(item, '来自知乎热榜')),
+    items: nextRandomHotItems(items, limit).map((item) => toRecommendation(item, '来自知乎热榜')),
     generatedAt: new Date().toISOString(),
   }
+}
+
+function nextRandomHotItems(items: ZhihuHotItem[], limit: number) {
+  let selected = sampleItems(items, limit)
+  let selectionKey = hotSelectionKey(selected)
+  for (let attempt = 0; attempt < 3 && items.length > selected.length && selectionKey === previousHotSelectionKey; attempt += 1) {
+    selected = sampleItems(items, limit)
+    selectionKey = hotSelectionKey(selected)
+  }
+  previousHotSelectionKey = selectionKey
+  return selected
+}
+
+export function sampleItems<T>(items: T[], limit: number, random: () => number = Math.random) {
+  if (items.length === 0 || limit <= 0) {
+    return []
+  }
+  const count = Math.min(limit, items.length)
+  const pool = [...items]
+  for (let index = 0; index < count; index += 1) {
+    const remaining = pool.length - index
+    const randomIndex = index + Math.floor(random() * remaining)
+    ;[pool[index], pool[randomIndex]] = [pool[randomIndex], pool[index]]
+  }
+  return pool.slice(0, count)
+}
+
+function hotSelectionKey(items: ZhihuHotItem[]) {
+  return items.map((item) => item.Url || item.Title).sort().join('\n')
 }
 
 function preferQuestions(items: ZhihuHotItem[]) {
