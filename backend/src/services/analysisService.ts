@@ -57,33 +57,39 @@ async function analyzeRequest(
   const warnings: string[] = []
   let filtered = filterAndRankCandidates(candidates)
 
-  if (deep && request.retrievalBudget > filtered.items.length) {
+  if (deep) {
     const questionUrls = uniqueQuestionUrls(items)
-    for (const questionUrl of questionUrls) {
-      if (filtered.items.length >= request.retrievalBudget) {
-        break
-      }
+    const candidatePoolTarget = Math.min(200, Math.max(request.retrievalBudget * 4, request.retrievalBudget + 20))
+    const questionStates = questionUrls.map((url) => ({ url, offset: 0, isEnd: false }))
+    let requestCount = 0
 
-      onProgress?.({
-        stage: 'collecting_answers',
-        collectedSources: filtered.items.length,
-        targetSources: request.retrievalBudget,
-      })
+    while (filtered.items.length < candidatePoolTarget && questionStates.some((state) => !state.isEnd)) {
+      for (const state of questionStates) {
+        if (state.isEnd || filtered.items.length >= candidatePoolTarget) {
+          continue
+        }
 
-      let offset = 0
-      let isEnd = false
-      while (filtered.items.length < request.retrievalBudget && !isEnd) {
-        if (offset > 0 || candidates.length > items.length) {
+        onProgress?.({
+          stage: 'collecting_answers',
+          collectedSources: Math.min(filtered.items.length, request.retrievalBudget),
+          targetSources: request.retrievalBudget,
+        })
+
+        if (requestCount > 0) {
           await wait(env.ZHIHU_REQUEST_DELAY_MS)
         }
-        const remaining = request.retrievalBudget - filtered.items.length
+        const activeQuestions = Math.max(1, questionStates.filter((item) => !item.isEnd).length)
+        const remaining = candidatePoolTarget - filtered.items.length
+        const pageSize = Math.min(50, Math.max(10, Math.ceil(remaining / activeQuestions)))
         let answerResponse
         try {
-          answerResponse = await zhihuClient.questionAnswers(questionUrl, Math.min(50, remaining), offset)
+          answerResponse = await zhihuClient.questionAnswers(state.url, pageSize, state.offset)
+          requestCount += 1
         } catch (error) {
           if (error instanceof AppError && (error.code === 'ZHIHU_RATE_LIMITED' || error.code === 'ZHIHU_UPSTREAM_ERROR')) {
             warnings.push('扩展回答时触发知乎接口限制，已使用当前已收集的来源继续分析。')
-            break
+            state.isEnd = true
+            continue
           }
           throw error
         }
@@ -93,21 +99,20 @@ async function analyzeRequest(
             candidates.push(candidate)
           }
           filtered = filterAndRankCandidates(candidates)
-          if (filtered.items.length >= request.retrievalBudget) {
-            break
-          }
         }
 
         const paging = answerResponse.Data?.Paging
         const nextOffset = paging?.NextOffset === undefined ? undefined : Number(paging.NextOffset)
-        isEnd = paging?.IsEnd !== false || nextOffset === undefined || nextOffset === offset
-        if (!isEnd && nextOffset !== undefined) {
-          offset = nextOffset
+        state.isEnd = paging?.IsEnd !== false || nextOffset === undefined || nextOffset === state.offset
+        if (!state.isEnd && nextOffset !== undefined) {
+          state.offset = nextOffset
         }
       }
-      filtered = filterAndRankCandidates(candidates)
     }
 
+    if (filtered.items.length > request.retrievalBudget) {
+      warnings.push(`已从 ${filtered.items.length} 条候选来源中按回复互动、收藏和点赞择优选取。`)
+    }
     if (filtered.items.length < request.retrievalBudget) {
       warnings.push(
         questionUrls.length === 0
@@ -165,6 +170,7 @@ function toSearchCandidate(item: ZhihuSearchItem): SourceCandidate {
     excerpt: stripHtml(item.ContentText || ''),
     contentType: item.ContentType,
     contentId: item.ContentID,
+    commentCount: item.CommentCount,
     voteUpCount: item.VoteUpCount,
     favoriteCount: item.FavoriteCount,
     authorityLevel: parseAuthorityLevel(item.AuthorityLevel),
@@ -182,6 +188,7 @@ function toAnswerCandidate(item: ZhihuAnswerItem): SourceCandidate | null {
     excerpt: stripHtml(item.Summary),
     contentType: item.ContentType || 'Answer',
     contentId: item.ContentToken,
+    commentCount: item.CommentCount,
     voteUpCount: item.VoteUpCount,
     favoriteCount: item.FavoriteCount,
     authorityLevel: parseAuthorityLevel(item.AuthorityLevel),
@@ -198,6 +205,7 @@ function toSource(item: SourceCandidate, index: number) {
     excerpt: item.excerpt,
     contentType: item.contentType,
     publishedAt: item.editTime ? new Date(item.editTime * 1000).toISOString() : undefined,
+    commentCount: item.commentCount,
     voteUpCount: item.voteUpCount,
     favoriteCount: item.favoriteCount,
     authorityLevel: item.authorityLevel,
@@ -220,6 +228,9 @@ function appendFilterWarnings(
   }
   if (stats.unknownDate > 0) {
     warnings.push(`${stats.unknownDate} 条回答摘要缺少时间字段，已保留但未参与时间判断。`)
+  }
+  if (stats.unknownEngagement > 0) {
+    warnings.push(`${stats.unknownEngagement} 条回答摘要缺少互动数据，已降级为补充来源。`)
   }
 }
 
