@@ -2,7 +2,86 @@
 
 验收日期：2026-12-06（北京时间）。分支：`codex/related-posts-frontend`。PR：[#9](https://github.com/lMakiNishikinol/ZhihuHackathon/pull/9)，目标 `codex/related-posts-api`。本轮运行代码为 `51af20940e1dd4ba6be4074708d85388e04f55ae`，后端继承 PR #8 的 `78e35531067e3f3ab075d319afbf713852bcd80e`。
 
-## 本轮前端解耦回归（2026-12-06）
+## 第六阶段：同步后端 V2 后的完整前端回归（2026-12-06）
+
+**结论：已将最新 PR #8 后端正常合并到前端分支；要求的七个前端命令与 git diff --check 全部通过。** 本轮只有 Mock HTTP 与离线历史响应回放，没有真实知乎/AI调用，不构成新的真实数据质量验收。
+
+### 分支同步与被测提交
+
+| 项目 | SHA / 状态 |
+| --- | --- |
+| 同步前前端 HEAD | fa3e28c0a0b94ba0cc780120c706907fa670a32f |
+| 本轮最新后端 PR #8 HEAD | 8097955ea668ab522e9a74b9ac5f333df30c6998 |
+| 合并后、运行本次测试的代码 HEAD | 501b8db6152d6183a5806d7981d72bb403bd5e49 |
+| 合并提交第一父 | fa3e28c0a0b94ba0cc780120c706907fa670a32f |
+| 合并提交第二父 | 8097955ea668ab522e9a74b9ac5f333df30c6998 |
+| PR #9 分支 / 目标 | codex/related-posts-frontend → codex/related-posts-api，目标不变 |
+| 合并方式 | git merge --no-ff；不重写历史、不强推 |
+| 冲突 | 自动合并成功，git ls-files -u 为空 |
+
+fetch 前后确认前端与远程一致，工作区没有实质代码差异或暂存内容，既有 Windows 换行状态噪声不作为业务修改提交。合并后核实8097955为HEAD祖先，backend内容与远程后端分支完全一致，前端既有业务文件在合并中没有变化。最终报告提交后的最新 HEAD 由 PR #9 headRefOid 与交付说明记录；上述合并SHA标识本次被测业务代码。
+
+Git在合并检出时将17个后端/文档文件转换为CRLF；逐个确认仅换行不同后，恢复为已提交Git blob的原始字节，未做业务改动或新增换行提交。原始数据集SHA保持048b58c0…8390；历史baseline及独立冻结集均保留。
+
+### 测试环境与真实请求隔离
+
+使用本合并分支重新构建的后端；显式 MOCK_MODE=true、Access Secret为空、dotenv默认查找指向不存在的非环境路径，上游地址固定为不可用的回环端口。后端仅绑定127.0.0.1:8791，健康接口实际返回 ok=true/mockMode=true。前端生产预览仅绑定127.0.0.1:5185，VITE_PROXY_TARGET指向8791。没有读取或复制真实.env、密钥、Token、Cookie，没有停止已有8787/5173服务。
+
+集成命令BASE指向5185；页面检查VERIFY_BASE_URL指向同一预览，verify额外等待3000ms以收敛异步任务。历史响应回放脚本另用5187及仅本机HTTP fixture，脚本不连接正式后端或任何外部Provider，不发真实任务。测试独立进程在完成后关闭。
+
+**Mock模式在服务入口返回演示数据，因此本轮HTTP验证的是“最新V2代码分支的接口/前端兼容性”，没有执行Live分支的V2候选评分，不能把它描述为V2真实排序已复验。** V2算法离线结果继承8097955及其验收报告；后续真实排序质量与原文可读性仍待单独授权测试。
+
+### 全部工程检查结果
+
+| 命令（frontend目录） | 实际结果 |
+| --- | --- |
+| npm run check | 通过，TypeScript/ESLint/Prettier通过 |
+| npm test | 通过，9个文件，98/98项 |
+| npm run build | 通过，2368 modules |
+| npm run verify:page | 通过，5路由，failures=[]、warnings=[] |
+| npm run audit:responsive | 通过，6尺寸×4路由=24组合，failures=[]、warnings=[] |
+| npm run test:integration | 通过，9组真实本机HTTP/浏览器检查；health确认Mock |
+| node scripts/test-related-posts-replay.mjs | 通过，历史响应离线回放，AI loading/error独立展示 |
+| git diff --check | 通过 |
+
+后端仅额外执行build以保证Mock进程使用合并后产物，没有发出真实检索或AI请求。[完整机器检查记录](issue4-related-posts-live/sync-v2/checks.json)。
+
+### 功能、请求次数及桌面/移动回归
+
+- 普通议题：Mock HTTP 200/mode=mock/items=3，类型、标题及演示标识可见，卡片不可点击example.invalid。mock:no-results：200/mode=mock/items=0，保留无字装饰。
+- Live/Fallback标识、HTTPS知乎URL校验、最多3条、错误提示/重试、403、429不自动重试、取消及过期保护，由现有组件/Hook测试覆盖；不是本轮伪造真实上游错误或Fallback服务。
+- 新增集成测试页面级计数：人工智能行业的发展趋势页面为1次相关帖子GET；另一个mock:no-results页面为1次。API直接参数探测与其他测试页另计，不能将整套测试误说成总共只有一次请求。调整视口、开关手机抽屉没有重复GET。
+- 历史回放：同一页面loading→error→390px抽屉→Escape→重开，仅1次本地GET及1次本地模拟任务POST；真实知乎/AI均0。三条历史标题/类型/href与已保存响应一致，未点击知乎链接以避免新增访问。
+- 分析成功：保留观点罗盘、子观点树、左右栏、原席位交互和手机抽屉；原HTTP联调的建任务/轮询/取消/URL编码等通过。
+- 响应式：320×720、390×844、667×375、820×1180、1280×800、1440×900；检查24个路由组合，无横向溢出或未捕获页面异常。
+
+[Mock HTTP与每页GET计数](issue4-related-posts-live/sync-v2/mock-http-report.json)；[历史回放计数](issue4-related-posts-live/sync-v2/replay-report.json)。本轮只在test-integration脚本增加计数断言，未修改前端业务功能或后端V2实现。
+
+### 本阶段截图
+
+以下为本阶段重新生成并人工查看的截图，历史阶段截图保持不变。
+
+![本轮Mock桌面](issue4-related-posts-live/sync-v2/mock-desktop.png)
+
+![本轮Mock手机](issue4-related-posts-live/sync-v2/mock-mobile.png)
+
+![本轮离线回放：AI加载时独立展示](issue4-related-posts-live/sync-v2/replay-loading-desktop.png)
+
+![本轮离线回放：AI失败仍展示](issue4-related-posts-live/sync-v2/replay-error-desktop.png)
+
+![本轮离线回放：手机独立面板](issue4-related-posts-live/sync-v2/replay-error-mobile.png)
+
+回放截图的实时检索字样来自历史mode=live，绝非本轮新发实时请求。
+
+### 遗留事项
+
+本轮没有新增阻塞。真实AI_OUTPUT_INVALID未修复；V2仍有关系/否定/近义表达局限；真实知乎页面、原文点击可读性及新V2真实排序质量均未在此轮验证，等待下一阶段批准。未引入新依赖，之前记录的依赖审计问题未作无关修复。
+
+PR #9保持打开并继续以codex/related-posts-api为目标，不合并PR #8/#9，不部署，不关闭Issue #4。日志、任务存储和其余原始页面截图保留仓库外G盘工作目录，不上传凭证或运行缓存。
+
+---
+
+## 前一轮前端解耦回归（2026-12-06）
 
 **本轮前端回归通过：相关帖子在 AI loading/error 时独立展示，AI 成功后保留原讨论导航布局。** 本轮只使用前次保存的真实响应及本地测试替身，没有新增知乎请求、没有创建真实 AI 任务。下方真实 API 的 200/live/3 数据与 AI_OUTPUT_INVALID 是此前联调记录，不是本轮再次调用的结果。
 

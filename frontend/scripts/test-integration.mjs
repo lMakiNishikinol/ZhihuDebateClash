@@ -10,6 +10,7 @@ const errorBase = process.env.ERROR_BASE
 const jobsPath = '/api/roundtables/analyze/jobs'
 const report = []
 const relatedHttp = []
+const relatedPageRequests = {}
 const browser = await chromium.launch({ channel: 'chrome' })
 
 function passed(label) {
@@ -111,6 +112,12 @@ try {
 
   const relatedPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   relatedPage.on('pageerror', (error) => pageErrors.push(error.message))
+  relatedPage.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.pathname !== '/api/topics/related-posts') return
+    const query = url.searchParams.get('query')
+    relatedPageRequests[query] = (relatedPageRequests[query] ?? 0) + 1
+  })
   const relatedQuery = '人工智能行业的发展趋势'
   const relatedResponse = relatedPage.waitForResponse(
     (response) => new URL(response.url()).pathname === '/api/topics/related-posts',
@@ -157,6 +164,8 @@ try {
     fullPage: true,
   })
   assert.deepEqual(pageErrors, [])
+  assert.deepEqual(relatedPageRequests, { [relatedQuery]: 1, 'mock:no-results': 1 })
+  passed('每个议题页面只发起一次相关帖子 GET，调整视口和抽屉不重复请求')
   passed('空 HTTP 结果保留无字装饰，页面无未捕获异常')
   await relatedPage.close()
 
@@ -177,6 +186,6 @@ try {
   await mkdir('artifacts/integration', { recursive: true })
   await writeFile(
     'artifacts/integration/report.json',
-    JSON.stringify({ base, errorBase, passed: report, relatedHttp }, null, 2),
+    JSON.stringify({ base, errorBase, passed: report, relatedHttp, relatedPageRequests }, null, 2),
   )
 }
