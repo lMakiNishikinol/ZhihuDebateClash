@@ -20,6 +20,7 @@ export const SourceSchema = z.object({
   excerpt: z.string(),
   contentType: z.string().optional(),
   publishedAt: z.string().datetime().optional(),
+  commentCount: z.number().nonnegative().optional(),
   voteUpCount: z.number().nonnegative().optional(),
   favoriteCount: z.number().nonnegative().optional(),
   authorityLevel: z.number().min(0).max(4).optional(),
