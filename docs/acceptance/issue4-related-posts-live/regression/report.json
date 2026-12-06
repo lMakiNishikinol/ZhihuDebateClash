@@ -1,0 +1,13 @@
+{
+  "testMode": "offline historical response replay; NOT a new Live API verification",
+  "passed": [
+    "AI loading: three recorded titles/types/links shown independently",
+    "AI failure: same three cards stay visible, one region, no desktop overflow",
+    "390px drawer, Escape/reopen: one local GET, zero real Zhihu/AI calls"
+  ],
+  "pageErrors": [],
+  "counts": {
+    "related": 1,
+    "fixtureAnalysis": 1
+  }
+}

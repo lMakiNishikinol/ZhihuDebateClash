@@ -1,3 +1,4 @@
+/* global document, innerWidth */
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import process from 'node:process'
@@ -8,6 +9,8 @@ const base = process.env.BASE ?? 'http://127.0.0.1:5173'
 const errorBase = process.env.ERROR_BASE
 const jobsPath = '/api/roundtables/analyze/jobs'
 const report = []
+const relatedHttp = []
+const relatedPageRequests = {}
 const browser = await chromium.launch({ channel: 'chrome' })
 
 function passed(label) {
@@ -33,6 +36,20 @@ try {
   assert.equal(anonymous.status(), 401)
   assert.equal((await anonymous.json()).error.code, 'ZHIHU_NOT_LOGGED_IN')
   passed('真实 HTTP 健康状态、参数校验、任务缺失和匿名 OAuth 状态')
+
+  // Actual PR #8 backend HTTP, never page.route or browser-injected fixtures.
+  for (const query of ['人工智能行业的发展趋势', 'mock:no-results']) {
+    const response = await request.get(
+      base + '/api/topics/related-posts?' + new URLSearchParams({ query, limit: '3' }),
+    )
+    assert.equal(response.status(), 200)
+    const body = await response.json()
+    assert.equal(body.mode, 'mock')
+    assert.equal(body.query, query)
+    assert.equal(body.items.length, query === 'mock:no-results' ? 0 : 3)
+    relatedHttp.push({ httpStatus: response.status(), ...body })
+  }
+  passed('PR #8 Mock 后端实际 HTTP：普通议题 3 条、空场景 0 条')
 
   let recommendationRequests = 0
   page.on('request', (call) => {
@@ -93,6 +110,65 @@ try {
   assert.deepEqual(pageErrors, [])
   passed('取消后可编辑原问题，复用大厅推荐')
 
+  const relatedPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  relatedPage.on('pageerror', (error) => pageErrors.push(error.message))
+  relatedPage.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.pathname !== '/api/topics/related-posts') return
+    const query = url.searchParams.get('query')
+    relatedPageRequests[query] = (relatedPageRequests[query] ?? 0) + 1
+  })
+  const relatedQuery = '人工智能行业的发展趋势'
+  const relatedResponse = relatedPage.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/topics/related-posts',
+  )
+  await relatedPage.goto(base + '/topic/' + encodeURIComponent(relatedQuery))
+  assert.equal((await relatedResponse).status(), 200)
+  await relatedPage.getByRole('heading', { name: '本桌观点总览' }).waitFor()
+  const related = relatedPage.getByRole('region', { name: '相关帖子' })
+  await related.getByText('演示数据', { exact: true }).waitFor()
+  assert.equal(await related.getByRole('link').count(), 0)
+  assert.equal(await related.locator('b').count(), 3)
+  assert.equal(await relatedPage.locator('a[href*="example.invalid"]').count(), 0)
+  await mkdir('artifacts/integration', { recursive: true })
+  await relatedPage.screenshot({
+    path: 'artifacts/integration/related-mock-desktop.png',
+    fullPage: true,
+  })
+  await relatedPage.setViewportSize({ width: 390, height: 844 })
+  await relatedPage.getByRole('button', { name: '讨论罗盘', exact: true }).click()
+  await related.getByText('演示数据', { exact: true }).waitFor()
+  assert.equal(await related.getByRole('link').count(), 0)
+  assert.ok(await relatedPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await relatedPage.screenshot({
+    path: 'artifacts/integration/related-mock-mobile.png',
+    fullPage: true,
+  })
+  await relatedPage.keyboard.press('Escape')
+  await relatedPage.getByRole('complementary', { name: '观点导航' }).waitFor({ state: 'hidden' })
+  passed('页面展示演示标识、Mock 卡片不可点击、手机抽屉与 Escape 正常')
+
+  await relatedPage.setViewportSize({ width: 1440, height: 900 })
+  const emptyResponse = relatedPage.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/topics/related-posts',
+  )
+  await relatedPage.goto(base + '/topic/' + encodeURIComponent('mock:no-results'))
+  assert.equal((await emptyResponse).status(), 200)
+  await relatedPage.getByRole('heading', { name: '本桌观点总览' }).waitFor()
+  const empty = relatedPage.getByRole('region', { name: '相关帖子' })
+  assert.equal(await empty.textContent(), '')
+  assert.equal(await relatedPage.getByTestId('room-ornament').count(), 1)
+  assert.equal(await empty.getByRole('link').count(), 0)
+  await relatedPage.screenshot({
+    path: 'artifacts/integration/related-empty-desktop.png',
+    fullPage: true,
+  })
+  assert.deepEqual(pageErrors, [])
+  assert.deepEqual(relatedPageRequests, { [relatedQuery]: 1, 'mock:no-results': 1 })
+  passed('每个议题页面只发起一次相关帖子 GET，调整视口和抽屉不重复请求')
+  passed('空 HTTP 结果保留无字装饰，页面无未捕获异常')
+  await relatedPage.close()
+
   if (errorBase) {
     const unavailable = await browser.newPage()
     await unavailable.goto(errorBase + '/topic/' + encodeURIComponent('验证未配置凭证的错误界面'))
@@ -110,6 +186,6 @@ try {
   await mkdir('artifacts/integration', { recursive: true })
   await writeFile(
     'artifacts/integration/report.json',
-    JSON.stringify({ base, errorBase, passed: report }, null, 2),
+    JSON.stringify({ base, errorBase, passed: report, relatedHttp, relatedPageRequests }, null, 2),
   )
 }

@@ -601,3 +601,8 @@
     padding-bottom: 0;
   }
 }
+
+/* 独立帖子面板仅有一个开关时，仍停在原来的右侧。 */
+.panelToggle:only-child {
+  margin-left: auto;
+}

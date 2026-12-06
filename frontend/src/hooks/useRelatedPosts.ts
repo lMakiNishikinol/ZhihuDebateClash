@@ -1,73 +1,114 @@
-import { useEffect, useRef, useState } from 'react'
-import { apiClient } from '@/api/apiClient'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { isCancelledError, LOCAL_ERROR_CODES, toApiError } from '@/api/errors'
+import { getRelatedPosts } from '@/api/topics/relatedPostsApi'
+import type { RelatedMode, RelatedPost } from '@/api/topics/relatedPostsApi'
 
-/** 后端一条相关帖子 */
-export interface RelatedPost {
-  id: string
-  title: string
-  /** 知乎原文链接 */
-  href: string
-  /** 卡片上那行小字：问题 / 回答 / 文章 */
-  meta: string
+export type RelatedStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error' | 'unsupported'
+export interface RelatedPostsState {
+  status: RelatedStatus
+  posts: RelatedPost[]
+  mode?: RelatedMode
+  query: string
+  generatedAt?: string
+  errorCode?: string
+  errorStatus?: number
+  retryable: boolean
 }
-
-interface RelatedResponse {
-  items?: Array<{
-    id?: string
-    type?: string
-    title?: string
-    url?: string
-  }>
+export interface RelatedPostsResult extends RelatedPostsState {
+  retry: () => void
 }
-
-const TYPE_LABEL: Record<string, string> = {
-  question: '知乎问题',
-  answer: '知乎回答',
-  article: '知乎文章',
-}
-
-/**
- * 相关帖子。后端目前没有这个端点（见 docs/前端-待接入-相关帖子接口.md），
- * 请求失败就当作没有，返回空数组、由界面显示无字装饰，不拿别的数据冒充。
- * `unsupported` 是模块级哨兵：确认不存在后本轮不再重试，避免每张桌都打一次 404。
- */
-let unsupported = false
-
-export function useRelatedPosts(query: string): RelatedPost[] {
-  const [posts, setPosts] = useState<RelatedPost[]>([])
-  const requested = useRef('')
-
-  useEffect(() => {
-    if (unsupported || !query || requested.current === query) return
-    requested.current = query
-    let alive = true
-
-    apiClient
-      .get<RelatedResponse>('/topics/related-posts', { params: { query, limit: 3 } })
-      .then((response) => {
-        if (!alive) return
-        const items = Array.isArray(response.data?.items) ? response.data.items : []
-        setPosts(
-          items
-            .filter((item) => item.title && item.url)
-            .slice(0, 3)
-            .map((item, index) => ({
-              id: item.id ?? `related-${index}`,
-              title: item.title as string,
-              href: item.url as string,
-              meta: TYPE_LABEL[item.type ?? ''] ?? '知乎',
-            })),
-        )
-      })
-      .catch(() => {
-        unsupported = true
-        if (alive) setPosts([])
-      })
-
-    return () => {
-      alive = false
+const RETRY_DELAY_MS = 600
+const initial = (query: string): RelatedPostsState => ({
+  query,
+  status: query ? 'loading' : 'idle',
+  posts: [],
+  retryable: false,
+})
+function backoff(signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    if (signal.aborted) return resolve()
+    const done = () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', done)
+      resolve()
     }
-  }, [query])
-
-  return posts
+    const timer = setTimeout(done, RETRY_DELAY_MS)
+    signal.addEventListener('abort', done, { once: true })
+  })
+}
+/** No session-wide error latch: only ENDPOINT_NOT_FOUND marks the current request unsupported. */
+export function useRelatedPosts(input: string): RelatedPostsResult {
+  const query = input.trim()
+  const [attempt, setAttempt] = useState(0)
+  // Identity changes even for A → B → A, so an old A snapshot cannot flash back.
+  const request = useMemo(() => ({ query, attempt }), [query, attempt])
+  const [snapshot, setSnapshot] = useState(() => ({ request, value: initial(query) }))
+  const active = useRef<AbortController | null>(null)
+  const state = snapshot.request === request ? snapshot.value : initial(query)
+  useEffect(() => {
+    if (!request.query) return
+    const controller = new AbortController()
+    active.current = controller
+    const current = () => !controller.signal.aborted
+    void (async () => {
+      for (let retries = 0; retries <= 1; retries++) {
+        try {
+          const response = await getRelatedPosts(request.query, controller.signal)
+          if (current())
+            setSnapshot({
+              request,
+              value: {
+                ...response,
+                status: response.posts.length ? 'ready' : 'empty',
+                retryable: false,
+              },
+            })
+          return
+        } catch (cause) {
+          const error = toApiError(cause)
+          if (!current() || isCancelledError(error)) return
+          const transient =
+            error.code === LOCAL_ERROR_CODES.network || error.code === LOCAL_ERROR_CODES.timeout
+          if (transient && retries === 0) {
+            await backoff(controller.signal)
+            if (!current()) return
+            continue
+          }
+          const unsupported = error.code === 'ENDPOINT_NOT_FOUND'
+          const retryable =
+            !unsupported &&
+            error.status !== 400 &&
+            error.status !== 401 &&
+            error.status !== 403 &&
+            (transient ||
+              error.status === 429 ||
+              (error.status !== undefined && error.status >= 500) ||
+              error.retryable)
+          setSnapshot({
+            request,
+            value: {
+              query: request.query,
+              posts: [],
+              status: unsupported ? 'unsupported' : 'error',
+              errorCode: error.code,
+              errorStatus: error.status,
+              retryable,
+            },
+          })
+          return
+        }
+      }
+    })()
+    return () => {
+      controller.abort()
+      if (active.current === controller) active.current = null
+    }
+  }, [request])
+  const retryable = state.retryable
+  const retry = useCallback(() => {
+    if (!query || !retryable) return
+    active.current?.abort()
+    setAttempt((value) => value + 1)
+  }, [query, retryable])
+  return { ...state, retry }
 }

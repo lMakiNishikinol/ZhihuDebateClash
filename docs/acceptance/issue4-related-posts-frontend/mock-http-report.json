@@ -1,0 +1,54 @@
+{
+  "base": "http://127.0.0.1:5185",
+  "passed": [
+    "真实 HTTP 健康状态、参数校验、任务缺失和匿名 OAuth 状态",
+    "PR #8 Mock 后端实际 HTTP：普通议题 3 条、空场景 0 条",
+    "大厅推荐、建任务、轮询及圆桌渲染",
+    "跨断点切换、手机抽屉选席和 Escape 收起",
+    "保留百分号和斜杠，回车提交原问题",
+    "取消后可编辑原问题，复用大厅推荐",
+    "页面展示演示标识、Mock 卡片不可点击、手机抽屉与 Escape 正常",
+    "空 HTTP 结果保留无字装饰，页面无未捕获异常"
+  ],
+  "relatedHttp": [
+    {
+      "httpStatus": 200,
+      "mode": "mock",
+      "query": "人工智能行业的发展趋势",
+      "items": [
+        {
+          "id": "mock-question-1",
+          "type": "question",
+          "title": "[Mock] 人工智能行业的发展趋势：question 联调样例",
+          "url": "https://example.invalid/mock/related-posts/question/1",
+          "excerpt": "仅用于确定性界面联调，不是真实知乎内容。",
+          "reason": "Mock 联调样例，不代表真实相关性"
+        },
+        {
+          "id": "mock-answer-2",
+          "type": "answer",
+          "title": "[Mock] 人工智能行业的发展趋势：answer 联调样例",
+          "url": "https://example.invalid/mock/related-posts/answer/2",
+          "excerpt": "仅用于确定性界面联调，不是真实知乎内容。",
+          "reason": "Mock 联调样例，不代表真实相关性"
+        },
+        {
+          "id": "mock-article-3",
+          "type": "article",
+          "title": "[Mock] 人工智能行业的发展趋势：article 联调样例",
+          "url": "https://example.invalid/mock/related-posts/article/3",
+          "excerpt": "仅用于确定性界面联调，不是真实知乎内容。",
+          "reason": "Mock 联调样例，不代表真实相关性"
+        }
+      ],
+      "generatedAt": "2026-12-06T06:20:55.232Z"
+    },
+    {
+      "httpStatus": 200,
+      "mode": "mock",
+      "query": "mock:no-results",
+      "items": [],
+      "generatedAt": "2026-12-06T06:20:55.240Z"
+    }
+  ]
+}
