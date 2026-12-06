@@ -135,6 +135,20 @@ describe('useRelatedPosts', () => {
     })
     expect(result.current.status).toBe('ready')
   })
+  it('403 is error rather than unsupported and never retries automatically', async () => {
+    vi.useFakeTimers()
+    get.mockRejectedValue(new ApiError('ZHIHU_UPSTREAM_ERROR', 'denied', { status: 403 }))
+    const { result } = renderHook(() => useRelatedPosts('AI'))
+    await act(async () => {})
+    expect(result.current.status).toBe('error')
+    expect(result.current.errorStatus).toBe(403)
+    expect(result.current.retryable).toBe(false)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000)
+      result.current.retry()
+    })
+    expect(get).toHaveBeenCalledTimes(1)
+  })
   it('429 never retries automatically but manual retry can submit the same query', async () => {
     vi.useFakeTimers()
     get

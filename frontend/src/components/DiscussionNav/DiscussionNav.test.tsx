@@ -106,6 +106,21 @@ describe('DiscussionNav related posts', () => {
     expect(region.getByRole('alert').textContent).toContain('授权异常')
     expect(region.queryByRole('button')).toBeNull()
   })
+  it('403 clearly reports access denied without suggesting OAuth or a server outage', () => {
+    const region = mount(
+      state({
+        status: 'error',
+        posts: [],
+        errorStatus: 403,
+        errorCode: 'ZHIHU_AUTH_FAILED',
+        retryable: false,
+      }),
+    )
+    const message = region.getByRole('alert').textContent
+    expect(message).toContain('拒绝访问')
+    expect(message).not.toMatch(/OAuth|登录|服务暂时不可用/)
+    expect(region.queryByRole('button')).toBeNull()
+  })
   it('defensively refuses invalid clickable URLs and never renders more than three', () => {
     const region = mount(
       state({

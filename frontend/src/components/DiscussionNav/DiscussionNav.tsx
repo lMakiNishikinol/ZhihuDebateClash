@@ -500,6 +500,8 @@ function flatten(root: NavNode, depth: number): FlatNode[] {
 function relatedError(state: RelatedPostsResult): string {
   if (state.errorStatus === 400 || state.errorCode === 'INVALID_REQUEST')
     return '相关帖子加载失败：议题参数无效，请修改问题。'
+  if (state.errorStatus === 403)
+    return '相关帖子加载失败：知乎拒绝访问该内容，请联系后端确认访问权限。'
   if (state.errorStatus === 401 || state.errorCode === 'ZHIHU_AUTH_FAILED')
     return '相关帖子加载失败：知乎内容授权异常，请联系后端确认。'
   if (state.errorStatus === 429 || state.errorCode === 'ZHIHU_RATE_LIMITED')
