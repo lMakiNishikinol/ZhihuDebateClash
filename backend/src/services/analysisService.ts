@@ -59,7 +59,9 @@ async function analyzeRequest(
 
   if (deep) {
     const questionUrls = uniqueQuestionUrls(items)
-    const candidatePoolTarget = Math.min(200, Math.max(request.retrievalBudget * 4, request.retrievalBudget + 20))
+    // question_answers 只返回摘要和链接，不含互动量与时间。
+    // 扩到预算即可；额外超采无法提升互动排序，只会消耗问题发现额度。
+    const candidatePoolTarget = request.retrievalBudget
     const questionStates = questionUrls.map((url) => ({ url, offset: 0, isEnd: false }))
     let requestCount = 0
 
@@ -110,9 +112,6 @@ async function analyzeRequest(
       }
     }
 
-    if (filtered.items.length > request.retrievalBudget) {
-      warnings.push(`已从 ${filtered.items.length} 条候选来源中按回复互动、收藏和点赞择优选取。`)
-    }
     if (filtered.items.length < request.retrievalBudget) {
       warnings.push(
         questionUrls.length === 0
@@ -230,7 +229,9 @@ function appendFilterWarnings(
     warnings.push(`${stats.unknownDate} 条回答摘要缺少时间字段，已保留但未参与时间判断。`)
   }
   if (stats.unknownEngagement > 0) {
-    warnings.push(`${stats.unknownEngagement} 条回答摘要缺少互动数据，已降级为补充来源。`)
+    warnings.push(
+      `${stats.unknownEngagement} 条回答摘要缺少互动数据（回答摘要接口仅返回摘要与链接），已降级为补充来源。`,
+    )
   }
 }
 

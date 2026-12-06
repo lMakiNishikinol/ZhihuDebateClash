@@ -92,7 +92,8 @@ export function rankScore(candidate: SourceCandidate) {
   const likes = Math.log1p(Math.max(0, candidate.voteUpCount || 0))
   const favorites = Math.log1p(Math.max(0, candidate.favoriteCount || 0))
   const authority = Math.min(4, Math.max(0, candidate.authorityLevel || 0)) / 4
-  return comments * 0.5 + favorites * 0.3 + likes * 0.18 + authority * 0.02
+  // 当前知乎搜索提供评论和赞同；收藏保留为未来数据源的可选信号。
+  return comments * 0.55 + favorites * 0.25 + likes * 0.18 + authority * 0.02
 }
 
 function compareCandidates(left: SourceCandidate, right: SourceCandidate) {
