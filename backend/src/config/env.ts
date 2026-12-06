@@ -22,6 +22,7 @@ const EnvSchema = z.object({
   ZHIHU_OAUTH_REDIRECT_URI: z.string().url().optional(),
   ZHIHU_OAUTH_SUCCESS_REDIRECT_URI: z.string().url().optional(),
   ZHIHU_OAUTH_SESSION_TTL_MS: z.coerce.number().int().positive().default(7 * 24 * 60 * 60 * 1000),
+  ZHIHU_OAUTH_SESSION_STORE_PATH: z.string().trim().min(1).default('./.runtime/oauth-sessions.json'),
   ZHIHU_OAUTH_STATE_TTL_MS: z.coerce.number().int().positive().default(10 * 60 * 1000),
   ZHIHU_OAUTH_COOKIE_NAME: z.string().trim().min(1).default('zhihu_session'),
   ZHIHU_OAUTH_COOKIE_SECURE: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
