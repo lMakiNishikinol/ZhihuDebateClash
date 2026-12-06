@@ -5,12 +5,8 @@ import styles from './DiscussionNav.module.css'
 
 import type { EvidenceTier } from '@/utils/evidence'
 
-/** 罗盘下方推荐的其它议题（后端暂无「相关帖子」接口，先如实叫其他议题） */
-export interface RelatedPost {
-  title: string
-  href: string
-  meta: string
-}
+import type { RelatedPostsResult } from '@/hooks/useRelatedPosts'
+import { zhihuPostUrl } from '@/api/topics/relatedPostsApi'
 
 export interface NavNode {
   id: string
@@ -28,8 +24,8 @@ interface DiscussionNavProps {
   basePath: string
   /** 外层追加的类名，房间页在窄屏用它把整栏变成抽屉 */
   className?: string
-  /** 罗盘下方推荐其它议题；知乎「相关帖子」接口就绪后替换成真实相关帖 */
-  related: RelatedPost[]
+  /** 相关帖子的完整请求状态，不影响罗盘状态。 */
+  related: RelatedPostsResult
   /** 当前选中的节点 id */
   selectedId: string | null
   /** 已进入的主观点。此层的子观点在原地切换。 */
@@ -192,23 +188,62 @@ export const DiscussionNav = memo(function DiscussionNav({
               </button>
             </div>
 
-            {related.length > 0 ? (
-              <div className={styles.branchList}>
-                {related.map((post) => (
-                  <a
-                    key={post.href}
-                    href={post.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={post.title}
+            <section
+              aria-label="相关帖子"
+              aria-busy={related.status === 'loading'}
+              className={styles.related}
+            >
+              {related.status === 'error' ? (
+                <div role="alert" className={styles.relatedError}>
+                  <p>{relatedError(related)}</p>
+                  {related.retryable && (
+                    <button type="button" onClick={related.retry}>
+                      重试相关帖子
+                    </button>
+                  )}
+                </div>
+              ) : related.status === 'ready' && related.mode ? (
+                <>
+                  <p
+                    role="status"
+                    className={styles.relatedMode}
+                    title={
+                      related.generatedAt
+                        ? `检索时间：${new Date(related.generatedAt).toLocaleString('zh-CN')}`
+                        : undefined
+                    }
                   >
-                    <small>{post.meta}</small>
-                    <b>{post.title}</b>
-                    <span>↗</span>
-                  </a>
-                ))}
-              </div>
-            ) : null}
+                    {related.mode === 'live'
+                      ? '实时检索'
+                      : related.mode === 'mock'
+                        ? '演示数据'
+                        : '兜底数据'}
+                  </p>
+                  <div className={styles.branchList}>
+                    {related.posts.slice(0, 3).map((post) =>
+                      related.mode !== 'mock' && zhihuPostUrl(post.href, post.type) ? (
+                        <a
+                          key={post.id}
+                          href={zhihuPostUrl(post.href, post.type)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={post.title}
+                        >
+                          <small>{post.meta}</small>
+                          <b>{post.title}</b>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        <div key={post.id} className={styles.relatedCard}>
+                          <small>{post.meta}</small>
+                          <b>{post.title}</b>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </>
+              ) : null}
+            </section>
 
             <div className={styles.legend}>
               <span>
@@ -284,7 +319,7 @@ export const DiscussionNav = memo(function DiscussionNav({
  */
 function RoomOrnament() {
   return (
-    <div className={styles.ornament} aria-hidden="true">
+    <div className={styles.ornament} aria-hidden="true" data-testid="room-ornament">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.35}>
         <g className={styles.ornamentTurn}>
           <ellipse cx="12" cy="12" rx="11.2" ry="7.2" />
@@ -460,4 +495,17 @@ function flatten(root: NavNode, depth: number): FlatNode[] {
   }
   root.children.forEach((child) => walk(child, depth + 1))
   return rows
+}
+
+function relatedError(state: RelatedPostsResult): string {
+  if (state.errorStatus === 400 || state.errorCode === 'INVALID_REQUEST')
+    return '相关帖子加载失败：议题参数无效，请修改问题。'
+  if (state.errorStatus === 401 || state.errorCode === 'ZHIHU_AUTH_FAILED')
+    return '相关帖子加载失败：知乎内容授权异常，请联系后端确认。'
+  if (state.errorStatus === 429 || state.errorCode === 'ZHIHU_RATE_LIMITED')
+    return '相关帖子加载失败：知乎请求过于频繁，请稍后重试。'
+  if (state.errorCode === 'REQUEST_TIMEOUT') return '相关帖子加载失败：请求超时。'
+  if (state.errorCode === 'NETWORK_ERROR') return '相关帖子加载失败：网络连接异常。'
+  if (state.errorCode === 'MALFORMED_RESPONSE') return '相关帖子加载失败：返回的数据格式无效。'
+  return '相关帖子加载失败：服务暂时不可用。'
 }

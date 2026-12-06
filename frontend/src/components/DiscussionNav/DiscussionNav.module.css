@@ -400,3 +400,52 @@
     animation: none;
   }
 }
+
+.related {
+  min-width: 0;
+}
+.relatedMode {
+  margin: 0 0 8px;
+  color: var(--room-ink-soft);
+  font-size: 11px;
+}
+.relatedCard {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--room-line);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--room-panel-2) 70%, transparent);
+  color: var(--room-ink);
+  overflow-wrap: anywhere;
+}
+.relatedCard small {
+  font-size: 10px;
+  color: var(--room-ink-soft);
+}
+.relatedCard b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.relatedError {
+  color: var(--room-ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.relatedError p {
+  margin: 0 0 8px;
+}
+.relatedError button {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--room-line);
+  border-radius: 4px;
+  background: var(--room-panel-2);
+  color: var(--room-gold);
+  font: inherit;
+  cursor: pointer;
+}
+.relatedError button:focus-visible {
+  outline: 2px solid var(--room-gold);
+  outline-offset: 2px;
+}

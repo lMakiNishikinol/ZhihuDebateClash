@@ -49,7 +49,7 @@ export function RoomPage() {
   const seats = useRoomSeats(focus, view?.viewpoints)
 
   // 相关帖子：后端有这个端点就加载最多三条，没有就返回空、由界面显示无字装饰
-  const related = useRelatedPosts(query)
+  const relatedState = useRelatedPosts(query)
   const basePath = `/topic/${encodeURIComponent(query)}`
   const panels = useRoomPanels()
   const { openArchive, toggleNav, compact } = panels
@@ -327,7 +327,7 @@ export function RoomPage() {
               onSelect={pick}
               onNavigate={onCompassNavigate}
               basePath={basePath}
-              related={related}
+              related={relatedState}
               onClose={panels.toggleNav}
             />
           ) : null}
