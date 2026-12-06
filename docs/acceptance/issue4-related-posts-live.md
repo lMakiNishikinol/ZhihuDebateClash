@@ -2,7 +2,61 @@
 
 验收日期：2026-12-06（北京时间）。分支：`codex/related-posts-frontend`。PR：[#9](https://github.com/lMakiNishikinol/ZhihuHackathon/pull/9)，目标 `codex/related-posts-api`。本轮运行代码为 `51af20940e1dd4ba6be4074708d85388e04f55ae`，后端继承 PR #8 的 `78e35531067e3f3ab075d319afbf713852bcd80e`。
 
-## 最终结论
+## 本轮前端解耦回归（2026-12-06）
+
+**本轮前端回归通过：相关帖子在 AI loading/error 时独立展示，AI 成功后保留原讨论导航布局。** 本轮只使用前次保存的真实响应及本地测试替身，没有新增知乎请求、没有创建真实 AI 任务。下方真实 API 的 200/live/3 数据与 AI_OUTPUT_INVALID 是此前联调记录，不是本轮再次调用的结果。
+
+### 修改文件与机制
+
+- `frontend/src/components/RelatedPosts/RelatedPosts.tsx`：抽取纯展示 RelatedPosts、无字 RoomOrnament，以及分析尚未成功时使用的 RelatedPostsPanel。直接复用已有模式、链接安全、三条上限和错误展示，不新增取数 Hook。
+- `frontend/src/components/DiscussionNav/DiscussionNav.tsx`：以共享组件替换原相关帖子 JSX，保留罗盘几何、缩放、图例、子观点树和原布局。
+- `frontend/src/pages/RoomPage/RoomPage.tsx`：loading/error 使用独立右侧帖子面板；成功仍使用原 DiscussionNav。右侧开关在分析失败或加载中也可用；左档案按钮仍仅在分析成功时显示。
+- `frontend/src/pages/RoomPage/RoomPage.module.css`：独立面板只有一个开关时，维持开关靠右；其余使用原网格、遮罩和手机抽屉规则，不引入硬编码颜色。
+- `frontend/src/pages/RoomPage/RoomPage.test.tsx`：6 项页面回归，直接读取已保存的历史公开响应；验证 loading/error 三条标题、类型和链接、状态切换无重复 GET、成功布局、手机关闭/Escape/重开、Mock/empty/error。
+- `frontend/scripts/test-related-posts-replay.mjs`：可重复的离线浏览器回归。仅建立本机 HTTP fixture 和生产预览，响应回放来自仓库现有 evidence.json；分析状态为本地运行/失败替身。脚本不加载 .env、不配置真实知乎或 AI 客户端；断言页面请求只访问回环地址。未使用 page.route 或浏览器状态注入。
+- 本文及 `issue4-related-posts-live/regression/`：本轮证据、截图与结果。
+
+RoomPage 仍只有一次 useRelatedPosts(query)，展示层不取数。切换 AI 状态、替换展示面板、关闭或重新打开抽屉不会重新请求。现有 API 模块和请求 Hook 未修改：HTTPS 知乎校验、最多三条、取消与过期保护、网络/超时有限重试、429 不自动重试均保留。
+
+模式展示保持：live“实时检索”且可打开合法知乎链接；mock“演示数据”且不可点击；fallback“兜底数据”；empty/loading/unsupported 保留原无字装饰；error 展示原错误文案，仅允许时显示重试。
+
+### 回归结果
+
+| 检查 | 结果 |
+| --- | --- |
+| npm run check | TypeScript、ESLint、Prettier 通过 |
+| npm test | 9 个文件，98/98 通过（新增 6 项） |
+| npm run build | 通过，2368 modules |
+| node scripts/test-related-posts-replay.mjs | 通过：生产构建 + 本地 HTTP 回放，桌面 loading/error 和 390px 手机抽屉 |
+| 历史 3 条真实元数据 | 标题、类型、规范链接与已保存 API 响应一致 |
+| 状态切换/关闭/重开 | 单元测试覆盖 loading→error→overview→loading，保持一个区域、一次 GET；成功时仍有罗盘与子观点树 |
+| 实际浏览器请求计数 | 同一页面 loading→error→390px抽屉→Escape→重开，仅一次本地相关帖子 GET、一次本地模拟任务 POST；不是调用真实后端任务 |
+| 本轮真实知乎/AI 请求 | 均为 0；未消耗真实配额 |
+| 页面异常及布局 | 无未捕获异常，1440px/390px 无横向溢出；截图人工查看通过 |
+
+本地回放原始 mode=live 只用于验证既有响应的 UI 分支，截图上的“实时检索”来自该历史字段，**不能描述为本轮新的实时检索成功**。原文 href 已核对，但没有点击访问知乎，以遵守零新增知乎请求限制。AI 成功布局采用既有单元测试分析 fixture，不宣称真实 AI 已恢复。
+
+### 本轮离线截图
+
+![历史响应回放：分析加载中独立展示](issue4-related-posts-live/regression/loading-desktop.png)
+
+![历史响应回放：分析失败仍独立展示](issue4-related-posts-live/regression/error-desktop.png)
+
+![历史响应回放：390px 手机抽屉](issue4-related-posts-live/regression/error-mobile.png)
+
+[离线浏览器回归记录](issue4-related-posts-live/regression/report.json)。此前真实请求及失败截图保留不变。
+
+### 当前剩余事项
+
+- 展示依赖已解除，前端离线回归通过；真实 AI_OUTPUT_INVALID 仍存在，本轮不修复、不重试。
+- 原文实际可读性仍未验证；链接结构及历史响应一致性不等同于已打开知乎原文。
+- 本轮未进行新的真实页面联调，最终人工验收待用户确认。不合并 PR、不部署、不关闭 Issue #4，不修改 Issue #5/#6、后端或 AI 模块。
+
+---
+
+以下为前次真实联调记录，反映修复前行为，保留作为历史证据。
+
+## 此前真实联调结论（修复前历史记录）
 
 **相关帖子真实 API 验收通过：HTTP 200、mode=live、3 条真实接口来源。正式圆桌桌面/手机的相关帖子展示验收未通过：真实 AI 分析返回 AI_OUTPUT_INVALID，当前页面只在分析成功后渲染讨论导航，相关帖子虽已返回但未展示。**
 

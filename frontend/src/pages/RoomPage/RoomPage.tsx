@@ -3,6 +3,7 @@ import { NavLink, useLocation, useParams } from 'react-router'
 import { getZhihuLoginUrl } from '@/api/auth'
 import { AnalysisLoading } from '@/components/AnalysisLoading/AnalysisLoading'
 import { DiscussionNav } from '@/components/DiscussionNav/DiscussionNav'
+import { RelatedPostsPanel } from '@/components/RelatedPosts/RelatedPosts'
 import { KanshanChat } from '@/components/KanshanChat/KanshanChat'
 import { evidenceOf } from '@/utils/evidence'
 import { firstSentence, sourcesOfSubViewpoints } from '@/utils/roundtableViewModel'
@@ -48,7 +49,7 @@ export function RoomPage() {
   )
   const seats = useRoomSeats(focus, view?.viewpoints)
 
-  // 相关帖子：后端有这个端点就加载最多三条，没有就返回空、由界面显示无字装饰
+  // Single independent request; presentation switches between the standalone panel and discussion nav.
   const relatedState = useRelatedPosts(query)
   const basePath = `/topic/${encodeURIComponent(query)}`
   const panels = useRoomPanels()
@@ -118,8 +119,8 @@ export function RoomPage() {
           <small>观点圆桌</small>
         </span>
         {/* 桌面停在顶栏，窄屏落到底部拇指区：同一组按钮，两种落点 */}
-        {mode === 'overview' ? (
-          <div className={styles.panelToggles}>
+        <div className={styles.panelToggles}>
+          {mode === 'overview' ? (
             <button
               type="button"
               className={styles.panelToggle}
@@ -135,25 +136,23 @@ export function RoomPage() {
                 档案
               </span>
             </button>
-            <button
-              type="button"
-              className={styles.panelToggle}
-              data-side="right"
-              data-on={panels.showNav ? 'on' : 'off'}
-              aria-label="讨论罗盘"
-              aria-expanded={panels.showNav}
-              aria-controls="room-nav"
-              onClick={panels.toggleNav}
-            >
-              <Compass aria-hidden="true" size={18} />
-              <span className={styles.panelToggleLabel} aria-hidden="true">
-                罗盘
-              </span>
-            </button>
-          </div>
-        ) : (
-          <span aria-hidden="true" />
-        )}{' '}
+          ) : null}
+          <button
+            type="button"
+            className={styles.panelToggle}
+            data-side="right"
+            data-on={panels.showNav ? 'on' : 'off'}
+            aria-label={mode === 'overview' ? '讨论罗盘' : '相关帖子'}
+            aria-expanded={panels.showNav}
+            aria-controls="room-nav"
+            onClick={panels.toggleNav}
+          >
+            <Compass aria-hidden="true" size={18} />
+            <span className={styles.panelToggleLabel} aria-hidden="true">
+              {mode === 'overview' ? '罗盘' : '帖子'}
+            </span>
+          </button>
+        </div>
       </header>
 
       <div className={styles.crumbs}>
@@ -168,39 +167,61 @@ export function RoomPage() {
         ) : null}
         <span className={styles.layer}>第 {depth} 层</span>
       </div>
-      {mode === 'loading' ? (
-        <AnalysisLoading
-          query={query}
-          stageLabel={stageLabel}
-          progress={progressView}
-          onCancel={cancel}
-        />
-      ) : null}
+      {mode !== 'overview' ? (
+        <div className={styles.layout} data-archive="off" data-nav={panels.showNav ? 'on' : 'off'}>
+          {panels.compact && panels.showNav ? (
+            <button
+              type="button"
+              className={styles.scrim}
+              aria-label="关闭侧栏"
+              onClick={panels.toggleNav}
+            />
+          ) : null}
+          {mode === 'loading' ? (
+            <AnalysisLoading
+              query={query}
+              stageLabel={stageLabel}
+              progress={progressView}
+              onCancel={cancel}
+            />
+          ) : null}
 
-      {mode === 'error' ? (
-        <section className={styles.errorBox} role="alert">
-          <h1 className={styles.stageTitle}>{query}</h1>
-          <p className={styles.errorTitle}>{errorCopy.title}</p>
-          {errorCopy.hint ? <p className={styles.errorHint}>{errorCopy.hint}</p> : null}
-          <div className={styles.errorActions}>
-            {errorCopy.action === 'retry' ? (
-              <Button onClick={() => submitQuery(query)}>重新提交</Button>
-            ) : null}
-            {errorCopy.action === 'login' ? (
-              <Button asChild>
-                <a href={getZhihuLoginUrl()}>登录知乎</a>
-              </Button>
-            ) : null}
-            <Button
-              asChild
-              variant={
-                errorCopy.action === 'retry' || errorCopy.action === 'login' ? 'outline' : 'default'
-              }
-            >
-              <NavLink to={'/ask?q=' + encodeURIComponent(query)}>修改问题</NavLink>
-            </Button>
-          </div>
-        </section>
+          {mode === 'error' ? (
+            <section className={styles.errorBox} role="alert">
+              <h1 className={styles.stageTitle}>{query}</h1>
+              <p className={styles.errorTitle}>{errorCopy.title}</p>
+              {errorCopy.hint ? <p className={styles.errorHint}>{errorCopy.hint}</p> : null}
+              <div className={styles.errorActions}>
+                {errorCopy.action === 'retry' ? (
+                  <Button onClick={() => submitQuery(query)}>重新提交</Button>
+                ) : null}
+                {errorCopy.action === 'login' ? (
+                  <Button asChild>
+                    <a href={getZhihuLoginUrl()}>登录知乎</a>
+                  </Button>
+                ) : null}
+                <Button
+                  asChild
+                  variant={
+                    errorCopy.action === 'retry' || errorCopy.action === 'login'
+                      ? 'outline'
+                      : 'default'
+                  }
+                >
+                  <NavLink to={'/ask?q=' + encodeURIComponent(query)}>修改问题</NavLink>
+                </Button>
+              </div>
+            </section>
+          ) : null}
+
+          {panels.showNav ? (
+            <RelatedPostsPanel
+              related={relatedState}
+              className={styles.navDrawer}
+              onClose={panels.toggleNav}
+            />
+          ) : null}
+        </div>
       ) : null}
 
       {mode === 'overview' && view ? (
