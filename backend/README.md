@@ -19,6 +19,7 @@ npm test
 ## 当前接口
 
 - `GET /api/health`：服务健康检查。
+- `GET /api/topics/related-posts`：圆桌相关帖子，`query` 必填、`limit=1-3`（默认 3）。
 - `POST /api/roundtables/analyze`：搜索分析接口，默认使用 Mock 数据。
 - `POST /api/roundtables/analyze/jobs`：创建异步深度分析任务，返回 `jobId`。
 - `GET /api/roundtables/analyze/jobs/:jobId`：查询异步任务状态和结果。
@@ -105,3 +106,27 @@ OAuth Token 只保存在后端会话中，浏览器只持有 HttpOnly Cookie。�
 前端 `Source` DTO 新增可选 `commentCount`，与现有后端字段同步；页面、展示组件和 Issue #5、#6 不在本轮范围。
 
 新增 `analysisServiceExpansion.test.mjs` 使用本地 HTTP 替身覆盖轮转、分页、重复来源、429 保留部分结果继续分析、503 后的间隔和缺失数量。不会调用知乎或真实 AI，不加载其他工作目录的环境配置。完整验收见 [PR #7 修复报告](../docs/acceptance/pr7-retrieval-fixes.md)。
+
+
+## 圆桌相关帖子接口（Issue #4 后端）
+
+```http
+GET /api/topics/related-posts?query=人工智能行业的发展趋势&limit=3
+```
+
+`query` trim 后为 1–300 字符；`limit` 只能是十进制整数 1、2、3，缺省为 3。空值、重复参数、超长 query 或非法 limit 返回项目 `AppError` 的 `400 / INVALID_REQUEST`。
+
+成功返回 `{ mode, query, items, generatedAt }`。每条 items 必须有稳定 `id`、`type`（question/answer/article）、真实原标题和规范知乎 `url`；excerpt、author、voteUpCount、publishedAt、reason 仅按实际信息提供。正常搜索用 10 条候选，按标题/摘要关键词命中程度优先，再按真实赞同数降序，去重后最多返回 limit 条。无相关结果为 `200 / items: []`，不调用 AI，不复用热榜或推荐议题凑数。
+
+议题中含可验证的 HTTPS 知乎问题链接（或其回答链接）时，先调用原 `questionAnswers(questionUrl, 10, 0)`，只保留该问题下的真实回答链接；再按既有请求间隔用 `search(questionUrl, 10)` 核对原始标题与可获取的准确作者/票数。回答摘要 API 缺少独立标题时仅沿用同一问题的实际搜索标题，不生成假标题；没有可核对标题则排除该条。问题作者不会被当作回答作者，EditTime 不会被冒充发布时间。该分支最多两次内容 GET，不翻页。
+
+Live 模式缺少 Access Secret 或上游 401/429/5xx 时使用原有错误机制（上游 500 映射为 502），不伪装成功或 fallback。本轮没有实现缓存或兜底，响应只会产生 live 或 mock；fallback 留作契约允许的真实缓存模式。
+
+本地 Mock 联调不需要凭证：设置 `MOCK_MODE=true`，普通非空 query 返回最多三条 `[Mock]` 明确标记的独立测试帖子；`query=mock:no-results` 返回空数组。Mock 使用保留域 `example.invalid`，不是知乎引用，不能当作真实来源，也不会调用内容 API。数据与搜索页推荐完全独立。
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8787/api/topics/related-posts?query=AI&limit=3'
+Invoke-RestMethod 'http://127.0.0.1:8787/api/topics/related-posts?query=mock%3Ano-results&limit=3'
+```
+
+完整契约和前端待办见 [相关帖子接口说明](../docs/前端-待接入-相关帖子接口.md)；本次验收见 [Issue #4 后端报告](../docs/acceptance/issue4-related-posts-backend.md)。前端仍需消费 mode、修正任意错误永久禁用请求的问题；后端完成不代表整个 Issue 已完成。
