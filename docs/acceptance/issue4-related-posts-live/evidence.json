@@ -1,0 +1,95 @@
+{
+  "startedAt": "2026-12-06T06:56:17.049Z",
+  "query": "人工智能行业的发展趋势",
+  "base": "http://127.0.0.1:5186",
+  "requestCounts": {
+    "related": 1,
+    "analysis": 1
+  },
+  "jobStates": [
+    {
+      "status": "running",
+      "stage": "collecting_answers",
+      "collectedSources": 20
+    },
+    {
+      "status": "running",
+      "stage": "analyzing",
+      "collectedSources": 30
+    },
+    {
+      "status": "failed",
+      "stage": "analyzing",
+      "collectedSources": 30,
+      "errorCode": "AI_OUTPUT_INVALID"
+    }
+  ],
+  "pageErrors": [],
+  "related": {
+    "httpStatus": 200,
+    "body": {
+      "mode": "live",
+      "query": "人工智能行业的发展趋势",
+      "generatedAt": "2026-12-06T06:56:19.053Z",
+      "items": [
+        {
+          "id": "zhihu-article-1999467514623718633",
+          "type": "article",
+          "title": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+          "author": "雪岭飞花",
+          "voteUpCount": 23,
+          "reason": "命中议题关键词：人工、智能、行业、发展、趋势"
+        },
+        {
+          "id": "zhihu-answer-2102921597707466319",
+          "type": "answer",
+          "title": "如何看待人工智能在未来的发展趋势? - 知乎",
+          "url": "https://www.zhihu.com/question/14980372889/answer/2102921597707466319",
+          "author": "亮哥带你学造价",
+          "voteUpCount": 2,
+          "reason": "命中议题关键词：人工、智能、发展、趋势"
+        },
+        {
+          "id": "zhihu-article-2092978733179323291",
+          "type": "article",
+          "title": "人工智能正从单点突破走向系统性进化:腾讯2026人工智能十大趋势报告的解读 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2092978733179323291",
+          "author": "多才多艺铅笔i",
+          "voteUpCount": 1,
+          "reason": "命中议题关键词：人工、智能、行业、发展、趋势"
+        }
+      ]
+    },
+    "responseReceivedAt": "2026-12-06T06:56:19.058Z"
+  },
+  "apiChecks": {
+    "http200": true,
+    "live": true,
+    "queryMatches": true,
+    "generatedAtValid": true,
+    "itemsArray": true,
+    "maxThree": true,
+    "requiredFields": true,
+    "validUrls": true,
+    "unique": true
+  },
+  "analysis": {
+    "status": "failed",
+    "errorCode": "AI_OUTPUT_INVALID"
+  },
+  "frontendPassed": false,
+  "frontendLimitation": "analysis did not succeed; related region gated by analysis",
+  "finishedAt": "2026-12-06T06:56:24.315Z",
+  "scope": "Actual live HTTP; no Mock, routing interception, injected data or retry",
+  "originalLinks": {
+    "validHttpsZhihuUrlStructure": true,
+    "contentAccessVerified": false,
+    "cardClickVerified": false,
+    "reason": "Analysis failed; related cards were not rendered."
+  },
+  "listeningAddresses": {
+    "backend": "127.0.0.1:8792",
+    "frontend": "127.0.0.1:5186"
+  }
+}
