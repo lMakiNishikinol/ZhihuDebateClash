@@ -1,4 +1,4 @@
-/** V2 local lexical ranking. No provider calls, labels, fixture titles or source IDs. */
+/** V2.1 local lexical ranking. No provider calls, labels, fixture titles or source IDs. */
 interface Concept { name: string; forms: string[] }
 export interface QueryProfile { normalized: string; concepts: Concept[] }
 const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' })
@@ -6,6 +6,9 @@ const stop = new Set('的 了 和 与 是 在 有 我 你 我们 这个 一个 �
 // Explicit, small, general vocabulary from task requirements / original development topics.
 // Do not grow this map using held-out cases or candidate titles.
 const concepts: Concept[] = [
+  { name: '深度学习', forms: ['深度学习', 'deep learning'] },
+  { name: '融资', forms: ['融资', 'financing', 'funding'] },
+  { name: '并发', forms: ['并发', 'concurrency', 'concurrent'] },
   { name: '人工智能', forms: ['人工智能', 'artificial intelligence', 'ai'] },
   { name: '机器学习', forms: ['机器学习', 'machine learning'] },
   { name: '考研', forms: ['考研', '研究生入学考试', '硕士入学考试', '硕士升学'] },
@@ -55,14 +58,51 @@ function negative(text: string, forms: string[]) {
       /^(?:并)?无关/u.test(suffix) || /(?:\bnot\b|\bwithout\b)[a-z\s-]{0,20}$/u.test(prefix)
   })
 }
+// These are relation checks, not company-name aliases or a global coverage relaxation.
+const industryForms = ['深度学习', 'deep learning', '机器学习', 'machine learning', '人工智能', 'artificial intelligence', 'ai', '大模型']
+const financingForms = ['融资', '获投', '筹资', 'financing', 'funding', '投资']
+const asyncForms = ['异步任务', '异步状态', '同时等待']
+function financingRelation(text: string): boolean {
+  // Must share a field AND a bounded clause; title/summary token scattering cannot satisfy this.
+  return text.split(/[。！？!?;；\n]/u).some(clause => {
+    for (const industry of matches(clause, industryForms)) {
+      for (const finance of matches(clause, financingForms)) {
+        const start = Math.min(industry.index!, finance.index!)
+        const end = Math.max(industry.index! + industry[0].length, finance.index! + finance[0].length)
+        if (end - start > 80) continue
+        const context = clause.slice(Math.max(0, start - 20), end + 20)
+        if (/课程|培训|报名|学费|优惠|招生|助学贷款/u.test(context)) continue
+        if (negative(context, industryForms) || negative(context, financingForms)) continue
+        return true
+      }
+    }
+    return false
+  })
+}
+function concurrentTasks(text: string): boolean {
+  return matches(text, asyncForms).some(match => {
+    const offset = match.index ?? 0
+    const context = text.slice(Math.max(0, offset - 40), offset + match[0].length + 40)
+    return /大量|许多|多个|数个|同时|[1-9][0-9]*\s*(?:万|千|k)\s*(?:个)?\s*(?:任务|连接)|(?:[2-9]|[1-9][0-9]+)\s*(?:个)?\s*(?:任务|连接)/iu.test(context) &&
+      !negative(context, asyncForms)
+  })
+}
 export function scoreRelatedPost(profile: QueryProfile, post: { title: string; excerpt?: string; voteUpCount?: number }) {
   if (!profile.concepts.length) return undefined
   const title = normalize(post.title), excerpt = normalize(post.excerpt ?? '')
+  const financeIntent = profile.concepts.some(c => c.name === '融资') &&
+    profile.concepts.some(c => ['人工智能', '机器学习', '深度学习'].includes(c.name))
+  const financeTitle = financeIntent && financingRelation(title)
+  const financeExcerpt = financeIntent && financingRelation(excerpt)
+  if (financeIntent && !financeTitle && !financeExcerpt) return undefined
   const supported = profile.concepts.map(concept => {
     // A title's positive match must not override an explicit exclusion in the summary.
-    const denied = negative(title, concept.forms) || negative(excerpt, concept.forms)
-    return { name: concept.name, title: !denied && !!matches(title, concept.forms).length,
-      excerpt: !denied && !!matches(excerpt, concept.forms).length }
+    const industryProxy = financeIntent && ['人工智能', '机器学习', '深度学习'].includes(concept.name)
+    const denied = negative(title, concept.forms) || negative(excerpt, concept.forms) ||
+      (industryProxy && (negative(title, industryForms) || negative(excerpt, industryForms)))
+    return { name: concept.name,
+      title: !denied && (!!matches(title, concept.forms).length || (industryProxy && financeTitle) || (concept.name === '并发' && concurrentTasks(title))),
+      excerpt: !denied && (!!matches(excerpt, concept.forms).length || (industryProxy && financeExcerpt) || (concept.name === '并发' && concurrentTasks(excerpt))) }
   })
   const hits = supported.filter(c => c.title || c.excerpt)
   const count = profile.concepts.length
@@ -84,9 +124,9 @@ export function selectDiverse<T extends { post: { type: string }; score: number;
   while (chosen.length < limit && remaining.length) {
     const bestRelevance = Math.max(...remaining.map(c => c.relevanceScore ?? 0))
     const eligible = remaining.filter(c => c.relevanceScore === bestRelevance)
-    // Only equally relevant candidates can trade engagement for a previously absent type.
-    eligible.sort((a, b) => (b.score + (types.has(b.post.type) ? 0 : 0.06)) -
-      (a.score + (types.has(a.post.type) ? 0 : 0.06)) || a.index - b.index)
+    // Interaction is ordered before type; diversity only breaks an exact score tie.
+    eligible.sort((a, b) => b.score - a.score ||
+      Number(types.has(a.post.type)) - Number(types.has(b.post.type)) || a.index - b.index)
     const best = eligible[0]!
     chosen.push(best); types.add(best.post.type); remaining.splice(remaining.indexOf(best), 1)
   }

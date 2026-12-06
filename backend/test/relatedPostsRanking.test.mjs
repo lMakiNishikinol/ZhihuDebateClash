@@ -31,14 +31,16 @@ test('V2 exclusions suppress false support and explicit contrast stops the negat
   }
   assert.ok(score('芯片', '项目介绍', '不讨论软件，但支持芯片研发'))
 })
-test('V2 diversity only changes equal relevance candidates, never forces a lower-quality type', () => {
+test('V2.1 diversity cannot override interaction; only exact ties may prefer an absent type', () => {
   const rows = [
     { post: { type: 'answer' }, score: 116.04, relevanceScore: 116, index: 0 },
     { post: { type: 'answer' }, score: 116.03, relevanceScore: 116, index: 1 },
     { post: { type: 'article' }, score: 116.01, relevanceScore: 116, index: 2 },
     { post: { type: 'question' }, score: 104.05, relevanceScore: 104, index: 3 },
   ]
-  assert.deepEqual(selectDiverse(rows, 3).map(c => c.index), [0, 2, 1])
+  assert.deepEqual(selectDiverse(rows, 3).map(c => c.index), [0, 1, 2])
+  const ties = rows.slice(0, 3).map(c => ({ ...c, score: 116.04 }))
+  assert.deepEqual(selectDiverse(ties, 3).map(c => c.index), [0, 2, 1])
 })
 test('NDCG uses graded gains, logarithmic discount and the full canonical ideal ordering', () => {
   const grades = new Map([['a', 3], ['b', 2], ['c', 0]])
