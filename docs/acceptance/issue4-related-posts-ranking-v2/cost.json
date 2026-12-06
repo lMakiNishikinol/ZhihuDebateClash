@@ -1,0 +1,14 @@
+{
+  "provenance": "local synthetic CPU-only microbenchmark; not real API latency",
+  "node": "v24.18.0",
+  "warmupPasses": 5,
+  "measuredPasses": 50,
+  "queryProfiles": 1950,
+  "candidates": 9450,
+  "elapsedMs": 206.54760000000002,
+  "msPerQueryProfileAndPool": 0.10592184615384616,
+  "msPerCandidate": 0.02185688888888889,
+  "includes": "query profile and V2 candidate scoring",
+  "excludes": "HTTP, URL validation, deduplication, diversity, DTO, AI",
+  "realZhihuCalls": 0
+}

@@ -130,3 +130,19 @@ Invoke-RestMethod 'http://127.0.0.1:8787/api/topics/related-posts?query=mock%3An
 ```
 
 完整契约和前端待办见 [相关帖子接口说明](../docs/前端-待接入-相关帖子接口.md)；本次验收见 [Issue #4 后端报告](../docs/acceptance/issue4-related-posts-backend.md)。前端仍需消费 mode、修正任意错误永久禁用请求的问题；后端完成不代表整个 Issue 已完成。
+
+
+## 相关帖子 V2 排序与离线评估
+
+普通文本相关帖子默认使用 V2：保留短语/概念，先检查覆盖和明确否定，再以有限字段证据及有界点赞重排；同相关分内可作类型软多样性。问题链接模式、外部 DTO、limit≤3、Count=10 及错误机制不变。纯关键词无法保证消除多义/否定误判，见下面报告。
+
+```bash
+# 不需要 .env 或真实凭证，仅回环 HTTP fixture；固定输出本阶段 comparison.json
+npm run evaluate:relevance
+# 构建后可运行本地 CPU 微基准，不是 API 耗时
+node scripts/benchmark-related-posts-ranking.mjs
+```
+
+原17例及历史baseline逐字节保留；新增22议题/110候选在实现前冻结。比较器为两算法使用相同输入，包含 P@3、Recall@3、MRR、NDCG@3、覆盖率及实际返回精度。标签和案例均是 synthetic fixture，不能当真实知乎数据或真实检索准确率。历史未标注真实响应不计入指标。
+
+当前报告：[V1/V2实施验收](../docs/acceptance/issue4-related-posts-ranking-v2.md)；历史阶段四报告：[原始基线](../docs/acceptance/issue4-related-posts-relevance.md)。旧报告中的命令与默认算法属于历史阶段；当前统一使用上述入口，输出 comparison.json，不改写原 baseline.json。npm test 包含冻结校验、历史V1复现、V2门槛与生产默认路径对照。
