@@ -1,0 +1,11 @@
+{
+  "stage": "dataset frozen before scoring implementation",
+  "baseCommit": "fc6ca43c97682d3dfebeb224e8c7cc8c2b116d2b",
+  "originalDatasetSha256": "048b58c02fde141cfb027ceadc3ffe7a17fd29e41e0366f7ea1c337f69da8390",
+  "originalBaselineSha256": "edccb5f89f902c0a4c91594c552902691ca6d2886a53f3706904b3ac405ac185",
+  "heldoutDatasetSha256": "f18dc46916453ad44a24fe49c75a94e9e08d0de58ad9a58e7abc95d31b83a3a1",
+  "productionServiceSha256": "6fa8c7478fdc1058b7c4b1ca36f62c7ce9e3335d1ab2a6aaa990d483952da07f",
+  "heldoutTopics": 22,
+  "heldoutRows": 110,
+  "labelsFrozen": true
+}
