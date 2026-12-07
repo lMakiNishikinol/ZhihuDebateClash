@@ -343,6 +343,16 @@
   transform: translateX(-50%) rotate(45deg);
 }
 
+/* 观点正文：默认最多 4 行，席位越多行数越少（见下方 data-count 规则）。
+   只裁正文，来源数那一行永远留在框里。 */
+.bubbleText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
 .bubbleMeta {
   display: flex;
   gap: 6px;
@@ -398,6 +408,49 @@
 
 .seats[data-count='2'] .dogImg {
   width: clamp(88px, 10vw, 158px);
+}
+
+/* 一屏要坐下 4–6 只：看山、气泡字号与行数一起收，保证圆桌始终完整在一屏里 */
+.seats[data-count='4'] .dogImg,
+.seats[data-count='5'] .dogImg {
+  width: clamp(64px, 7vw, 118px);
+}
+
+.seats[data-count='6'] .dogImg {
+  width: clamp(56px, 6vw, 100px);
+}
+
+.seats[data-count='4'] .bubbleText,
+.seats[data-count='5'] .bubbleText {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.seats[data-count='6'] .bubbleText {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.seats[data-count='5'] .bubble,
+.seats[data-count='6'] .bubble {
+  padding: 8px 10px 7px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.seats[data-count='6'] .bubble {
+  font-size: 11.5px;
+}
+
+.seats[data-count='5'] .bubbleMeta,
+.seats[data-count='6'] .bubbleMeta {
+  margin-top: 5px;
+  font-size: 10.5px;
+}
+
+.seats[data-count='5'] .seat,
+.seats[data-count='6'] .seat {
+  gap: 7px;
 }
 
 .dog:hover {
@@ -545,6 +598,36 @@
   }
   50% {
     opacity: 0.46;
+  }
+}
+
+/* ── 桌面锁一屏：舞台填满剩余高度，不再被内容顶高 ───── */
+
+@media (min-width: 1025px) and (min-height: 560px) {
+  /* 房间本身是 100dvh + overflow:hidden，舞台必须跟着收，
+     否则 min-height:68dvh 会把整页顶出滚动条（6 席时必现）。 */
+  .stage {
+    --head-pad: clamp(36px, 8vh, 104px);
+    --table-h: clamp(220px, 34vh, 360px);
+
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* 归纳再长也占不满舞台：超过 4 行就裁，把高度留给座位 */
+  .stageSummary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  /* 锁一屏时座位区不再滚动：内容按席位数压缩，桌子装饰的外溢由这里裁掉。
+     座位压缩后仍然完整可见，由 `npm run check:layout` 把关。 */
+  .stageFloor {
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 }
 

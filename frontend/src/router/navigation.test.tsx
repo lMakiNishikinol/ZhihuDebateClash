@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   getQuestionRecommendations: vi.fn(),
   createAnalysisJob: vi.fn(),
   getAnalysisJob: vi.fn(),
+  askKanshan: vi.fn(),
   getZhihuSession: vi.fn(),
   logoutZhihuUser: vi.fn(),
 }))
@@ -25,6 +26,10 @@ vi.mock('@/api/roundtable/roundtableApi', () => ({
   getQuestionRecommendations: api.getQuestionRecommendations,
   createAnalysisJob: api.createAnalysisJob,
   getAnalysisJob: api.getAnalysisJob,
+}))
+
+vi.mock('@/api/roundtable/chatApi', () => ({
+  askKanshan: api.askKanshan,
 }))
 
 vi.mock('@/api/auth', () => ({
@@ -80,6 +85,14 @@ beforeEach(() => {
   })
   api.createAnalysisJob.mockReset().mockResolvedValue(succeededJob(QUERY))
   api.getAnalysisJob.mockReset()
+  api.askKanshan.mockReset().mockResolvedValue({
+    threadId: 'thread_test',
+    answer: '这条摘要提到，先工作能更早确认方向。',
+    citations: [{ sourceId: 's1', title: '示例来源', url: 'https://www.zhihu.com/answer/1' }],
+    grounded: true,
+    mode: 'mock',
+    warnings: [],
+  })
   api.getZhihuSession.mockReset().mockResolvedValue(null)
   api.logoutZhihuUser.mockReset().mockResolvedValue(undefined)
 })
@@ -223,7 +236,7 @@ describe('圆桌递进路由', () => {
     }
   })
 
-  it('左栏能在观点与看山对话之间切换，对话只存在 session 里', async () => {
+  it('左栏能在观点与看山对话之间切换，追问走后端并留下引用', async () => {
     window.sessionStorage.clear()
     renderAt(`/topic/${encodeURIComponent(QUERY)}`)
     await screen.findByRole('heading', { level: 1, name: QUERY })
@@ -235,6 +248,10 @@ describe('圆桌递进路由', () => {
     fireEvent.click(screen.getByRole('button', { name: '发送' }))
 
     expect(await screen.findByText('依据是什么？')).toBeTruthy()
+    // 回复来自后端接口，引用编号渲染成可点开的原文链接
+    expect(await screen.findByText(/先工作能更早确认方向/)).toBeTruthy()
+    expect(await screen.findByRole('link', { name: /\[s1\]/ })).toBeTruthy()
+    expect(api.askKanshan).toHaveBeenCalledTimes(1)
     expect(window.sessionStorage.getItem(`kanshan-chat:${QUERY}`)).toContain('依据是什么')
 
     fireEvent.click(screen.getByRole('tab', { name: '查看观点' }))

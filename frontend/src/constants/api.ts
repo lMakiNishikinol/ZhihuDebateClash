@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   recommendations: '/recommendations/questions',
   analyze: '/roundtables/analyze',
   analysisJobs: '/roundtables/analyze/jobs',
+  kanshanChat: '/roundtables/chat',
 } as const
 
 /** OAuth 相关路径。登录入口必须用浏览器跳转，不要用 Axios 请求。 */

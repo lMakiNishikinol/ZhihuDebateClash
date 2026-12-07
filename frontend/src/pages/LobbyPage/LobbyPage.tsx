@@ -77,7 +77,7 @@ export function LobbyPage() {
           <h1 className={styles.title} id="hall-title">
             走进观点的大厅
           </h1>
-          <p className={styles.lead}>选一个问题，看看有哪些不同的答案。</p>
+          <p className={styles.lead}>与不同的观点相碰撞</p>
           <p className={styles.scrollHint}>
             沿长廊看 <ArrowDown aria-hidden="true" size={14} />
           </p>

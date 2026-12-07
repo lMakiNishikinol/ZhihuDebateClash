@@ -65,6 +65,23 @@ export function RoomPage() {
   const archiveSources = archiveSub
     ? sourcesOfSubViewpoints([archiveSub])
     : (archiveViewpoint?.sources ?? [])
+  // 看山对话要带上这一席的来源与理由：后端无状态，靠这份数据约束回答只能引这些来源
+  const chatSeat = activeSeat
+    ? {
+        viewpointId: activeSeat.id,
+        label: activeSeat.label,
+        summary: archiveSub?.summary ?? archiveViewpoint?.summary ?? focus?.summary ?? '',
+        subViewpoints: (archiveViewpoint?.subViewpoints ?? focus?.subViewpoints ?? []).map(
+          (sub) => ({
+            label: sub.label,
+            summary: sub.summary,
+            conditions: sub.conditions,
+            risks: sub.risks,
+          }),
+        ),
+        sources: archiveSources,
+      }
+    : null
   const speakerIndex = seats.findIndex((seat) => seat.id === activeSeat?.id)
   const speakerSrc = KANSHAN_GIFS[Math.max(speakerIndex, 0) % KANSHAN_GIFS.length]
   const pick = useCallback(
@@ -253,8 +270,8 @@ export function RoomPage() {
                 </button>
               </div>
 
-              {archiveTab === 'chat' && activeSeat ? (
-                <KanshanChat key={query} topic={query} viewpointLabel={activeSeat.label} />
+              {archiveTab === 'chat' && chatSeat ? (
+                <KanshanChat key={query} topic={query} seat={chatSeat} />
               ) : activeSeat ? (
                 <>
                   <p className={styles.archiveLayer}>

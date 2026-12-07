@@ -7,10 +7,12 @@
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "npm run build && node --test test/sourceFilter.test.mjs test/aiParser.test.mjs test/recommendationService.test.mjs test/analysisJobRecovery.test.mjs",
+    "test": "npm run build && node --test test/sourceFilter.test.mjs test/aiParser.test.mjs test/recommendationService.test.mjs test/analysisJobRecovery.test.mjs test/chatGraph.test.mjs",
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.2",
+    "@langchain/langgraph": "^1.7.7",
     "axios": "^1.13.2",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
