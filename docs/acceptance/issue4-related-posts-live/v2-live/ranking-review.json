@@ -1,0 +1,152 @@
+{
+  "reviewer": "Codex按既定规则逐条内容审阅；不是独立真人复核或自动关键词标注",
+  "basis": "本次真实API原标题与完整返回摘要；没有读取完整原文，未核实融资新闻或性能断言真伪；赞同数不参与相关性评级",
+  "rubric": {
+    "G3": "高度相关，直接讨论议题",
+    "G2": "相关，有实质帮助",
+    "G1": "部分相关，不满足核心意图",
+    "G0": "不相关"
+  },
+  "queries": [
+    {
+      "query": "人工智能行业的发展趋势",
+      "httpStatus": 200,
+      "mode": "live",
+      "returned": 3,
+      "items": [
+        {
+          "rank": 1,
+          "id": "zhihu-article-1999467514623718633",
+          "title": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+          "grade": "G3",
+          "relevant": true,
+          "rationale": "讨论AI产业上中下游、算力、模型和应用的变化，直接覆盖行业发展趋势；评级不等于认可其中市场数据。"
+        },
+        {
+          "rank": 2,
+          "id": "zhihu-article-2011108769992577031",
+          "title": "2026年各大科技巨头对AI的趋势预测 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2011108769992577031",
+          "grade": "G3",
+          "relevant": true,
+          "rationale": "汇总模型、医疗、算力、垂直应用及治理等趋势，直接讨论技术和产业方向。"
+        },
+        {
+          "rank": 3,
+          "id": "zhihu-article-2092978733179323291",
+          "title": "人工智能正从单点突破走向系统性进化:腾讯2026人工智能十大趋势报告的解读 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2092978733179323291",
+          "grade": "G3",
+          "relevant": true,
+          "rationale": "解读模型能力、商业价值及组织变化，实质讨论AI行业演进，直接相关。"
+        }
+      ],
+      "precisionAt3": 1.0,
+      "reciprocalRankAt3": 1.0,
+      "g0Count": 0,
+      "empty": false
+    },
+    {
+      "query": "深度学习 融资",
+      "httpStatus": 200,
+      "mode": "live",
+      "returned": 0,
+      "items": [],
+      "precisionAt3": 0.0,
+      "reciprocalRankAt3": 0,
+      "g0Count": 0,
+      "empty": true
+    },
+    {
+      "query": "Rust 并发 内存",
+      "httpStatus": 200,
+      "mode": "live",
+      "returned": 3,
+      "items": [
+        {
+          "rank": 1,
+          "id": "zhihu-article-661868937",
+          "title": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/661868937",
+          "grade": "G3",
+          "relevant": true,
+          "rationale": "明确比较Go/Rust在高并发负载下的内存使用，三项概念有实际关系；并非只列关键词。"
+        },
+        {
+          "rank": 2,
+          "id": "zhihu-answer-2111422607320932492",
+          "title": "为什么高并发普遍用Java不用C++,C#,Rust或go? - 知乎",
+          "type": "answer",
+          "url": "https://www.zhihu.com/question/567648869/answer/2111422607320932492",
+          "grade": "G1",
+          "relevant": false,
+          "rationale": "主要给出语言选型和CPU/IO密集场景观点；Rust内存安全只是泛论，没有展开其并发内存机制，故按核心意图仅G1。"
+        },
+        {
+          "rank": 3,
+          "id": "zhihu-article-697868595",
+          "title": "异步性能测试 Rust、GO、JAVA、C#、Node.JS、Python、Elixir、Test Environment 内存占用测试 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/697868595",
+          "grade": "G3",
+          "relevant": true,
+          "rationale": "摘要比较不同并发任务规模下Rust线程/异步运行时内存表现，直接连接并发与内存主题。"
+        }
+      ],
+      "precisionAt3": 0.6666666666666666,
+      "reciprocalRankAt3": 1.0,
+      "g0Count": 0,
+      "empty": false
+    }
+  ],
+  "metrics": {
+    "queries": 3,
+    "actualReturnedCounts": [
+      3,
+      0,
+      3
+    ],
+    "gradedItems": 6,
+    "precisionAt3Macro": 0.5555555555555555,
+    "mrrAt3": 0.6666666666666666,
+    "emptyCount": 1,
+    "emptyProportion": 0.3333333333333333,
+    "g0Count": 0,
+    "g1Count": 1,
+    "g2Count": 0,
+    "g3Count": 5,
+    "recall": "NOT COMPUTED: no labelled complete candidate universe; Search top10 is only an observed window",
+    "scope": "Only these three fixed queries, not full-site accuracy"
+  },
+  "observedWindowIssues": [
+    {
+      "query": "深度学习 融资",
+      "kind": "unreasonable_empty",
+      "exampleApiRank": 1,
+      "exampleTitle": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+      "referenceGrade": "G3",
+      "rationale": "候选明确讨论AI企业融资、投资和大模型竞争，符合企业融资意图；V2将查询拆为深度/学习/融资，十条均未满足全部字面概念，导致全被过滤。",
+      "boundedConclusion": "同次已获取窗口存在相关内容却输出空；不计算全库Recall。"
+    },
+    {
+      "query": "Rust 并发 内存",
+      "kind": "semantic_variant_filtered",
+      "exampleApiRank": 7,
+      "exampleTitle": "100 万个任务同时等待,Rust 比 Go 少用 86% 内存 - 知乎",
+      "referenceGrade": "G3",
+      "rationale": "摘要说明同时等待的大量异步任务、Future布局、RSS和跨await数据，直接涉及Rust并发内存；未出现字面并发而被覆盖门槛排除。",
+      "boundedConclusion": "观察到窗口内相关变体被评分器拒绝，不能估计全库漏召回率。"
+    }
+  ],
+  "orderingIssue": {
+    "query": "Rust 并发 内存",
+    "ranks": "G3,G1,G3",
+    "rationale": "第三条内容比第二条更直接满足意图；三条词面相关分均约106.6667。第二条仅2赞而第三条36赞，不能归因为高赞支配；当前同分类型软偏好会把新answer类型提前，词面同分并不等于语义同等相关。",
+    "g0HighVotesConclusion": "本次6条没有G0，未观察到高赞G0占据前列；三题小样本不能排除此风险。"
+  }
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { rankHotItems } from '../dist/services/recommendationService.js'
+import { rankHotItems, sampleItems } from '../dist/services/recommendationService.js'
 
 test('ranks hot topics matching favorite interests first', () => {
   const hotItems = [
@@ -15,4 +15,15 @@ test('ranks hot topics matching favorite interests first', () => {
   const ranked = rankHotItems(hotItems, favorites)
   assert.equal(ranked[0].title, 'AI 时代程序员应该学习什么？')
   assert.equal(ranked[0].reason, '与你的收藏兴趣相关')
+})
+
+test('samples cached hot topics without duplicates', () => {
+  const items = ['01', '02', '03', '04', '05', '06', '07', '08']
+
+  const first = sampleItems(items, 4, () => 0)
+  const second = sampleItems(items, 4, () => 0.999999)
+
+  assert.deepEqual(first, ['01', '02', '03', '04'])
+  assert.deepEqual(second, ['08', '01', '02', '03'])
+  assert.equal(new Set(second).size, second.length)
 })

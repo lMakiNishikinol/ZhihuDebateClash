@@ -10,6 +10,7 @@ import { env } from '../config/env.js'
 import { buildAiPrompt, parseAiAnalysis } from './aiParser.js'
 import {
   filterAndRankCandidates,
+  hasEngagementData,
   rankScore,
   type SourceCandidate,
 } from './sourceFilter.js'
@@ -57,55 +58,70 @@ async function analyzeRequest(
   const warnings: string[] = []
   let filtered = filterAndRankCandidates(candidates)
 
-  if (deep && request.retrievalBudget > filtered.items.length) {
+  if (deep) {
     const questionUrls = uniqueQuestionUrls(items)
-    for (const questionUrl of questionUrls) {
-      if (filtered.items.length >= request.retrievalBudget) {
-        break
-      }
+    // question_answers 只返回摘要和链接，不含互动量与时间。
+    // 扩到预算即可；额外超采无法提升互动排序，只会消耗问题发现额度。
+    const candidatePoolTarget = request.retrievalBudget
+    const questionStates = questionUrls.map((url) => ({
+      url, offset: 0, isEnd: false, visitedOffsets: new Set<number>(), noGrowthPages: 0,
+    }))
 
-      onProgress?.({
-        stage: 'collecting_answers',
-        collectedSources: filtered.items.length,
-        targetSources: request.retrievalBudget,
-      })
-
-      let offset = 0
-      let isEnd = false
-      while (filtered.items.length < request.retrievalBudget && !isEnd) {
-        if (offset > 0 || candidates.length > items.length) {
-          await wait(env.ZHIHU_REQUEST_DELAY_MS)
+    expansion: while (filtered.items.length < candidatePoolTarget && questionStates.some((state) => !state.isEnd)) {
+      for (const state of questionStates) {
+        if (state.isEnd || filtered.items.length >= candidatePoolTarget) {
+          continue
         }
-        const remaining = request.retrievalBudget - filtered.items.length
+
+        onProgress?.({
+          stage: 'collecting_answers',
+          collectedSources: Math.min(filtered.items.length, request.retrievalBudget),
+          targetSources: request.retrievalBudget,
+        })
+
+        // Space every attempt, including the first expansion after search and attempts after failures.
+        await wait(env.ZHIHU_REQUEST_DELAY_MS)
+        const activeQuestions = Math.max(1, questionStates.filter((item) => !item.isEnd).length)
+        const remaining = candidatePoolTarget - filtered.items.length
+        const pageSize = Math.min(50, Math.max(10, Math.ceil(remaining / activeQuestions)))
         let answerResponse
+        state.visitedOffsets.add(state.offset)
         try {
-          answerResponse = await zhihuClient.questionAnswers(questionUrl, Math.min(50, remaining), offset)
+          answerResponse = await zhihuClient.questionAnswers(state.url, pageSize, state.offset)
         } catch (error) {
-          if (error instanceof AppError && (error.code === 'ZHIHU_RATE_LIMITED' || error.code === 'ZHIHU_UPSTREAM_ERROR')) {
-            warnings.push('扩展回答时触发知乎接口限制，已使用当前已收集的来源继续分析。')
-            break
+          if (error instanceof AppError && error.code === 'ZHIHU_RATE_LIMITED') {
+            warnings.push('回答扩展触发知乎频率限制，已停止所有问题的扩展，并使用已收集的来源继续分析。')
+            break expansion
+          }
+          if (error instanceof AppError && error.code === 'ZHIHU_UPSTREAM_ERROR') {
+            warnings.push('部分问题的回答扩展暂时不可用，已保留当前来源并继续检查其他问题。')
+            state.isEnd = true
+            continue
           }
           throw error
         }
+        const before = filtered.items.length
         for (const answer of answerResponse.Data?.Items ?? []) {
           const candidate = toAnswerCandidate(answer)
           if (candidate) {
             candidates.push(candidate)
           }
           filtered = filterAndRankCandidates(candidates)
-          if (filtered.items.length >= request.retrievalBudget) {
-            break
-          }
         }
 
         const paging = answerResponse.Data?.Paging
         const nextOffset = paging?.NextOffset === undefined ? undefined : Number(paging.NextOffset)
-        isEnd = paging?.IsEnd !== false || nextOffset === undefined || nextOffset === offset
-        if (!isEnd && nextOffset !== undefined) {
-          offset = nextOffset
+        state.noGrowthPages = filtered.items.length > before ? 0 : state.noGrowthPages + 1
+        state.isEnd = paging?.IsEnd !== false || nextOffset === undefined
+          || !Number.isSafeInteger(nextOffset) || nextOffset <= state.offset
+          || state.visitedOffsets.has(nextOffset) || state.noGrowthPages >= 2
+        if (paging?.IsEnd === false && state.isEnd && filtered.items.length < candidatePoolTarget) {
+          warnings.push('部分问题的分页游标无效或连续页面未增加有效来源，已停止该问题的扩展。')
+        }
+        if (!state.isEnd && nextOffset !== undefined) {
+          state.offset = nextOffset
         }
       }
-      filtered = filterAndRankCandidates(candidates)
     }
 
     if (filtered.items.length < request.retrievalBudget) {
@@ -122,8 +138,12 @@ async function analyzeRequest(
     throw new AppError(404, 'NO_ZHIHU_RESULTS', '没有找到近两年内符合条件的知乎文章或回答。')
   }
 
-  appendFilterWarnings(warnings, filtered.stats)
-  const sources = filtered.items.slice(0, request.retrievalBudget).map((item, index) => toSource(item, index))
+  const selected = filtered.items.slice(0, request.retrievalBudget)
+  appendFilterWarnings(warnings, {
+    ...filtered.stats,
+    unknownEngagement: selected.filter((item) => !hasEngagementData(item)).length,
+  })
+  const sources = selected.map((item, index) => toSource(item, index))
   onProgress?.({ stage: 'analyzing', collectedSources: sources.length, targetSources: request.retrievalBudget })
   const prompt = buildAiPrompt(request.query, sources)
   const rawContent = await zhihuClient.chatCompletion([
@@ -165,6 +185,7 @@ function toSearchCandidate(item: ZhihuSearchItem): SourceCandidate {
     excerpt: stripHtml(item.ContentText || ''),
     contentType: item.ContentType,
     contentId: item.ContentID,
+    commentCount: item.CommentCount,
     voteUpCount: item.VoteUpCount,
     favoriteCount: item.FavoriteCount,
     authorityLevel: parseAuthorityLevel(item.AuthorityLevel),
@@ -182,6 +203,7 @@ function toAnswerCandidate(item: ZhihuAnswerItem): SourceCandidate | null {
     excerpt: stripHtml(item.Summary),
     contentType: item.ContentType || 'Answer',
     contentId: item.ContentToken,
+    commentCount: item.CommentCount,
     voteUpCount: item.VoteUpCount,
     favoriteCount: item.FavoriteCount,
     authorityLevel: parseAuthorityLevel(item.AuthorityLevel),
@@ -198,6 +220,7 @@ function toSource(item: SourceCandidate, index: number) {
     excerpt: item.excerpt,
     contentType: item.contentType,
     publishedAt: item.editTime ? new Date(item.editTime * 1000).toISOString() : undefined,
+    commentCount: item.commentCount,
     voteUpCount: item.voteUpCount,
     favoriteCount: item.favoriteCount,
     authorityLevel: item.authorityLevel,
@@ -220,6 +243,11 @@ function appendFilterWarnings(
   }
   if (stats.unknownDate > 0) {
     warnings.push(`${stats.unknownDate} 条回答摘要缺少时间字段，已保留但未参与时间判断。`)
+  }
+  if (stats.unknownEngagement > 0) {
+    warnings.push(
+      `${stats.unknownEngagement} 条最终来源的评论、赞同和收藏数据均未提供，已按互动信息未知的补充来源处理。`,
+    )
   }
 }
 

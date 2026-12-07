@@ -5,12 +5,8 @@ import styles from './DiscussionNav.module.css'
 
 import type { EvidenceTier } from '@/utils/evidence'
 
-/** 罗盘下方推荐的其它议题（后端暂无「相关帖子」接口，先如实叫其他议题） */
-export interface RelatedPost {
-  title: string
-  href: string
-  meta: string
-}
+import type { RelatedPostsResult } from '@/hooks/useRelatedPosts'
+import { RelatedPosts, RoomOrnament } from '@/components/RelatedPosts/RelatedPosts'
 
 export interface NavNode {
   id: string
@@ -28,8 +24,8 @@ interface DiscussionNavProps {
   basePath: string
   /** 外层追加的类名，房间页在窄屏用它把整栏变成抽屉 */
   className?: string
-  /** 罗盘下方推荐其它议题；知乎「相关帖子」接口就绪后替换成真实相关帖 */
-  related: RelatedPost[]
+  /** 相关帖子的完整请求状态，不影响罗盘状态。 */
+  related: RelatedPostsResult
   /** 当前选中的节点 id */
   selectedId: string | null
   /** 已进入的主观点。此层的子观点在原地切换。 */
@@ -193,23 +189,7 @@ export const DiscussionNav = memo(function DiscussionNav({
               </button>
             </div>
 
-            {related.length > 0 ? (
-              <div className={styles.branchList}>
-                {related.map((post) => (
-                  <a
-                    key={post.href}
-                    href={post.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={post.title}
-                  >
-                    <small>{post.meta}</small>
-                    <b>{post.title}</b>
-                    <span>↗</span>
-                  </a>
-                ))}
-              </div>
-            ) : null}
+            <RelatedPosts related={related} />
 
             <div className={styles.legend}>
               <span>
@@ -275,27 +255,6 @@ export const DiscussionNav = memo(function DiscussionNav({
     </aside>
   )
 })
-
-/**
- * 相关帖子位空着时的无字装饰。
- *
- * 图形改自 tabler/icons（MIT）的 orbit：一条闭合轨道、同心圆与中心点，呼应罗盘与圆桌。
- * 原图轨道开了一道口子，放大后像断线，这里补成完整椭圆并撑满栏宽，静止不承载任何信息。
- * https://github.com/tabler/tabler-icons/blob/main/icons/outline/orbit.svg
- */
-function RoomOrnament() {
-  return (
-    <div className={styles.ornament} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.35}>
-        <g className={styles.ornamentTurn}>
-          <ellipse cx="12" cy="12" rx="11.2" ry="7.2" />
-          <circle cx="12" cy="12" r="4.6" />
-          <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
-        </g>
-      </svg>
-    </div>
-  )
-}
 
 /**
  * 罗盘上该点亮哪一块。

@@ -1,0 +1,806 @@
+{
+  "codeHead": "06aa2c8f4f9f50448beb57b84afe3952b7fc42d9",
+  "backendV2": "8097955ea668ab522e9a74b9ac5f333df30c6998",
+  "startedAt": "2026-12-06T09:44:20.896Z",
+  "requests": [
+    {
+      "query": "人工智能行业的发展趋势",
+      "limit": 3,
+      "requestUrl": "http://127.0.0.1:8792/api/topics/related-posts?query=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E8%A1%8C%E4%B8%9A%E7%9A%84%E5%8F%91%E5%B1%95%E8%B6%8B%E5%8A%BF&limit=3",
+      "startedAt": "2026-12-06T09:44:20.945Z",
+      "httpStatus": 200,
+      "completedAt": "2026-12-06T09:44:21.649Z",
+      "body": {
+        "mode": "live",
+        "query": "人工智能行业的发展趋势",
+        "items": [
+          {
+            "id": "zhihu-article-1999467514623718633",
+            "type": "article",
+            "title": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+            "excerpt": "2026年，人工智能产业正经历从技术突破到规模化价值创造的关键转折点，算力自主化、模型小型化、智能体、“AI+”、物理AI等，正在成为产业发展的核心驱动力。 本文基于2025年至2026年初的最新市场动态、技术演进与产业政策，以AI产业链的",
+            "author": "雪岭飞花",
+            "voteUpCount": 23,
+            "reason": "匹配查询概念：人工智能、行业、发展、趋势",
+            "excerptOriginalLength": 1029,
+            "excerptTruncated": true
+          },
+          {
+            "id": "zhihu-article-2011108769992577031",
+            "type": "article",
+            "title": "2026年各大科技巨头对AI的趋势预测 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2011108769992577031",
+            "excerpt": "斯坦福 HAI AI Experts Predict What Will Happen in 2026 关键词：模型、AI 医疗、AI 泡沫 ・模型发展遇 “瓶颈期” 大模型发展遇天花板，可能会出现小模型性能反超大模型的现象，行业将转向 “",
+            "author": "腾讯技术工程",
+            "voteUpCount": 28,
+            "reason": "匹配查询概念：人工智能、行业、发展、趋势",
+            "excerptOriginalLength": 1073,
+            "excerptTruncated": true
+          },
+          {
+            "id": "zhihu-article-2092978733179323291",
+            "type": "article",
+            "title": "人工智能正从单点突破走向系统性进化:腾讯2026人工智能十大趋势报告的解读 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2092978733179323291",
+            "excerpt": "腾讯研究院发布《协同进化：2026人工智能十大趋势》报告。报告认为人工智能正由单项能力提升，走向模型能力、运行环境、商业价值的协同变化；模型能力方面，在线进化、多模态认知和科学智能是模型学习、感知和发现能力的发展方向；运行环境方面，驾驭工程",
+            "author": "多才多艺铅笔i",
+            "voteUpCount": 1,
+            "reason": "匹配查询概念：人工智能、行业、发展、趋势",
+            "excerptOriginalLength": 1037,
+            "excerptTruncated": true
+          }
+        ],
+        "generatedAt": "2026-12-06T09:44:21.648Z"
+      },
+      "parsedBodyCanonicalSha256": "c8fbb9639d5ab2bc4c8d7aa516c1717be42b14b08ea79964b57506df40746d4e"
+    },
+    {
+      "query": "深度学习 融资",
+      "limit": 3,
+      "requestUrl": "http://127.0.0.1:8792/api/topics/related-posts?query=%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0+%E8%9E%8D%E8%B5%84&limit=3",
+      "startedAt": "2026-12-06T09:44:22.851Z",
+      "httpStatus": 200,
+      "completedAt": "2026-12-06T09:44:23.401Z",
+      "body": {
+        "mode": "live",
+        "query": "深度学习 融资",
+        "items": [],
+        "generatedAt": "2026-12-06T09:44:23.399Z"
+      },
+      "parsedBodyCanonicalSha256": "44307a95967e1fbe859af2da277910fa11fcd35ae176d4d22ffa919fafeb1e62"
+    },
+    {
+      "query": "Rust 并发 内存",
+      "limit": 3,
+      "requestUrl": "http://127.0.0.1:8792/api/topics/related-posts?query=Rust+%E5%B9%B6%E5%8F%91+%E5%86%85%E5%AD%98&limit=3",
+      "startedAt": "2026-12-06T09:44:24.609Z",
+      "httpStatus": 200,
+      "completedAt": "2026-12-06T09:44:25.094Z",
+      "body": {
+        "mode": "live",
+        "query": "Rust 并发 内存",
+        "items": [
+          {
+            "id": "zhihu-article-661868937",
+            "type": "article",
+            "title": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/661868937",
+            "excerpt": "Go和Rust是最近几年非常火的语言，经常有人问到底该怎么选择，特别是谁更适合搭建网络后台服务，哪一个性能更好，稳定性更高。 网络上Go和Rust的比较文章很多，大体上是做一个测试或写几段测试代码，根据运行的时长来比较哪个性能更好，但这种测",
+            "author": "关中麦客",
+            "voteUpCount": 84,
+            "reason": "匹配查询概念：rust、并发、内存",
+            "excerptOriginalLength": 1042,
+            "excerptTruncated": true
+          },
+          {
+            "id": "zhihu-answer-2111422607320932492",
+            "type": "answer",
+            "title": "为什么高并发普遍用Java不用C++,C#,Rust或go? - 知乎",
+            "url": "https://www.zhihu.com/question/567648869/answer/2111422607320932492",
+            "excerpt": "除了💩山老项目，新项目都是go，rust 即使老项目，现在也在普遍用rust重构 go的启动速度，内存占用，开发效率，io密集，高并发，全部领先于java，go的开发效率是可以和Python比的，速度是可以和c++比的，自己体会 rust与",
+            "author": "知乎用户dNgxbGkz",
+            "voteUpCount": 2,
+            "reason": "匹配查询概念：rust、并发、内存",
+            "excerptOriginalLength": 192,
+            "excerptTruncated": true
+          },
+          {
+            "id": "zhihu-article-697868595",
+            "type": "article",
+            "title": "异步性能测试 Rust、GO、JAVA、C#、Node.JS、Python、Elixir、Test Environment 内存占用测试 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/697868595",
+            "excerpt": "10K并发 这里有一些惊喜！每个人可能都预计线程将成为该基准测试的一大输家。对于 Java 线程来说也是如此，它确实消耗了近 250 MB 的 RAM。但 Rust 使用的本机 Linux 线程似乎足够轻量级，在 10k 线程时，内存消耗仍",
+            "author": "阿妮亚学SqlSugar",
+            "voteUpCount": 36,
+            "reason": "匹配查询概念：rust、并发、内存",
+            "excerptOriginalLength": 932,
+            "excerptTruncated": true
+          }
+        ],
+        "generatedAt": "2026-12-06T09:44:25.092Z"
+      },
+      "parsedBodyCanonicalSha256": "afb9350251e4dcbec05f71555ef5a1c64a70627fc9529c829b19dfb636516f7e"
+    }
+  ],
+  "stopped": false,
+  "health": {
+    "httpStatus": 200,
+    "ok": true,
+    "mockMode": false
+  },
+  "finishedAt": "2026-12-06T09:44:25.096Z",
+  "evaluationScope": "Three fixed real queries only; no AI tasks; no retry; not full-site accuracy",
+  "runtime": {
+    "credentialConfigured": true,
+    "mockMode": false,
+    "rankingDefault": "v2",
+    "listeningAddress": "127.0.0.1:8792",
+    "serviceSourceSha256": "4f628db82f2ee227c021825dd4eb433ecd92b2b05a3ea8ef92e1b16c53ed7242",
+    "rankingSourceSha256": "9a32881be04c16656c9ba12baeb3a1dbda580679c5339fbcd9fbb461596b82df",
+    "httpCounts": {
+      "health": 1,
+      "related": 3,
+      "blockedOther": 0
+    }
+  },
+  "localRawSnapshotSha256": "1bb652181d4f29c454996085d467cd261f0dff3cc90e3c6061eece370e0e91e8",
+  "sanitization": {
+    "headersCaptured": false,
+    "credentialsCaptured": false,
+    "excerptPrefixCharacters": 120,
+    "rawParsedResponsePreservedOutsideRepository": true,
+    "upstreamUrlQueriesRemoved": true,
+    "note": "公开证据保留原始解析字段、标题、类型、规范链接及摘要前120字；完整解析响应只在仓库外本地保留，截取明确记录，不冒充完整正文。"
+  },
+  "observedSearchWindows": [
+    {
+      "query": "人工智能行业的发展趋势",
+      "count": 10,
+      "startedAt": "2026-12-06T09:44:20.950Z",
+      "completedAt": "2026-12-06T09:44:21.640Z",
+      "businessCode": 0,
+      "candidateWindow": [
+        {
+          "Title": "AI 未来的发展趋势是什么样的? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/584467714/answer/2097382150509282751",
+          "ContentText": "预言三：变革速度远超想象，这场智能革命的冲击力，是工业革命的上百倍\n当年的工业革命，花了上百年时间，社会才有足够时间慢慢适应岗位变化、调整教育和社保体系。而 AI 革命不一样，它的迭代是指数级加速，可能只需要十年就完成工业革命百年的变化。 ",
+          "AuthorName": "无名泽",
+          "VoteUpCount": 23,
+          "CommentCount": 1,
+          "EditTime": 1792836343,
+          "apiRank": 1,
+          "contentTextOriginalLength": 1036,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "AI 应用市场全景报告——行业、领域、场景扫描与企业 AI 应用专题 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2108614148724613733",
+          "ContentText": " 编制日期：2026 年 11 月\n数据参考：中国信通院《人工智能产业发展研究报告（2025 年）》、IDC、Deloitte、EY、McKinsey 相关调研及公开行业资料\n一、摘要\n2025 年被业界普遍视为”大模型应用落地元年”，AI",
+          "AuthorName": "君如意",
+          "VoteUpCount": 1,
+          "CommentCount": 0,
+          "EditTime": 1795605735,
+          "apiRank": 2,
+          "contentTextOriginalLength": 1024,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "人工智能正从单点突破走向系统性进化:腾讯2026人工智能十大趋势报告的解读 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2092978733179323291",
+          "ContentText": "腾讯研究院发布《协同进化：2026人工智能十大趋势》报告。报告认为人工智能正由单项能力提升，走向模型能力、运行环境、商业价值的协同变化；模型能力方面，在线进化、多模态认知和科学智能是模型学习、感知和发现能力的发展方向；运行环境方面，驾驭工程",
+          "AuthorName": "多才多艺铅笔i",
+          "VoteUpCount": 1,
+          "CommentCount": 0,
+          "EditTime": 1792312108,
+          "apiRank": 3,
+          "contentTextOriginalLength": 1037,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "2026年各大科技巨头对AI的趋势预测 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2011108769992577031",
+          "ContentText": "斯坦福 HAI\n AI Experts Predict What Will Happen in 2026 关键词：模型、AI 医疗、AI 泡沫\n・模型发展遇 “瓶颈期” 大模型发展遇天花板，可能会出现小模型性能反超大模型的现象，行业将转向 ",
+          "AuthorName": "腾讯技术工程",
+          "VoteUpCount": 28,
+          "CommentCount": 3,
+          "EditTime": 1772273774,
+          "apiRank": 4,
+          "contentTextOriginalLength": 1075,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+          "ContentText": "2026年，人工智能产业正经历从技术突破到规模化价值创造的关键转折点，算力自主化、模型小型化、智能体、“AI+”、物理AI等，正在成为产业发展的核心驱动力。\n本文基于2025年至2026年初的最新市场动态、技术演进与产业政策，以AI产业链的",
+          "AuthorName": "雪岭飞花",
+          "VoteUpCount": 23,
+          "CommentCount": 7,
+          "EditTime": 1769490604,
+          "apiRank": 5,
+          "contentTextOriginalLength": 1030,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "如何看待人工智能在未来的发展趋势? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/14980372889/answer/2102921597707466319",
+          "ContentText": "导读\n本文写什么： 从图灵和达特茅斯会议说起，一路聊到 ChatGPT、DeepSeek、智能体和“小龙虾”，再顺着“AI 能不能自己给自己换一块硬盘”这个问题，一路畅想到机器人、脑机接口和硅基生命。简单说，这是一篇一个普通使用者关于人工智",
+          "AuthorName": "亮哥带你学造价",
+          "VoteUpCount": 2,
+          "CommentCount": 1,
+          "EditTime": 1794155579,
+          "apiRank": 6,
+          "contentTextOriginalLength": 1010,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "AI 开创的新模式与新赛道:2026 年深度研究报告 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2016470423143997617",
+          "ContentText": "Kevin\n摘要\n2026 年，人工智能产业正站在一个历史性的转折点上。从 2023 年 ChatGPT 引爆大模型热潮至今，AI 发展已完成了从”技术可能性展示”到”商业价值交付”的关键跨越。Gartner 在 2026 年十大战略技术趋",
+          "AuthorName": "数据与AI爱好者",
+          "VoteUpCount": 27,
+          "CommentCount": 0,
+          "EditTime": 1773651464,
+          "apiRank": 7,
+          "contentTextOriginalLength": 1028,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "2026 人工智能大会,五大 AI 产业趋势必看! - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2061505768067806068",
+          "ContentText": "2026 世界人工智能大会（WAIC）于上海正式启幕，行业底层逻辑彻底改写：过去几年行业比拼大模型参数、跑分、技术 Demo；接下来 AI 产业核心竞争标准变为真实业务落地、可量化降本增效、产业价值创造，结合本届大会全部论坛、展品与行业共识",
+          "AuthorName": "行云创新",
+          "VoteUpCount": 0,
+          "CommentCount": 0,
+          "EditTime": 1784281519,
+          "apiRank": 8,
+          "contentTextOriginalLength": 853,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "张亚勤院士:人类正迈向数字智能、物理智能、生物智能“三智融合”的新阶段,智能体将成为核心载体 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2101424027122275436",
+          "ContentText": "以“开源开放 共建共享”为主题的2026年世界互联网大会乌镇峰会于11月2日至5日在浙江乌镇举行。中国工程院外籍院士、清华大学讲席教授、清华大学智能产业研究院（AIR）创始院长张亚勤出席了“发展新质生产力 强劲增量看AI”论坛和“人工智能技",
+          "AuthorName": "百数朝智网",
+          "VoteUpCount": 2,
+          "CommentCount": 0,
+          "EditTime": 1793798530,
+          "apiRank": 9,
+          "contentTextOriginalLength": 795,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "2026全球人工智能技术、政策、产业与投融资趋势全景洞察报告 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2108491769566576960",
+          "ContentText": "全球人工智能资本市场全景\n2026Q1 中国与海外 AI 投融资分化,中国融资、上市同步回暖,海外融资边际回升但上市放缓。 AI 技术正从资本驱动转向产业驱动,在千行百业中加速生根,重构资本配置逻辑与一二级市场定价体系。2026Q1中国 A",
+          "AuthorName": "喻煌",
+          "VoteUpCount": 0,
+          "CommentCount": 0,
+          "EditTime": 1795483704,
+          "apiRank": 10,
+          "contentTextOriginalLength": 1073,
+          "contentTextTruncated": true
+        }
+      ]
+    },
+    {
+      "query": "深度学习 融资",
+      "count": 10,
+      "startedAt": "2026-12-06T09:44:22.868Z",
+      "completedAt": "2026-12-06T09:44:23.397Z",
+      "businessCode": 0,
+      "candidateWindow": [
+        {
+          "Title": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2096713518582179306/answer/2096994367013761056",
+          "ContentText": "从我的理解看，腾讯的逻辑最好理解。元宝从 2025 年 R1 爆火的时候就接了 DeepSeek，微信搜索也接了。腾讯自己有混元，但混元在 C 端的存在感，可以说是几乎没有。元宝那点月活在豆包，千问，DeepSeek面前那是根本不够看。\n但",
+          "AuthorName": "旷野",
+          "VoteUpCount": 308,
+          "CommentCount": 58,
+          "EditTime": 1792742417,
+          "apiRank": 1,
+          "contentTextOriginalLength": 1045,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek完成500亿融资,估值超3300亿,如何解读背后的估值逻辑?将对AI领域产生哪些影响? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2050261467174101567/answer/2050317671774921903",
+          "ContentText": "其实不算是一轮“正常”的融资。\n正常逻辑下，创始人在融资轮里是“被投资”的那一方，不是“出资”的那一方。哪怕是雷军、张一鸣这种级别，融资时也是稀释自己的股权换钱，没人会反过来掏个人现金参与自家公司的外部轮。\n梁文锋的操作：\n・个人掏出200",
+          "AuthorName": "AI解码师",
+          "VoteUpCount": 1345,
+          "CommentCount": 197,
+          "EditTime": 1781617631,
+          "apiRank": 2,
+          "contentTextOriginalLength": 1033,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek 第二轮融资 1050 多亿元落地,31 家外部股东入局,怎样解读? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2106889511993189511/answer/2109225030605354387",
+          "ContentText": "当前，大模型已脱离不计成本的扩张期\n各家都在经历估值下降，融资困难\n之前推动大模型发展的数据飞轮和金融飞轮\n”用户更多使用，收集更多语料\n能力更强，估值上涨\n融资更多，更大规模，更多用户和语料“\n现在这两个飞轮均已打断\n以下从现金流角度衡量",
+          "AuthorName": "三和四",
+          "VoteUpCount": 4,
+          "CommentCount": 0,
+          "EditTime": 1795659311,
+          "apiRank": 3,
+          "contentTextOriginalLength": 361,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek 第二轮融资 1050 多亿元落地,31 家外部股东入局,怎样解读? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2106889511993189511/answer/2107637587259283310",
+          "ContentText": "这轮融资最重要的不是1055亿元，而是DeepSeek正在从一家技术驱动的AI实验室，转变为拥有资本、算力和产业生态的AI平台。\n但有一个关键问题：工商变更基本坐实了股权结构调整，1055亿元的实际融资规模仍主要来自媒体和投资人消息。\n一、",
+          "AuthorName": "一梦浮生",
+          "VoteUpCount": 0,
+          "CommentCount": 0,
+          "EditTime": 1795279958,
+          "apiRank": 4,
+          "contentTextOriginalLength": 724,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2096713518582179306/answer/2096998859767542839",
+          "ContentText": "千亿的真正意义，是把它从「领跑者」抬成「规则制定者」：把算力、人才、生态三道门槛同时拉高，让后来者越来越难玩。\n\n\n一、先看清钱的「结构」，金额只是表象\n\n据上海证券报10月22日报道（记者多信源交叉证实），DeepSeek拟在新一轮融资中",
+          "AuthorName": "Alter聊科技",
+          "VoteUpCount": 4,
+          "CommentCount": 0,
+          "EditTime": 1792743488,
+          "apiRank": 5,
+          "contentTextOriginalLength": 564,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek千亿融资! - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2098002423411381319",
+          "ContentText": "10月23日，证券时报把出资名单披露了，老股东腾讯、宁德时代继续领投，IDG、砺思、拾象跟投，新进来的几乎全是产业资本，联想系的君联、兆易创新系的石溪、吉利汽车产业基金、中芯聚源、横店资本。 \n而且这次融资还有个要求挺少见，DeepSeek",
+          "AuthorName": "搬砖小组",
+          "VoteUpCount": 0,
+          "CommentCount": 0,
+          "EditTime": 1792983056,
+          "apiRank": 6,
+          "contentTextOriginalLength": 1045,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek首轮融资500亿,梁文锋自掏200亿,估值3500亿值不值? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2037709406687712046/answer/2110490741743032259",
+          "ContentText": "先说结论：这份\"AI首富\"榜单最容易被误读的地方，是它比的不是\"谁的公司更值钱\"，而是\"谁在自己公司里占的份额更多\"。梁文锋身家550亿美元这件事，数字本身不反常，反常的是数字背后那套资本结构——钱进来了，投票权一个没给。\n11月17日，D",
+          "AuthorName": "AI极简箱",
+          "VoteUpCount": 0,
+          "CommentCount": 0,
+          "EditTime": 1795960203,
+          "apiRank": 7,
+          "contentTextOriginalLength": 714,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "曝 DeepSeek 推进 700 亿元融资,梁文锋称坚持开源 AI 模型,此举意味着什么? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2041154123677126717/answer/2041284205724815462",
+          "ContentText": "700亿元的融资盘子里，梁文锋个人计划出资200亿元，占比接近29%。\n正常的初创公司融资，创始人是被稀释的一方，钱是外部投资人掏的，创始人付出的是股权。但DeepSeek这一轮，创始人自己变成了最大的单一出资方。腾讯出60亿，国家大基金洽",
+          "AuthorName": "AI解码师",
+          "VoteUpCount": 1663,
+          "CommentCount": 127,
+          "EditTime": 1779460219,
+          "apiRank": 8,
+          "contentTextOriginalLength": 1017,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek融资1000亿,距离上市更近一步 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2096616855679124917",
+          "ContentText": "为了解决卡的瓶颈，双方绑定得越来越深。9 月时，市场流传的说法还是这批华为卡只用来做推理，核心训练依然得靠千方百计弄到的英伟达。但到了 10 月，传出的消息是华为的工程师已经长期驻在 DeepSeek 的办公室里，把 DeepSeek 在训",
+          "AuthorName": "动察Beating",
+          "VoteUpCount": 13,
+          "CommentCount": 2,
+          "EditTime": 1792652412,
+          "apiRank": 9,
+          "contentTextOriginalLength": 1046,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "DeepSeek 第二轮融资 1050 多亿元落地,31 家外部股东入局,怎样解读? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/2106889511993189511/answer/2109239259223934116",
+          "ContentText": "重要的不是这第二轮，而是首轮融资。\n首轮融资时，风险的敞口远比第二轮大得多，深圳的投资者想要做大股东，杭州的投资者想要控制权，最后一家出局，一家降低要求，进入了完全没有投票权的投资公司，而真正进入ds总部且有投票权的只有一家来自北京的投资者",
+          "AuthorName": "又见春天",
+          "VoteUpCount": 19,
+          "CommentCount": 2,
+          "EditTime": 1795662582,
+          "apiRank": 10,
+          "contentTextOriginalLength": 347,
+          "contentTextTruncated": true
+        }
+      ]
+    },
+    {
+      "query": "Rust 并发 内存",
+      "count": 10,
+      "startedAt": "2026-12-06T09:44:24.627Z",
+      "completedAt": "2026-12-06T09:44:25.087Z",
+      "businessCode": 0,
+      "candidateWindow": [
+        {
+          "Title": "dbx GitHub Actions 提速:系统层与 Rust 编译特性分析 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2089497988502704947",
+          "ContentText": "┌→ B\nA ─┤\n   └→ C\n即使总 CPU 工作量没有减少，wall-clock 也会明显缩短。\n因此：\nCI performance ≠ Σ job duration\nCI performance ≈ critical path ",
+          "AuthorName": "luojiyin",
+          "VoteUpCount": 0,
+          "CommentCount": 0,
+          "EditTime": 1790955197,
+          "apiRank": 1,
+          "contentTextOriginalLength": 1044,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/661868937",
+          "ContentText": "Go和Rust是最近几年非常火的语言，经常有人问到底该怎么选择，特别是谁更适合搭建网络后台服务，哪一个性能更好，稳定性更高。\n网络上Go和Rust的比较文章很多，大体上是做一个测试或写几段测试代码，根据运行的时长来比较哪个性能更好，但这种测",
+          "AuthorName": "关中麦客",
+          "VoteUpCount": 84,
+          "CommentCount": 47,
+          "EditTime": 1711187900,
+          "apiRank": 2,
+          "contentTextOriginalLength": 1069,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "为什么高并发普遍用Java不用C++,C#,Rust或go? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/567648869/answer/2111422607320932492",
+          "ContentText": "除了💩山老项目，新项目都是go，rust\n即使老项目，现在也在普遍用rust重构\ngo的启动速度，内存占用，开发效率，io密集，高并发，全部领先于java，go的开发效率是可以和Python比的，速度是可以和c++比的，自己体会\nrust与",
+          "AuthorName": "知乎用户dNgxbGkz",
+          "VoteUpCount": 2,
+          "CommentCount": 0,
+          "EditTime": 1796183068,
+          "apiRank": 3,
+          "contentTextOriginalLength": 192,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "rust 亿级并发模型,实践完成 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2046155863799468631",
+          "ContentText": "既然多余，为什么很多教程或工具（包括我们之前讨论的代码逻辑）还会用信号量呢？这通常是因为它们采用了另一种架构。\n信号量通常用于**“动态创建协程（Goroutine/Task）”**的场景， 即 Worker（外卖员）数量 不 固定。\n第二",
+          "AuthorName": "码刀攻城",
+          "VoteUpCount": 5,
+          "CommentCount": 0,
+          "EditTime": 1780621686,
+          "apiRank": 4,
+          "contentTextOriginalLength": 1206,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "2024年各编程语言运行100万个并发任务需要多少内存? - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/9680851147",
+          "ContentText": "import java.time.Duration;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class VirtualThreads {\n\n    public",
+          "AuthorName": "InCerry",
+          "VoteUpCount": 76,
+          "CommentCount": 43,
+          "EditTime": 1732839482,
+          "apiRank": 5,
+          "contentTextOriginalLength": 1062,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "Rust凭什么威胁Go语言,高并发场景下Go的GC真的落后了吗? - 知乎",
+          "ContentType": "Answer",
+          "Url": "https://www.zhihu.com/question/1940720143534654201/answer/2112226802445837727",
+          "ContentText": "Rust 确实有能力威胁 Go，但真正受到威胁的不是 Go 的高并发能力，而是它在高性能后端领域的部分应用场景。\nGo 的 GC 没有全面落后，Rust 也不是因为没有 GC 就天然更快。 两者真正的差距，在于内存管理方式对延迟、吞吐量和资",
+          "AuthorName": "家居热线",
+          "VoteUpCount": 2,
+          "CommentCount": 0,
+          "EditTime": 1796374112,
+          "apiRank": 6,
+          "contentTextOriginalLength": 758,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "100 万个任务同时等待,Rust 比 Go 少用 86% 内存 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2097104941869430000",
+          "ContentText": "从 1 万到 100 万任务，Rust 的等待态 RSS 一直更低。对大量空闲连接、等待通知的工作项、许多异步状态同时存在的应用，这是一项值得在真实负载里继续验证的优势。\n不过，100 万个等待任务还不是 100 万个网络连接。连接的 so",
+          "AuthorName": "bigfish",
+          "VoteUpCount": 0,
+          "CommentCount": 2,
+          "EditTime": 1792768789,
+          "apiRank": 7,
+          "contentTextOriginalLength": 1021,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "Rust 核心理论: 高并发与异步(四) - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/2042239430904264115",
+          "ContentText": "1.​厘清概念边界​：比如 Move、Copy、Clone 的差异，String 与 &str 的本质区别，Box<T>、Rc<T>、Arc<T> 的适用场景——这些看似相似的概念往往决定了代码的正确性与效率。\n2.​揭示设计取舍​：通过解",
+          "AuthorName": "风杨",
+          "VoteUpCount": 1,
+          "CommentCount": 0,
+          "EditTime": 1779687842,
+          "apiRank": 8,
+          "contentTextOriginalLength": 1012,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": "内存大作战:Rust 凭什么在 5 种主流语言中脱颖而出? - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/1939210253876069588",
+          "ContentText": "内存使用情况：基准 75 MB，负载下 180 MB\nPython 实现（FastAPI 0.104）\nfromfastapiimportFastAPI\nimportuvicorn\n\napp = FastAPI()\n\n# 定义路由处理函数\n",
+          "AuthorName": "数据科学研习社",
+          "VoteUpCount": 3,
+          "CommentCount": 1,
+          "EditTime": 1755123762,
+          "apiRank": 9,
+          "contentTextOriginalLength": 1049,
+          "contentTextTruncated": true
+        },
+        {
+          "Title": " 异步性能测试 Rust、GO、JAVA、C#、Node.JS、Python、Elixir、Test Environment  内存占用测试 - 知乎",
+          "ContentType": "Article",
+          "Url": "https://zhuanlan.zhihu.com/p/697868595",
+          "ContentText": "10K并发\n这里有一些惊喜！每个人可能都预计线程将成为该基准测试的一大输家。对于 Java 线程来说也是如此，它确实消耗了近 250 MB 的 RAM。但 Rust 使用的本机 Linux 线程似乎足够轻量级，在 10k 线程时，内存消耗仍",
+          "AuthorName": "阿妮亚学SqlSugar",
+          "VoteUpCount": 36,
+          "CommentCount": 44,
+          "EditTime": 1715761462,
+          "apiRank": 10,
+          "contentTextOriginalLength": 1012,
+          "contentTextTruncated": true
+        }
+      ]
+    }
+  ],
+  "localDiagnostics": {
+    "scope": "Pure scoring diagnostics on already captured responses; zero network requests; not a repeated synthetic test or a new relevance ground truth",
+    "queries": [
+      {
+        "query": "深度学习 融资",
+        "concepts": [
+          "深度",
+          "学习",
+          "融资"
+        ],
+        "candidates": [
+          {
+            "apiRank": 1,
+            "title": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+            "url": "https://www.zhihu.com/question/2096713518582179306/answer/2096994367013761056",
+            "voteUpCount": 308,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 2,
+            "title": "DeepSeek完成500亿融资,估值超3300亿,如何解读背后的估值逻辑?将对AI领域产生哪些影响? - 知乎",
+            "url": "https://www.zhihu.com/question/2050261467174101567/answer/2050317671774921903",
+            "voteUpCount": 1345,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 3,
+            "title": "DeepSeek 第二轮融资 1050 多亿元落地,31 家外部股东入局,怎样解读? - 知乎",
+            "url": "https://www.zhihu.com/question/2106889511993189511/answer/2109225030605354387",
+            "voteUpCount": 4,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 4,
+            "title": "DeepSeek 第二轮融资 1050 多亿元落地,31 家外部股东入局,怎样解读? - 知乎",
+            "url": "https://www.zhihu.com/question/2106889511993189511/answer/2107637587259283310",
+            "voteUpCount": 0,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 5,
+            "title": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+            "url": "https://www.zhihu.com/question/2096713518582179306/answer/2096998859767542839",
+            "voteUpCount": 4,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 6,
+            "title": "DeepSeek千亿融资! - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2098002423411381319",
+            "voteUpCount": 0,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 7,
+            "title": "DeepSeek首轮融资500亿,梁文锋自掏200亿,估值3500亿值不值? - 知乎",
+            "url": "https://www.zhihu.com/question/2037709406687712046/answer/2110490741743032259",
+            "voteUpCount": 0,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 8,
+            "title": "曝 DeepSeek 推进 700 亿元融资,梁文锋称坚持开源 AI 模型,此举意味着什么? - 知乎",
+            "url": "https://www.zhihu.com/question/2041154123677126717/answer/2041284205724815462",
+            "voteUpCount": 1663,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 9,
+            "title": "DeepSeek融资1000亿,距离上市更近一步 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2096616855679124917",
+            "voteUpCount": 13,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          },
+          {
+            "apiRank": 10,
+            "title": "DeepSeek 第二轮融资 1050 多亿元落地,31 家外部股东入局,怎样解读? - 知乎",
+            "url": "https://www.zhihu.com/question/2106889511993189511/answer/2109239259223934116",
+            "voteUpCount": 19,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "深度",
+              "学习"
+            ]
+          }
+        ]
+      },
+      {
+        "query": "Rust 并发 内存",
+        "concepts": [
+          "rust",
+          "并发",
+          "内存"
+        ],
+        "candidates": [
+          {
+            "apiRank": 1,
+            "title": "dbx GitHub Actions 提速:系统层与 Rust 编译特性分析 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2089497988502704947",
+            "voteUpCount": 0,
+            "acceptedByScorer": true,
+            "relevanceScore": 105.33333333333333,
+            "score": 105.33333333333333,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 2,
+            "title": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/661868937",
+            "voteUpCount": 84,
+            "acceptedByScorer": true,
+            "relevanceScore": 106.66666666666667,
+            "score": 106.6827451565505,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 3,
+            "title": "为什么高并发普遍用Java不用C++,C#,Rust或go? - 知乎",
+            "url": "https://www.zhihu.com/question/567648869/answer/2111422607320932492",
+            "voteUpCount": 2,
+            "acceptedByScorer": true,
+            "relevanceScore": 106.66666666666667,
+            "score": 106.67064267683487,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 4,
+            "title": "rust 亿级并发模型,实践完成 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2046155863799468631",
+            "voteUpCount": 5,
+            "acceptedByScorer": true,
+            "relevanceScore": 106.66666666666667,
+            "score": 106.6731512599505,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 5,
+            "title": "2024年各编程语言运行100万个并发任务需要多少内存? - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/9680851147",
+            "voteUpCount": 76,
+            "acceptedByScorer": true,
+            "relevanceScore": 104,
+            "score": 104.0157207549052,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 6,
+            "title": "Rust凭什么威胁Go语言,高并发场景下Go的GC真的落后了吗? - 知乎",
+            "url": "https://www.zhihu.com/question/1940720143534654201/answer/2112226802445837727",
+            "voteUpCount": 2,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 7,
+            "title": "100 万个任务同时等待,Rust 比 Go 少用 86% 内存 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2097104941869430000",
+            "voteUpCount": 0,
+            "acceptedByScorer": false,
+            "missingLiteralConcepts": [
+              "并发"
+            ]
+          },
+          {
+            "apiRank": 8,
+            "title": "Rust 核心理论: 高并发与异步(四) - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/2042239430904264115",
+            "voteUpCount": 1,
+            "acceptedByScorer": true,
+            "relevanceScore": 105.33333333333334,
+            "score": 105.33584191644897,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 9,
+            "title": "内存大作战:Rust 凭什么在 5 种主流语言中脱颖而出? - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/1939210253876069588",
+            "voteUpCount": 3,
+            "acceptedByScorer": true,
+            "relevanceScore": 106.66666666666667,
+            "score": 106.67168383289791,
+            "missingLiteralConcepts": []
+          },
+          {
+            "apiRank": 10,
+            "title": "异步性能测试 Rust、GO、JAVA、C#、Node.JS、Python、Elixir、Test Environment 内存占用测试 - 知乎",
+            "url": "https://zhuanlan.zhihu.com/p/697868595",
+            "voteUpCount": 36,
+            "acceptedByScorer": true,
+            "relevanceScore": 106.66666666666667,
+            "score": 106.67973501342131,
+            "missingLiteralConcepts": []
+          }
+        ]
+      }
+    ]
+  }
+}

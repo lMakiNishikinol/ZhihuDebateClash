@@ -26,6 +26,7 @@ export interface Source {
   excerpt: string
   contentType?: string
   publishedAt?: string
+  commentCount?: number
   voteUpCount?: number
   favoriteCount?: number
   /** 知乎侧权威等级，0～4 */

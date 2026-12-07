@@ -30,6 +30,7 @@ export interface ZhihuAnswerItem {
   ContentToken?: string
   Url?: string
   Summary?: string
+  CommentCount?: number
   VoteUpCount?: number
   FavoriteCount?: number
   AuthorityLevel?: string | number

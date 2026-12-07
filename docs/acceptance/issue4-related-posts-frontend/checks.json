@@ -1,0 +1,1251 @@
+{
+  "page-checks": {
+    "baseUrl": "http://127.0.0.1:5185",
+    "results": [
+      {
+        "route": "/",
+        "url": "http://127.0.0.1:5185/",
+        "checks": [
+          {
+            "name": "主内容容器",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "主导航",
+            "selector": "nav[aria-label=\"主导航\"]",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "页脚",
+            "selector": "footer",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "一级标题",
+            "selector": "h1",
+            "ok": true,
+            "detail": "走进观点的大厅"
+          },
+          {
+            "name": "主内容文字量",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "201 字"
+          },
+          {
+            "name": "主内容有高度",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "2745px"
+          },
+          {
+            "name": "无横向溢出",
+            "selector": "documentElement",
+            "ok": true,
+            "detail": "0px"
+          }
+        ]
+      },
+      {
+        "route": "/ask",
+        "url": "http://127.0.0.1:5185/ask",
+        "checks": [
+          {
+            "name": "主内容容器",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "主导航",
+            "selector": "nav[aria-label=\"主导航\"]",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "页脚",
+            "selector": "footer",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "一级标题",
+            "selector": "h1",
+            "ok": true,
+            "detail": "你想聊什么？"
+          },
+          {
+            "name": "主内容文字量",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "148 字"
+          },
+          {
+            "name": "主内容有高度",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1083px"
+          },
+          {
+            "name": "无横向溢出",
+            "selector": "documentElement",
+            "ok": true,
+            "detail": "0px"
+          }
+        ]
+      },
+      {
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "url": "http://127.0.0.1:5185/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "checks": [
+          {
+            "name": "主内容容器",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "主导航",
+            "selector": "nav[aria-label=\"主导航\"]",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "页脚",
+            "selector": "footer",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "一级标题",
+            "selector": "h1",
+            "ok": true,
+            "detail": "年轻人第一份工作应该选稳定的还是有机会的"
+          },
+          {
+            "name": "主内容文字量",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "538 字"
+          },
+          {
+            "name": "主内容有高度",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1186px"
+          },
+          {
+            "name": "无横向溢出",
+            "selector": "documentElement",
+            "ok": true,
+            "detail": "0px"
+          }
+        ]
+      },
+      {
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "url": "http://127.0.0.1:5185/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "checks": [
+          {
+            "name": "主内容容器",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "主导航",
+            "selector": "nav[aria-label=\"主导航\"]",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "页脚",
+            "selector": "footer",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "一级标题",
+            "selector": "h1",
+            "ok": true,
+            "detail": "年轻人第一份工作应该选稳定的还是有机会的"
+          },
+          {
+            "name": "主内容文字量",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "404 字"
+          },
+          {
+            "name": "主内容有高度",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1186px"
+          },
+          {
+            "name": "无横向溢出",
+            "selector": "documentElement",
+            "ok": true,
+            "detail": "0px"
+          }
+        ]
+      },
+      {
+        "route": "/definitely-not-a-route",
+        "url": "http://127.0.0.1:5185/definitely-not-a-route",
+        "checks": [
+          {
+            "name": "主内容容器",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "主导航",
+            "selector": "nav[aria-label=\"主导航\"]",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "页脚",
+            "selector": "footer",
+            "ok": true,
+            "detail": "1 个"
+          },
+          {
+            "name": "一级标题",
+            "selector": "h1",
+            "ok": true,
+            "detail": "页面未找到"
+          },
+          {
+            "name": "主内容文字量",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "53 字"
+          },
+          {
+            "name": "主内容有高度",
+            "selector": "main#main-content",
+            "ok": true,
+            "detail": "900px"
+          },
+          {
+            "name": "无横向溢出",
+            "selector": "documentElement",
+            "ok": true,
+            "detail": "0px"
+          }
+        ]
+      }
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  "responsive": {
+    "baseUrl": "http://127.0.0.1:5185",
+    "results": [
+      {
+        "preset": "phone-320",
+        "route": "/",
+        "viewport": "320x720",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1205.046875,
+          "h1": "走进观点的大厅",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-320",
+        "route": "/ask",
+        "viewport": "320x720",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 986.609375,
+          "h1": "你想聊什么？",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-320",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "viewport": "320x720",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 877.015625,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 104.5,
+            "bottom": 813.015625,
+            "left": 0,
+            "right": 320
+          },
+          "seats": [
+            {
+              "label": "选择观点：优先考研",
+              "li": {
+                "top": 283.15625,
+                "bottom": 525.484375,
+                "left": 14,
+                "right": 155
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 283.15625,
+                "bottom": 391.140625,
+                "left": 14,
+                "right": 155
+              }
+            },
+            {
+              "label": "选择观点：先工作",
+              "li": {
+                "top": 283.15625,
+                "bottom": 525.484375,
+                "left": 165,
+                "right": 306
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 283.15625,
+                "bottom": 391.140625,
+                "left": 165,
+                "right": 306
+              }
+            },
+            {
+              "label": "选择观点：视情况",
+              "li": {
+                "top": 535.484375,
+                "bottom": 757.015625,
+                "left": 50,
+                "right": 270
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 535.484375,
+                "bottom": 622.671875,
+                "left": 50,
+                "right": 270
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-320",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "viewport": "320x720",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 720,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 104.5,
+            "bottom": 656,
+            "left": 0,
+            "right": 320
+          },
+          "seats": [
+            {
+              "label": "选择观点：学历门槛",
+              "li": {
+                "top": 410.96875,
+                "bottom": 600,
+                "left": 50,
+                "right": 270
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 410.96875,
+                "bottom": 498.15625,
+                "left": 50,
+                "right": 270
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-390",
+        "route": "/",
+        "viewport": "390x844",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1161.453125,
+          "h1": "走进观点的大厅",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-390",
+        "route": "/ask",
+        "viewport": "390x844",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 991.84375,
+          "h1": "你想聊什么？",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-390",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "viewport": "390x844",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 899.515625,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 835.515625,
+            "left": 0,
+            "right": 390
+          },
+          "seats": [
+            {
+              "label": "选择观点：优先考研",
+              "li": {
+                "top": 285.28125,
+                "bottom": 537.796875,
+                "left": 14,
+                "right": 190
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 285.28125,
+                "bottom": 393.265625,
+                "left": 14,
+                "right": 190
+              }
+            },
+            {
+              "label": "选择观点：先工作",
+              "li": {
+                "top": 285.28125,
+                "bottom": 537.796875,
+                "left": 200,
+                "right": 376
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 285.28125,
+                "bottom": 393.265625,
+                "left": 200,
+                "right": 376
+              }
+            },
+            {
+              "label": "选择观点：视情况",
+              "li": {
+                "top": 547.796875,
+                "bottom": 779.515625,
+                "left": 85,
+                "right": 305
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 547.796875,
+                "bottom": 634.984375,
+                "left": 85,
+                "right": 305
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "phone-390",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "viewport": "390x844",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 844,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 780,
+            "left": 0,
+            "right": 390
+          },
+          "seats": [
+            {
+              "label": "选择观点：学历门槛",
+              "li": {
+                "top": 524.78125,
+                "bottom": 724,
+                "left": 85,
+                "right": 305
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 524.78125,
+                "bottom": 611.96875,
+                "left": 85,
+                "right": 305
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "landscape-667",
+        "route": "/",
+        "viewport": "667x375",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 2103.90625,
+          "h1": "走进观点的大厅",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "landscape-667",
+        "route": "/ask",
+        "viewport": "667x375",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 994.875,
+          "h1": "你想聊什么？",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "landscape-667",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "viewport": "667x375",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 611.859375,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 93,
+            "bottom": 611.859375,
+            "left": 0,
+            "right": 667
+          },
+          "seats": [
+            {
+              "label": "选择观点：优先考研",
+              "li": {
+                "top": 320.5,
+                "bottom": 559.859375,
+                "left": 20,
+                "right": 221.875
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 320.5,
+                "bottom": 409.515625,
+                "left": 20,
+                "right": 221.875
+              }
+            },
+            {
+              "label": "选择观点：先工作",
+              "li": {
+                "top": 320.5,
+                "bottom": 559.859375,
+                "left": 232.546875,
+                "right": 434.4375
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 320.5,
+                "bottom": 409.515625,
+                "left": 232.546875,
+                "right": 434.4375
+              }
+            },
+            {
+              "label": "选择观点：视情况",
+              "li": {
+                "top": 299.0625,
+                "bottom": 559.859375,
+                "left": 445.109375,
+                "right": 647
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 299.0625,
+                "bottom": 409.515625,
+                "left": 445.109375,
+                "right": 647
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "landscape-667",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "viewport": "667x375",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 556.484375,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 93,
+            "bottom": 556.484375,
+            "left": 0,
+            "right": 667
+          },
+          "seats": [
+            {
+              "label": "选择观点：学历门槛",
+              "li": {
+                "top": 299.0625,
+                "bottom": 504.484375,
+                "left": 153.5,
+                "right": 513.5
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 299.0625,
+                "bottom": 366.640625,
+                "left": 153.5,
+                "right": 513.5
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "tablet-820",
+        "route": "/",
+        "viewport": "820x1180",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 2533.84375,
+          "h1": "走进观点的大厅",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "tablet-820",
+        "route": "/ask",
+        "viewport": "820x1180",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1180,
+          "h1": "你想聊什么？",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "tablet-820",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "viewport": "820x1180",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1180,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 1116,
+            "left": 0,
+            "right": 820
+          },
+          "seats": [
+            {
+              "label": "选择观点：优先考研",
+              "li": {
+                "top": 780.640625,
+                "bottom": 1020,
+                "left": 24.59375,
+                "right": 272.78125
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 780.640625,
+                "bottom": 869.65625,
+                "left": 38.6875,
+                "right": 258.6875
+              }
+            },
+            {
+              "label": "选择观点：先工作",
+              "li": {
+                "top": 780.640625,
+                "bottom": 1020,
+                "left": 285.890625,
+                "right": 534.09375
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 780.640625,
+                "bottom": 869.65625,
+                "left": 299.984375,
+                "right": 519.984375
+              }
+            },
+            {
+              "label": "选择观点：视情况",
+              "li": {
+                "top": 780.640625,
+                "bottom": 1020,
+                "left": 547.203125,
+                "right": 795.40625
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 780.640625,
+                "bottom": 869.65625,
+                "left": 561.296875,
+                "right": 781.296875
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "tablet-820",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "viewport": "820x1180",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1180,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 1116,
+            "left": 0,
+            "right": 820
+          },
+          "seats": [
+            {
+              "label": "选择观点：学历门槛",
+              "li": {
+                "top": 812.1875,
+                "bottom": 1020,
+                "left": 230,
+                "right": 590
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 812.1875,
+                "bottom": 879.765625,
+                "left": 230,
+                "right": 590
+              }
+            }
+          ],
+          "smallTargets": []
+        }
+      },
+      {
+        "preset": "laptop-1280",
+        "route": "/",
+        "viewport": "1280x800",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 2737.609375,
+          "h1": "走进观点的大厅",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": [
+            {
+              "name": "交锋观点圆桌",
+              "height": 38,
+              "width": 116
+            },
+            {
+              "name": "探索大厅",
+              "height": 20,
+              "width": 56
+            },
+            {
+              "name": "提一个问题",
+              "height": 37,
+              "width": 123
+            }
+          ]
+        }
+      },
+      {
+        "preset": "laptop-1280",
+        "route": "/ask",
+        "viewport": "1280x800",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1079.734375,
+          "h1": "你想聊什么？",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": [
+            {
+              "name": "交锋观点圆桌",
+              "height": 30,
+              "width": 115
+            },
+            {
+              "name": "探索大厅",
+              "height": 20,
+              "width": 56
+            },
+            {
+              "name": "提问",
+              "height": 20,
+              "width": 28
+            }
+          ]
+        }
+      },
+      {
+        "preset": "laptop-1280",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "viewport": "1280x800",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1186,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 1186,
+            "left": 300,
+            "right": 960
+          },
+          "seats": [
+            {
+              "label": "选择观点：优先考研",
+              "li": {
+                "top": 807.125,
+                "bottom": 1106,
+                "left": 338.390625,
+                "right": 519.140625
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 807.125,
+                "bottom": 917.578125,
+                "left": 338.390625,
+                "right": 519.140625
+              }
+            },
+            {
+              "label": "选择观点：先工作",
+              "li": {
+                "top": 807.125,
+                "bottom": 1106,
+                "left": 539.609375,
+                "right": 720.375
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 807.125,
+                "bottom": 917.578125,
+                "left": 539.609375,
+                "right": 720.375
+              }
+            },
+            {
+              "label": "选择观点：视情况",
+              "li": {
+                "top": 807.125,
+                "bottom": 1106,
+                "left": 740.84375,
+                "right": 921.609375
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 807.125,
+                "bottom": 917.578125,
+                "left": 740.84375,
+                "right": 921.609375
+              }
+            }
+          ],
+          "smallTargets": [
+            {
+              "name": "查看观点",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "看山对话",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "关闭右侧边栏",
+              "height": 32,
+              "width": 32
+            },
+            {
+              "name": "缩小罗盘",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "重置",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "放大罗盘",
+              "height": 36,
+              "width": 44
+            }
+          ]
+        }
+      },
+      {
+        "preset": "laptop-1280",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "viewport": "1280x800",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1186,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 1186,
+            "left": 300,
+            "right": 960
+          },
+          "seats": [
+            {
+              "label": "选择观点：学历门槛",
+              "li": {
+                "top": 842.984375,
+                "bottom": 1106,
+                "left": 450,
+                "right": 810
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 842.984375,
+                "bottom": 910.5625,
+                "left": 450,
+                "right": 810
+              }
+            }
+          ],
+          "smallTargets": [
+            {
+              "name": "查看观点",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "看山对话",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "关闭右侧边栏",
+              "height": 32,
+              "width": 32
+            },
+            {
+              "name": "缩小罗盘",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "重置",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "放大罗盘",
+              "height": 36,
+              "width": 44
+            }
+          ]
+        }
+      },
+      {
+        "preset": "desktop-1440",
+        "route": "/",
+        "viewport": "1440x900",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 2744.84375,
+          "h1": "走进观点的大厅",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": [
+            {
+              "name": "交锋观点圆桌",
+              "height": 38,
+              "width": 116
+            },
+            {
+              "name": "探索大厅",
+              "height": 20,
+              "width": 56
+            },
+            {
+              "name": "提一个问题",
+              "height": 37,
+              "width": 123
+            }
+          ]
+        }
+      },
+      {
+        "preset": "desktop-1440",
+        "route": "/ask",
+        "viewport": "1440x900",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1083.203125,
+          "h1": "你想聊什么？",
+          "hasStage": false,
+          "stage": null,
+          "seats": [],
+          "smallTargets": [
+            {
+              "name": "交锋观点圆桌",
+              "height": 30,
+              "width": 115
+            },
+            {
+              "name": "探索大厅",
+              "height": 20,
+              "width": 56
+            },
+            {
+              "name": "提问",
+              "height": 20,
+              "width": 28
+            }
+          ]
+        }
+      },
+      {
+        "preset": "desktop-1440",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84",
+        "viewport": "1440x900",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1186,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 1186,
+            "left": 300,
+            "right": 1120
+          },
+          "seats": [
+            {
+              "label": "选择观点：优先考研",
+              "li": {
+                "top": 804.8125,
+                "bottom": 1096,
+                "left": 340,
+                "right": 572
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 804.8125,
+                "bottom": 893.828125,
+                "left": 346,
+                "right": 566
+              }
+            },
+            {
+              "label": "选择观点：先工作",
+              "li": {
+                "top": 804.8125,
+                "bottom": 1096,
+                "left": 594,
+                "right": 826
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 804.8125,
+                "bottom": 893.828125,
+                "left": 600,
+                "right": 820
+              }
+            },
+            {
+              "label": "选择观点：视情况",
+              "li": {
+                "top": 804.8125,
+                "bottom": 1096,
+                "left": 848,
+                "right": 1080
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 804.8125,
+                "bottom": 893.828125,
+                "left": 854,
+                "right": 1074
+              }
+            }
+          ],
+          "smallTargets": [
+            {
+              "name": "查看观点",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "看山对话",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "关闭右侧边栏",
+              "height": 32,
+              "width": 32
+            },
+            {
+              "name": "缩小罗盘",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "重置",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "放大罗盘",
+              "height": 36,
+              "width": 44
+            }
+          ]
+        }
+      },
+      {
+        "preset": "desktop-1440",
+        "route": "/topic/%E5%B9%B4%E8%BD%BB%E4%BA%BA%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BD%9C%E5%BA%94%E8%AF%A5%E9%80%89%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BF%98%E6%98%AF%E6%9C%89%E6%9C%BA%E4%BC%9A%E7%9A%84/v1",
+        "viewport": "1440x900",
+        "metrics": {
+          "overflowX": 0,
+          "mainHeight": 1186,
+          "h1": "年轻人第一份工作应该选稳定的还是有机会的",
+          "hasStage": true,
+          "stage": {
+            "top": 101,
+            "bottom": 1186,
+            "left": 300,
+            "right": 1120
+          },
+          "seats": [
+            {
+              "label": "选择观点：学历门槛",
+              "li": {
+                "top": 813.78125,
+                "bottom": 1096,
+                "left": 530,
+                "right": 890
+              },
+              "bubble": {
+                "fontSize": 13,
+                "top": 813.78125,
+                "bottom": 881.359375,
+                "left": 530,
+                "right": 890
+              }
+            }
+          ],
+          "smallTargets": [
+            {
+              "name": "查看观点",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "看山对话",
+              "height": 36,
+              "width": 106
+            },
+            {
+              "name": "关闭右侧边栏",
+              "height": 32,
+              "width": 32
+            },
+            {
+              "name": "缩小罗盘",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "重置",
+              "height": 36,
+              "width": 44
+            },
+            {
+              "name": "放大罗盘",
+              "height": 36,
+              "width": 44
+            }
+          ]
+        }
+      }
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  "commands": {
+    "npm run check": "passed",
+    "npm test": "passed",
+    "npm run build": "passed",
+    "npm run verify:page": "passed",
+    "npm run audit:responsive": "passed",
+    "npm run test:integration": "passed"
+  },
+  "unitTests": {
+    "files": 8,
+    "passed": 90,
+    "failed": 0
+  },
+  "backendBaseCommit": "78e35531067e3f3ab075d319afbf713852bcd80e",
+  "realZhihuApiTested": false
+}

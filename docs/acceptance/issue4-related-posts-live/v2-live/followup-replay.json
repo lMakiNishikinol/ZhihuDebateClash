@@ -1,0 +1,206 @@
+{
+  "scope": "Local HTTP replay of ALREADY SEEN recorded candidate windows; no new live verification",
+  "baselineCode": "8097955",
+  "currentRevision": "V2.1",
+  "cases": [
+    {
+      "query": "人工智能行业的发展趋势",
+      "provenance": "recorded real API candidate window",
+      "before": [
+        {
+          "id": "zhihu-article-1999467514623718633",
+          "title": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+          "voteUpCount": 23,
+          "reason": "匹配查询概念：人工智能、行业、发展、趋势"
+        },
+        {
+          "id": "zhihu-article-2011108769992577031",
+          "title": "2026年各大科技巨头对AI的趋势预测 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2011108769992577031",
+          "voteUpCount": 28,
+          "reason": "匹配查询概念：人工智能、行业、发展、趋势"
+        },
+        {
+          "id": "zhihu-article-2092978733179323291",
+          "title": "人工智能正从单点突破走向系统性进化:腾讯2026人工智能十大趋势报告的解读 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2092978733179323291",
+          "voteUpCount": 1,
+          "reason": "匹配查询概念：人工智能、行业、发展、趋势"
+        }
+      ],
+      "after": [
+        {
+          "id": "zhihu-article-1999467514623718633",
+          "title": "雪岭 · 万字概览:人工智能现状和发展趋势(硬件、模型和应用) - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/1999467514623718633",
+          "voteUpCount": 23,
+          "reason": "匹配查询概念：人工智能、行业、发展、趋势"
+        },
+        {
+          "id": "zhihu-article-2011108769992577031",
+          "title": "2026年各大科技巨头对AI的趋势预测 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2011108769992577031",
+          "voteUpCount": 28,
+          "reason": "匹配查询概念：人工智能、行业、发展、趋势"
+        },
+        {
+          "id": "zhihu-article-2092978733179323291",
+          "title": "人工智能正从单点突破走向系统性进化:腾讯2026人工智能十大趋势报告的解读 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2092978733179323291",
+          "voteUpCount": 1,
+          "reason": "匹配查询概念：人工智能、行业、发展、趋势"
+        }
+      ],
+      "afterIds": [
+        "zhihu-article-1999467514623718633",
+        "zhihu-article-2011108769992577031",
+        "zhihu-article-2092978733179323291"
+      ]
+    },
+    {
+      "query": "深度学习 融资",
+      "provenance": "recorded real API candidate window",
+      "before": [],
+      "after": [
+        {
+          "id": "zhihu-answer-2041284205724815462",
+          "title": "曝 DeepSeek 推进 700 亿元融资,梁文锋称坚持开源 AI 模型,此举意味着什么? - 知乎",
+          "type": "answer",
+          "url": "https://www.zhihu.com/question/2041154123677126717/answer/2041284205724815462",
+          "voteUpCount": 1663,
+          "reason": "匹配查询概念：深度学习、融资"
+        },
+        {
+          "id": "zhihu-answer-2096994367013761056",
+          "title": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+          "type": "answer",
+          "url": "https://www.zhihu.com/question/2096713518582179306/answer/2096994367013761056",
+          "voteUpCount": 308,
+          "reason": "匹配查询概念：深度学习、融资"
+        },
+        {
+          "id": "zhihu-answer-2096998859767542839",
+          "title": "DeepSeek拟新融资1000亿元,腾讯、宁德时代出资最多,这会不会改写国内大模型的竞争格局? - 知乎",
+          "type": "answer",
+          "url": "https://www.zhihu.com/question/2096713518582179306/answer/2096998859767542839",
+          "voteUpCount": 4,
+          "reason": "匹配查询概念：深度学习、融资"
+        }
+      ],
+      "afterIds": [
+        "zhihu-answer-2041284205724815462",
+        "zhihu-answer-2096994367013761056",
+        "zhihu-answer-2096998859767542839"
+      ]
+    },
+    {
+      "query": "Rust 并发 内存",
+      "provenance": "recorded real API candidate window",
+      "before": [
+        {
+          "id": "zhihu-article-661868937",
+          "title": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/661868937",
+          "voteUpCount": 84,
+          "reason": "匹配查询概念：rust、并发、内存"
+        },
+        {
+          "id": "zhihu-answer-2111422607320932492",
+          "title": "为什么高并发普遍用Java不用C++,C#,Rust或go? - 知乎",
+          "type": "answer",
+          "url": "https://www.zhihu.com/question/567648869/answer/2111422607320932492",
+          "voteUpCount": 2,
+          "reason": "匹配查询概念：rust、并发、内存"
+        },
+        {
+          "id": "zhihu-article-697868595",
+          "title": "异步性能测试 Rust、GO、JAVA、C#、Node.JS、Python、Elixir、Test Environment 内存占用测试 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/697868595",
+          "voteUpCount": 36,
+          "reason": "匹配查询概念：rust、并发、内存"
+        }
+      ],
+      "after": [
+        {
+          "id": "zhihu-article-2097104941869430000",
+          "title": "100 万个任务同时等待,Rust 比 Go 少用 86% 内存 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/2097104941869430000",
+          "voteUpCount": 0,
+          "reason": "匹配查询概念：并发、rust、内存"
+        },
+        {
+          "id": "zhihu-article-661868937",
+          "title": "想不到内存差异竟然这么大:Go vs Rust - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/661868937",
+          "voteUpCount": 84,
+          "reason": "匹配查询概念：并发、rust、内存"
+        },
+        {
+          "id": "zhihu-article-697868595",
+          "title": "异步性能测试 Rust、GO、JAVA、C#、Node.JS、Python、Elixir、Test Environment 内存占用测试 - 知乎",
+          "type": "article",
+          "url": "https://zhuanlan.zhihu.com/p/697868595",
+          "voteUpCount": 36,
+          "reason": "匹配查询概念：并发、rust、内存"
+        }
+      ],
+      "afterIds": [
+        "zhihu-article-2097104941869430000",
+        "zhihu-article-661868937",
+        "zhihu-article-697868595"
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/api/v1/content/zhihu_search",
+      "query": "人工智能行业的发展趋势",
+      "count": "10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content/zhihu_search",
+      "query": "人工智能行业的发展趋势",
+      "count": "10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content/zhihu_search",
+      "query": "深度学习 融资",
+      "count": "10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content/zhihu_search",
+      "query": "深度学习 融资",
+      "count": "10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content/zhihu_search",
+      "query": "Rust 并发 内存",
+      "count": "10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/content/zhihu_search",
+      "query": "Rust 并发 内存",
+      "count": "10"
+    }
+  ],
+  "realZhihuRequests": 0,
+  "originalPagesOpened": 0,
+  "realAiRequests": 0
+}
