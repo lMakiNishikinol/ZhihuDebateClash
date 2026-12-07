@@ -106,10 +106,27 @@
   stroke-width: 3;
 }
 
+.sector:focus,
 .sector:focus-visible {
   outline: none;
+}
+
+/*
+ * 焦点反馈只走「沿扇区轮廓的描边 + 外发光」，不再用浏览器默认焦点框。
+ *
+ * 为什么 :focus 也要清零：SVG 元素被鼠标点中时只匹配 `:focus`、不匹配 `:focus-visible`，
+ * 而 UA 的 `:focus { outline: auto }` 会沿元素外接矩形画一圈（`<g>` 上就是一个圆角方框），
+ * 颜色又被 globals.css 里 `* { @apply outline-ring/50 }` 改成了金色 —— 于是鼠标点扇区
+ * 会出现一个盖住相邻扇区的金色方框。只写 `:focus-visible` 永远挡不住它。
+ *
+ * 同时把 `[aria-current='true']` 的 1.4px 描边压回来：那条规则在后面且同权重，
+ * 否则键盘聚焦「当前选中」的扇区时反而看不到加粗焦点描边。
+ */
+.sector:focus-visible,
+.sector:focus-visible[aria-current='true'] {
   stroke: var(--room-gold-soft);
   stroke-width: 3;
+  filter: drop-shadow(0 0 2px var(--room-gold-soft));
 }
 
 .center {
@@ -357,12 +374,15 @@
   stroke: var(--room-gold);
 }
 
+/* 同 .sector：`<g>` 被鼠标点中时只有 :focus，UA 焦点框会画成一个包住整组的金色圆角方框 */
+.centerGroup:focus,
 .centerGroup:focus-visible {
   outline: none;
 }
 
 .centerGroup:focus-visible .center {
-  stroke-width: 2;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 3px var(--room-gold));
 }
 
 /* 相关帖子位留空时的无字装饰：一条轨道，铺满栏宽，极淡，缓慢自转 */

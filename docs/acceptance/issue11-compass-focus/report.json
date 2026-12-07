@@ -1,0 +1,223 @@
+{
+  "issue": 11,
+  "base": "http://127.0.0.1:5199",
+  "chromeVersion": "158.0.8127.108",
+  "checkedAt": "2026-12-07T14:03:11.885Z",
+  "viewport": "1280x800",
+  "zoomLevels": [
+    "0.7",
+    "1",
+    "1.4",
+    "1.6",
+    "2"
+  ],
+  "note": "缩放步长 0.2、区间 [0.7, 2]；1.5 不是可达状态，用 1.4 / 1.6 覆盖",
+  "results": [
+    {
+      "name": "罗盘渲染出可聚焦扇区",
+      "pass": true,
+      "detail": "7 个"
+    },
+    {
+      "name": "鼠标点击扇区仍能进入主观点分支",
+      "pass": true,
+      "detail": "http://127.0.0.1:5199/topic/demo/v1"
+    },
+    {
+      "name": "鼠标点击后扇区仍拿到焦点",
+      "pass": true,
+      "detail": "学历门槛，1 条来源"
+    },
+    {
+      "name": "鼠标焦点不再使用 UA 焦点框（outline-style: none）",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "鼠标焦点不触发键盘焦点描边（:focus-visible 未命中）",
+      "pass": true,
+      "detail": "focusVisible=false"
+    },
+    {
+      "name": "鼠标焦点没有画出矩形/额外图形（聚焦与失焦截图逐字节一致）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "相邻扇区仍能被指针命中",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "中心入口点击后 outline 也归零",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "中心入口点击没有画出方框（聚焦与失焦截图逐字节一致）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tab 能到达罗盘扇区",
+      "pass": true,
+      "detail": "优先考研，2 条以上来源"
+    },
+    {
+      "name": "键盘焦点匹配 :focus-visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "键盘焦点也不走 UA 焦点框",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "键盘焦点描边沿扇区轮廓且用 --room-gold-soft",
+      "pass": true,
+      "detail": "rgb(255, 224, 175) / 3px"
+    },
+    {
+      "name": "键盘焦点带轮廓外发光",
+      "pass": true,
+      "detail": "drop-shadow(rgb(255, 224, 175) 0px 0px 2px)"
+    },
+    {
+      "name": "Enter 激活扇区并跳到主观点分支",
+      "pass": true,
+      "detail": "http://127.0.0.1:5199/topic/demo/v1"
+    },
+    {
+      "name": "Space 激活扇区并跳到对应座位",
+      "pass": true,
+      "detail": "学历门槛，1 条来源 -> http://127.0.0.1:5199/topic/demo/v1?seat=sv1"
+    },
+    {
+      "name": "缩放到 0.7x",
+      "pass": true,
+      "detail": "0.7"
+    },
+    {
+      "name": "0.7x 下点中的是扇区",
+      "pass": true,
+      "detail": "学历门槛，1 条来源"
+    },
+    {
+      "name": "0.7x 下聚焦扇区 outline 仍为 none",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "0.7x 下罗盘没有把页面撑出横向滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "0.7x 下相邻扇区仍能被指针命中",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "缩放到 1x",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "1x 下点中的是扇区",
+      "pass": true,
+      "detail": "学历门槛，1 条来源"
+    },
+    {
+      "name": "1x 下聚焦扇区 outline 仍为 none",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "1x 下罗盘没有把页面撑出横向滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1x 下相邻扇区仍能被指针命中",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "缩放到 1.4x",
+      "pass": true,
+      "detail": "1.4"
+    },
+    {
+      "name": "1.4x 下点中的是扇区",
+      "pass": true,
+      "detail": "学历门槛，1 条来源"
+    },
+    {
+      "name": "1.4x 下聚焦扇区 outline 仍为 none",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "1.4x 下罗盘没有把页面撑出横向滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1.4x 下相邻扇区仍能被指针命中",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "缩放到 1.6x",
+      "pass": true,
+      "detail": "1.5999999999999999"
+    },
+    {
+      "name": "1.6x 下点中的是扇区",
+      "pass": true,
+      "detail": "学历门槛，1 条来源"
+    },
+    {
+      "name": "1.6x 下聚焦扇区 outline 仍为 none",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "1.6x 下罗盘没有把页面撑出横向滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1.6x 下相邻扇区仍能被指针命中",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "缩放到 2x",
+      "pass": true,
+      "detail": "2"
+    },
+    {
+      "name": "2x 下点中的是扇区",
+      "pass": true,
+      "detail": "学历门槛，1 条来源"
+    },
+    {
+      "name": "2x 下聚焦扇区 outline 仍为 none",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "2x 下罗盘没有把页面撑出横向滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2x 下相邻扇区仍能被指针命中",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "verdict": "PASS"
+}

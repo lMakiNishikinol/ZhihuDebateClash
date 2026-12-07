@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { DiscussionNav } from './DiscussionNav'
+import type { NavNode } from './DiscussionNav'
 import type { RelatedPostsResult } from '@/hooks/useRelatedPosts'
 
 const posts = [1, 2, 3].map((id) => ({
@@ -133,5 +136,146 @@ describe('DiscussionNav related posts', () => {
     )
     expect(region.queryByRole('link', { name: '危险链接' })).toBeNull()
     expect(region.getAllByRole('link')).toHaveLength(2)
+  })
+})
+
+/* ------------------------------------------------------------------ */
+/* 罗盘交互（issue #11）：可聚焦、Enter/Space 能激活、焦点样式契约        */
+/* ------------------------------------------------------------------ */
+
+const navRoot: NavNode = {
+  id: 'root',
+  label: 'AI',
+  evidence: 'strong',
+  children: [
+    {
+      id: 'v1',
+      label: '优先考研',
+      evidence: 'strong',
+      children: [
+        { id: 'sv1', label: '学历门槛', evidence: 'weak', children: [] },
+        { id: 'sv2', label: '转行成本', evidence: 'missing', children: [] },
+      ],
+    },
+    { id: 'v2', label: '直接工作', evidence: 'weak', children: [] },
+  ],
+}
+
+/** 罗盘模式不渲染相关帖子的链接，`getAllByRole('link')` 里就只有扇区 */
+const idleRelated: RelatedPostsResult = {
+  status: 'idle',
+  posts: [],
+  query: 'AI',
+  retryable: false,
+  retry: vi.fn(),
+}
+
+function mountCompass(initialEntry = '/topic/AI') {
+  const nav = (
+    <DiscussionNav
+      related={idleRelated}
+      root={navRoot}
+      basePath="/topic/AI"
+      selectedId={null}
+      onSelect={vi.fn()}
+      onNavigate={vi.fn()}
+      onClose={vi.fn()}
+    />
+  )
+  const router = createMemoryRouter(
+    [
+      { path: '/topic/AI', element: nav },
+      { path: '/topic/AI/:viewpointId', element: nav },
+    ],
+    { initialEntries: [initialEntry] },
+  )
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+/** 从 CSS 模块源码里取出「选择器列表精确包含 selector」的规则体；先去掉注释避免误命中说明文字 */
+function ruleBodies(css: string, selector: string): string[] {
+  const source = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const bodies: string[] = []
+  for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = match[1]!.split(',').map((item) => item.trim())
+    if (selectors.includes(selector)) bodies.push(match[2]!)
+  }
+  return bodies
+}
+
+describe('DiscussionNav compass', () => {
+  it('sectors and the center entry are keyboard focusable', () => {
+    mountCompass()
+    const sectors = screen.getAllByRole('link')
+    expect(sectors).toHaveLength(4)
+    for (const sector of sectors) {
+      expect(sector.tagName.toLowerCase()).toBe('path')
+      expect(sector.getAttribute('tabindex')).toBe('0')
+    }
+    // 第 1 层没有 focusId，中心「议题」此时是 role=button，同样可聚焦
+    const center = screen.getByRole('button', { name: /回到议题全景/ })
+    expect(center.tagName.toLowerCase()).toBe('g')
+    expect(center.getAttribute('tabindex')).toBe('0')
+
+    const first = screen.getByRole('link', { name: /^优先考研，/ })
+    first.focus()
+    expect(document.activeElement).toBe(first)
+  })
+
+  it('Enter activates the focused sector and routes to that viewpoint', async () => {
+    const router = mountCompass()
+    const sector = screen.getByRole('link', { name: /^优先考研，/ })
+    sector.focus()
+    expect(document.activeElement).toBe(sector)
+    fireEvent.keyDown(sector, { key: 'Enter' })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/topic/AI/v1'))
+  })
+
+  it('Space activates the focused sector and routes to the sub-viewpoint seat', async () => {
+    const router = mountCompass()
+    const subSector = screen.getByRole('link', { name: /^学历门槛，/ })
+    subSector.focus()
+    fireEvent.keyDown(subSector, { key: ' ' })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/topic/AI/v1'))
+    expect(router.state.location.search).toBe('?seat=sv1')
+  })
+
+  it('mouse click keeps working and does not need an extra focus step', async () => {
+    const router = mountCompass()
+    fireEvent.click(screen.getByRole('link', { name: /^直接工作，/ }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/topic/AI/v2'))
+  })
+
+  /**
+   * 鼠标点击后浏览器只匹配 `:focus`（不匹配 `:focus-visible`），UA 的
+   * `:focus { outline: auto }` 会沿元素外接矩形画一圈；只写 `:focus-visible` 挡不住。
+   * jsdom 不算样式，所以这里直接校验 CSS 模块里的焦点契约。
+   */
+  it('focus styles kill the UA outline on :focus and keep a contour ring', () => {
+    // Vitest 的模块 URL 不是 file: 协议，这里按项目根（frontend/）定位 CSS 模块源码
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/DiscussionNav/DiscussionNav.module.css'),
+      'utf-8',
+    )
+
+    const sectorFocus = ruleBodies(css, '.sector:focus')
+    expect(sectorFocus.length).toBeGreaterThan(0)
+    expect(sectorFocus.some((body) => /outline:\s*none/.test(body))).toBe(true)
+
+    const centerFocus = ruleBodies(css, '.centerGroup:focus')
+    expect(centerFocus.length).toBeGreaterThan(0)
+    expect(centerFocus.some((body) => /outline:\s*none/.test(body))).toBe(true)
+
+    // 键盘焦点仍然要有明确的、沿扇区轮廓的描边，并且继续把 outline 清零
+    const focusVisible = ruleBodies(css, '.sector:focus-visible')
+    expect(focusVisible.some((body) => /stroke:\s*var\(--room-gold-soft\)/.test(body))).toBe(true)
+    // 键盘焦点块里也不允许再把 outline 打开
+    const outlineDecls = focusVisible.flatMap((body) => body.match(/outline\s*:[^;]+/g) ?? [])
+    expect(outlineDecls.every((decl) => decl.includes('none'))).toBe(true)
+
+    // 当前选中扇区的 1.4px 描边不能盖掉焦点描边
+    const focusedActive = ruleBodies(css, ".sector:focus-visible[aria-current='true']")
+    expect(focusedActive.some((body) => /stroke-width:\s*3/.test(body))).toBe(true)
   })
 })
