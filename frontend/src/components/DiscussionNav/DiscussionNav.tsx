@@ -112,13 +112,7 @@ export const DiscussionNav = memo(function DiscussionNav({
             <div className={styles.compass} style={{ ['--map-zoom' as string]: zoom }}>
               <svg viewBox={viewBox} role="group" aria-label="全局观点罗盘">
                 {sectors.map(({ pathIds, ...sector }) => {
-                  const parentId = pathIds[0]!
                   const childId = pathIds[1]
-                  const parentPath = basePath + '/' + encodeURIComponent(parentId)
-                  const to =
-                    parentId === focusId
-                      ? undefined
-                      : parentPath + (childId ? '?seat=' + encodeURIComponent(childId) : '')
                   return (
                     <CompassSector
                       key={sector.key}
@@ -126,10 +120,10 @@ export const DiscussionNav = memo(function DiscussionNav({
                       label={sector.label}
                       evidence={sector.evidence}
                       active={activeKey === sector.key}
-                      to={to}
-                      onActivate={() =>
-                        to ? onNavigate(Boolean(childId)) : onSelect(childId ?? null)
-                      }
+                      // 罗盘和树共用同一套地址规则；本分支内的节点也照常出链接，
+                      // 这样「选中态」永远由 URL 决定，而不是两份互不相干的状态
+                      to={nodeHref(basePath, pathIds)}
+                      onActivate={() => onNavigate(Boolean(childId))}
                     />
                   )
                 })}
@@ -210,21 +204,19 @@ export const DiscussionNav = memo(function DiscussionNav({
             <div className={styles.tree}>
               {flatten(root, 0).map((node) => (
                 <div
-                  key={node.id}
+                  key={node.key}
                   className={styles.treeLine}
                   style={{ ['--depth' as string]: node.depth }}
                 >
-                  <button
-                    type="button"
-                    disabled={!branches.some((item) => item.id === node.id)}
-                    data-current={node.id === selectedId ? 'true' : undefined}
-                    aria-current={node.id === selectedId ? 'true' : undefined}
-                    onClick={() => onSelect(node.id)}
+                  <TreeNodeLink
+                    to={nodeHref(basePath, node.pathIds)}
+                    current={node.key === activeKey}
+                    onActivate={() => onNavigate(node.pathIds.length > 1)}
                   >
                     <i data-evidence={node.evidence} />
                     <span>{node.label}</span>
                     <small>{node.childCount || '·'}</small>
-                  </button>
+                  </TreeNodeLink>
                 </div>
               ))}
             </div>
@@ -233,21 +225,26 @@ export const DiscussionNav = memo(function DiscussionNav({
               {branch ? '本层子观点' : '主观点'} <span>{branches.length}</span>
             </div>
             <div className={styles.branchList}>
-              {branches.map((node) => (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  key={node.id}
-                  onClick={() => onSelect(node.id)}
-                  data-current={node.id === selectedId ? 'true' : undefined}
-                  aria-pressed={node.id === selectedId}
-                  aria-label={'查看档案：' + node.label}
-                >
-                  <small data-evidence={node.evidence}>{tierLabel(node.evidence)}</small>
-                  <b>{node.label}</b>
-                  {node.children.length ? <span>{node.children.length} 个子观点</span> : null}
-                </Button>
-              ))}
+              {branches.map((node) => {
+                // 同树的路径键：进了分支就是「大观点.子观点」，没进就是「大观点」
+                const key = branch ? branch.id + '.' + node.id : node.id
+                const current = key === activeKey
+                return (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    key={key}
+                    onClick={() => onSelect(node.id)}
+                    data-current={current ? 'true' : undefined}
+                    aria-pressed={current}
+                    aria-label={'查看档案：' + node.label}
+                  >
+                    <small data-evidence={node.evidence}>{tierLabel(node.evidence)}</small>
+                    <b>{node.label}</b>
+                    {node.children.length ? <span>{node.children.length} 个子观点</span> : null}
+                  </Button>
+                )
+              })}
             </div>
           </>
         )}
@@ -255,6 +252,21 @@ export const DiscussionNav = memo(function DiscussionNav({
     </aside>
   )
 })
+
+/**
+ * 一个观点在房间里的地址。罗盘和子观点树都走这里，避免两处各写一份再走偏：
+ *
+ * - 主观点：`basePath/<parentId>` —— 进入这一层，看它下面的子观点；
+ * - 子观点：`basePath/<parentId>?seat=<childId>` —— 进入所属主观点并选中该子观点。
+ *
+ * 再深的层（罗盘第 3、4 环）没有独立路由，仍然落在所属主观点那一层。
+ */
+function nodeHref(basePath: string, pathIds: string[]): string {
+  const [parentId, childId] = pathIds
+  if (!parentId) return basePath
+  const parent = basePath + '/' + encodeURIComponent(parentId)
+  return childId ? parent + '?seat=' + encodeURIComponent(childId) : parent
+}
 
 /**
  * 罗盘上该点亮哪一块。
@@ -283,22 +295,58 @@ function tierLabel(tier: EvidenceTier): string {
   return '暂无来源'
 }
 
+interface TreeNodeLinkProps {
+  to: string
+  current: boolean
+  onActivate: () => void
+  children: React.ReactNode
+}
+
+/**
+ * 子观点树的一个节点：原生 `<a>` + 应用内跳转。
+ *
+ * 这里不用 `NavLink`：它按「路径前缀」自己判 active 并写 `aria-current`，
+ * 同一层里只有 `?seat=` 不同的节点会一起亮；树的选中态必须按完整路径算，
+ * 所以和罗盘一样用 `useHref` + `useLinkClickHandler`。
+ *
+ * 真链接带来原型里没有的能力：右键/中键新开、Tab 聚焦、Enter 跟随 href。
+ * `useLinkClickHandler` 只在普通左键时接管，带修饰键的点击仍然交给浏览器。
+ */
+function TreeNodeLink({ to, current, onActivate, children }: TreeNodeLinkProps) {
+  const href = useHref(to)
+  const handleClick = useLinkClickHandler(to)
+
+  return (
+    <a
+      href={href}
+      data-current={current ? 'true' : undefined}
+      aria-current={current ? 'true' : undefined}
+      onClick={(event) => {
+        onActivate()
+        handleClick(event)
+      }}
+    >
+      {children}
+    </a>
+  )
+}
+
 interface CompassSectorProps {
   d: string
   label: string
   evidence: EvidenceTier
   active: boolean
-  to?: string
+  to: string
   onActivate: () => void
 }
 
 function CompassSector({ d, label, evidence, active, to, onActivate }: CompassSectorProps) {
-  const href = useHref(to ?? '.')
-  const handleClick = useLinkClickHandler(to ?? '.')
+  const href = useHref(to)
+  const handleClick = useLinkClickHandler(to)
 
   const activate = (event: React.MouseEvent<SVGPathElement>) => {
     onActivate()
-    if (to) handleClick(event as unknown as React.MouseEvent<HTMLAnchorElement>)
+    handleClick(event as unknown as React.MouseEvent<HTMLAnchorElement>)
   }
 
   return (
@@ -306,10 +354,10 @@ function CompassSector({ d, label, evidence, active, to, onActivate }: CompassSe
       d={d}
       data-evidence={evidence}
       data-active={active ? 'true' : undefined}
-      data-href={to ? href : undefined}
+      data-href={href}
       className={styles.sector}
       tabIndex={0}
-      role={to ? 'link' : 'button'}
+      role="link"
       aria-current={active ? 'true' : undefined}
       aria-label={label}
       onClick={activate}
@@ -418,7 +466,10 @@ function wedge(cx: number, cy: number, r1: number, r2: number, a1: number, a2: n
 }
 
 interface FlatNode {
-  id: string
+  /** 完整路径，例如 `['v1', 'sv1']`：后端 id 可能重号，路径才是唯一身份 */
+  pathIds: string[]
+  /** `pathIds.join('.')`，和罗盘 Sector.key 同一套键，选中态只比它 */
+  key: string
   label: string
   evidence: EvidenceTier
   depth: number
@@ -428,17 +479,19 @@ interface FlatNode {
 /** 子观点树：只展开到二层，和原型的 `depth<2` 策略一致 */
 function flatten(root: NavNode, depth: number): FlatNode[] {
   const rows: FlatNode[] = []
-  const walk = (node: NavNode, level: number) => {
+  const walk = (node: NavNode, level: number, parentPath: string[]) => {
+    const pathIds = [...parentPath, node.id]
     rows.push({
-      id: node.id,
+      pathIds,
+      key: pathIds.join('.'),
       label: node.label,
       evidence: node.evidence,
       depth: level,
       childCount: node.children.length,
     })
     if (level >= 2) return
-    node.children.forEach((child) => walk(child, level + 1))
+    node.children.forEach((child) => walk(child, level + 1, pathIds))
   }
-  root.children.forEach((child) => walk(child, depth + 1))
+  root.children.forEach((child) => walk(child, depth + 1, []))
   return rows
 }

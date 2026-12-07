@@ -180,7 +180,7 @@ describe('圆桌递进路由', () => {
     expect(router.state.location.pathname).toBe(room + '/v1')
   })
 
-  it('同层树节点与右栏列表只选观点', async () => {
+  it('树节点按层级跳转，右栏档案卡仍在原地只选观点', async () => {
     const room = '/topic/' + encodeURIComponent(QUERY)
     const router = renderAt(room)
     await screen.findByRole('heading', { name: '本桌观点总览' })
@@ -188,9 +188,12 @@ describe('圆桌递进路由', () => {
     fireEvent.click(screen.getByRole('button', { name: '子观点树' }))
     fireEvent.click(screen.getByRole('button', { name: '查看档案：视情况' }))
     expect(await screen.findByRole('heading', { name: '视情况' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /^先工作\s*1$/ }))
-    expect(await screen.findByRole('heading', { name: '先工作' })).toBeTruthy()
+    // 右栏档案卡是「看档案」，不换层
     expect(router.state.location.pathname).toBe(room)
+    // 树节点是真链接：点另一个主观点直接进那一层（issue #12）
+    fireEvent.click(await screen.findByRole('link', { name: /^先工作\s*1$/ }))
+    expect(await screen.findByRole('heading', { name: '先工作 · 子观点总览' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe(room + '/v2')
   })
 
   it('罗盘直达非首个子观点，随后仍能在原地选择另一席', async () => {
