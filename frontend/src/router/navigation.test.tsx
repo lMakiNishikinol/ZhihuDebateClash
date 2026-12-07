@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/errors'
@@ -71,6 +71,22 @@ function succeededJob(query: string) {
     updatedAt: '2026-12-04T10:00:05.000Z',
   }
 }
+
+/** 还在跑的任务：房间页会进入加载态并开始轮询 */
+function runningJob(query: string, jobId = 'job_running') {
+  return {
+    jobId,
+    status: 'running' as const,
+    query,
+    retrievalBudget: 30,
+    progress: { stage: 'searching' as const, collectedSources: 1, targetSources: 30 },
+    createdAt: '2026-12-04T10:00:00.000Z',
+    updatedAt: '2026-12-04T10:00:05.000Z',
+  }
+}
+
+/** 跨页记录用的 sessionStorage 键，与 @/lib/analysisJobStorage 保持一致 */
+const JOB_KEY = 'roundtable:analysis-job'
 
 const QUERY = '大学毕业后应该考研还是工作？'
 
@@ -274,5 +290,123 @@ describe('圆桌递进路由', () => {
     renderAt('/definitely-not-a-route')
 
     expect(await screen.findByRole('heading', { level: 1, name: '页面未找到' })).toBeTruthy()
+  })
+})
+
+describe('分析任务跨页恢复', () => {
+  const room = '/topic/' + encodeURIComponent(QUERY)
+
+  it('切到大厅再回到房间时按 jobId 恢复，不再创建新任务', async () => {
+    api.createAnalysisJob.mockResolvedValue(runningJob(QUERY))
+    api.getAnalysisJob.mockResolvedValue(succeededJob(QUERY))
+
+    const router = renderAt(room)
+    // 创建成功那一刻才会写下 jobId 与跨页记录
+    await waitFor(() => expect(useTopicStore.getState().jobId).toBe('job_running'))
+    expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('link', { name: '← 大厅' }))
+    expect(await screen.findByRole('heading', { level: 1, name: '走进观点的大厅' })).toBeTruthy()
+
+    fireEvent.click(await screen.findByRole('link', { name: `进入圆桌：${QUERY}` }))
+    // 回来后直接拿恢复到的结果，而不是重新分析一遍
+    expect(await screen.findByRole('heading', { name: '本桌观点总览' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe(room)
+    expect(api.getAnalysisJob).toHaveBeenCalledWith('job_running', expect.anything())
+    expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
+  })
+
+  it('刷新后按 sessionStorage 的记录恢复，不调用创建接口', async () => {
+    window.sessionStorage.setItem(JOB_KEY, JSON.stringify({ jobId: 'job_restored', query: QUERY }))
+    api.getAnalysisJob.mockResolvedValue(succeededJob(QUERY))
+
+    renderAt(room)
+
+    expect(await screen.findByRole('heading', { name: '本桌观点总览' })).toBeTruthy()
+    expect(api.getAnalysisJob).toHaveBeenCalledWith('job_restored', expect.anything())
+    expect(api.createAnalysisJob).not.toHaveBeenCalled()
+  })
+
+  it('恢复的任务还在跑时继续轮询到结束', async () => {
+    window.sessionStorage.setItem(JOB_KEY, JSON.stringify({ jobId: 'job_resumed', query: QUERY }))
+    api.getAnalysisJob
+      .mockResolvedValueOnce(runningJob(QUERY, 'job_resumed'))
+      .mockResolvedValueOnce(succeededJob(QUERY))
+
+    renderAt(room)
+
+    // 第一次 GET 恢复出「还在跑」，轮询间隔 1.8s 后再取一次终态
+    expect(
+      await screen.findByRole('heading', { name: '本桌观点总览' }, { timeout: 4000 }),
+    ).toBeTruthy()
+    expect(api.getAnalysisJob).toHaveBeenCalledTimes(2)
+    expect(api.getAnalysisJob).toHaveBeenNthCalledWith(2, 'job_resumed', expect.anything())
+    expect(api.createAnalysisJob).not.toHaveBeenCalled()
+  })
+
+  it('恢复的任务已失败时恢复错误态', async () => {
+    window.sessionStorage.setItem(JOB_KEY, JSON.stringify({ jobId: 'job_failed', query: QUERY }))
+    api.getAnalysisJob.mockResolvedValue({
+      ...runningJob(QUERY, 'job_failed'),
+      status: 'failed' as const,
+      error: { code: 'NO_ZHIHU_RESULTS', message: '没有找到相关讨论。' },
+    })
+
+    renderAt(room)
+
+    expect(await screen.findByText('没有找到相关讨论')).toBeTruthy()
+    expect(api.createAnalysisJob).not.toHaveBeenCalled()
+  })
+
+  it('恢复的任务已过期时清掉记录并提示重新提交', async () => {
+    window.sessionStorage.setItem(JOB_KEY, JSON.stringify({ jobId: 'job_expired', query: QUERY }))
+    api.getAnalysisJob.mockRejectedValue(
+      new ApiError('ANALYSIS_JOB_NOT_FOUND', '分析任务不存在', { status: 404 }),
+    )
+
+    renderAt(room)
+
+    expect(await screen.findByText('任务已过期')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '重新提交' })).toBeTruthy()
+    expect(window.sessionStorage.getItem(JOB_KEY)).toBeNull()
+    // 过期只清记录，这一次进入房间不能顺手再 POST 一个新任务
+    expect(api.createAnalysisJob).not.toHaveBeenCalled()
+  })
+
+  it('别的议题的记录不会被当成本议题的任务', async () => {
+    window.sessionStorage.setItem(
+      JOB_KEY,
+      JSON.stringify({ jobId: 'job_other', query: '另一个议题' }),
+    )
+
+    renderAt(room)
+
+    expect(await screen.findByRole('heading', { name: '本桌观点总览' })).toBeTruthy()
+    expect(api.getAnalysisJob).not.toHaveBeenCalled()
+    expect(api.createAnalysisJob).toHaveBeenCalledTimes(1)
+    expect(api.createAnalysisJob).toHaveBeenCalledWith({ query: QUERY }, expect.anything())
+    // 新任务覆盖旧记录，之后回来恢复的是本议题
+    expect(JSON.parse(window.sessionStorage.getItem(JOB_KEY) ?? 'null')).toEqual({
+      jobId: 'job_test',
+      query: QUERY,
+    })
+  })
+
+  it('用户主动取消后清掉记录，不会恢复旧任务', async () => {
+    api.createAnalysisJob.mockResolvedValue(runningJob(QUERY))
+
+    renderAt(room)
+    await waitFor(() => expect(useTopicStore.getState().jobId).toBe('job_running'))
+    // 任务还在跑的时候，记录已经落在 sessionStorage 里
+    expect(JSON.parse(window.sessionStorage.getItem(JOB_KEY) ?? 'null')).toEqual({
+      jobId: 'job_running',
+      query: QUERY,
+    })
+
+    fireEvent.click(screen.getByRole('link', { name: '取消并返回提问' }))
+
+    // 取消是用户明确放弃：跨页记录随之清空
+    await waitFor(() => expect(window.sessionStorage.getItem(JOB_KEY)).toBeNull())
+    expect(useTopicStore.getState().jobId).toBeUndefined()
   })
 })

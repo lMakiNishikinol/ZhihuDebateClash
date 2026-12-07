@@ -9,6 +9,7 @@ import type {
   RoundtableAnalysis,
 } from '@/api/roundtable/types'
 import { useAnalysisJob } from '@/hooks/useAnalysisJob'
+import { clearAnalysisJob, readAnalysisJob, saveAnalysisJob } from '@/lib/analysisJobStorage'
 import { createAppStore } from '@/stores/createAppStore'
 
 /**
@@ -83,6 +84,8 @@ export const useTopicStore = createAppStore<TopicStore>()('topic', (set, get) =>
   reset: () =>
     set((state) => {
       Object.assign(state, createInitialState())
+      // 回到初始态等于放弃这一轮任务，跨页记录一并清掉
+      clearAnalysisJob()
     }),
 
   loadRecommendations: async (limit = 4) => {
@@ -119,15 +122,22 @@ export function useTopicStageLabel(): string | undefined {
  *
  * 为什么分两层：Store 是跨组件单例，而轮询依赖组件级生命周期
  * （卸载必须清理定时器与在途请求）。所以 Store 只做纯状态容器，
- * 由页面调用本 Hook 一次，拿到 submit / cancel 两个入口。
+ * 由页面调用本 Hook 一次，拿到 submit / resume / cancel 三个入口。
+ *
+ * 任务标识另外落在 sessionStorage（见 `@/lib/analysisJobStorage`）：
+ * 组件卸载不会带走 jobId，重新挂载时先 `restoreAnalysis` 接回后端任务，
+ * 只有确实没有可恢复记录时才创建新任务。
  */
 export function useTopicAnalysis() {
   const job = useAnalysisJob({
-    onCreated: (jobId) =>
+    onCreated: (jobId, query) => {
+      // 先记下这个标签页的任务：切页 / 刷新后按 jobId 恢复，而不是重新 POST
+      saveAnalysisJob({ jobId, query })
       useTopicStore.setState((state) => {
         state.jobId = jobId
         state.status = 'queued'
-      }),
+      })
+    },
 
     onProgress: (progress) =>
       useTopicStore.setState((state) => {
@@ -144,11 +154,15 @@ export function useTopicAnalysis() {
         state.error = undefined
       }),
 
-    onFailed: (error) =>
+    onFailed: (error) => {
+      // 后端已经清理掉这个任务（过期 / 服务重启）：记录一并删掉，
+      // 否则下次进房间会拿一个必然 404 的 jobId 去恢复
+      if (error.code === 'ANALYSIS_JOB_NOT_FOUND') clearAnalysisJob()
       useTopicStore.setState((state) => {
         state.status = 'failed'
         state.error = error
-      }),
+      })
+    },
   })
 
   const submitQuery = useCallback(
@@ -175,8 +189,37 @@ export function useTopicAnalysis() {
     [job],
   )
 
+  /**
+   * 按 sessionStorage 里的记录恢复任务，返回是否恢复成功。
+   *
+   * 记录里的 query 必须与当前议题一致，才允许把 jobId 接回来：
+   * 切到别的议题时，A 的任务标识不能被当成 B 的。
+   */
+  const restoreAnalysis = useCallback(
+    (query: string): boolean => {
+      const record = readAnalysisJob()
+      if (!record || record.query !== query) {
+        return false
+      }
+
+      useTopicStore.setState((state) => {
+        state.query = query
+        state.status = 'queued'
+        state.jobId = record.jobId
+        state.progress = undefined
+        state.result = undefined
+        state.error = undefined
+      })
+      job.resume(record.jobId)
+      return true
+    },
+    [job],
+  )
+
   const cancelAnalysis = useCallback(() => {
     job.cancel()
+    // 用户明确放弃：跨页记录一起清掉，回来时不会再恢复这个任务
+    clearAnalysisJob()
     // 取消是用户主动行为，不应留下错误提示；query 保留，方便改词重试
     useTopicStore.setState((state) => {
       state.status = 'idle'
@@ -187,5 +230,8 @@ export function useTopicAnalysis() {
     })
   }, [job])
 
-  return useMemo(() => ({ submitQuery, cancelAnalysis }), [submitQuery, cancelAnalysis])
+  return useMemo(
+    () => ({ submitQuery, restoreAnalysis, cancelAnalysis }),
+    [submitQuery, restoreAnalysis, cancelAnalysis],
+  )
 }

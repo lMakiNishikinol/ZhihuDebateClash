@@ -20,27 +20,29 @@ export function useRoomAnalysis(
   const progress = useTopicStore((state) => state.progress)
   const result = useTopicStore((state) => state.result)
   const error = useTopicStore((state) => state.error)
-  const { submitQuery, cancelAnalysis } = useTopicAnalysis()
+  const { submitQuery, restoreAnalysis, cancelAnalysis } = useTopicAnalysis()
 
-  // 每个议题只自动提交一次；卸载只取消在途任务，保留已有结果。
+  // 每次挂载对每个议题只判断一次：有结果直接用，有任务记录就恢复，都没有才创建。
+  // 卸载只停止本组件的轮询（由 useAnalysisJob 负责），不动后端任务，
+  // 所以切页 / 刷新回来能接着看，而不是回到初始态或重新分析。
   const requestedQuery = useRef<string | null>(null)
   useEffect(() => {
-    if (!query) return
-    const state = useTopicStore.getState()
-    const alreadyShown = state.status === 'succeeded' && state.result?.topic.query === query
-    const alreadyRunning = state.status === 'queued' || state.status === 'running'
-    if (alreadyShown || alreadyRunning) return
-    if (requestedQuery.current === query) return
+    if (!query || requestedQuery.current === query) return
 
     requestedQuery.current = query
-    submitQuery(query)
+    const state = useTopicStore.getState()
+    const alreadyShown = state.status === 'succeeded' && state.result?.topic.query === query
+    if (!alreadyShown) {
+      // 同一议题还有后端任务（可能在跑，也可能在别处已结束）就按 jobId 接回去
+      if (!restoreAnalysis(query)) submitQuery(query)
+    }
 
     return () => {
+      // 只放弃本组件这次的「已处理」标记：StrictMode 的重复挂载会重新走一遍判断，
+      // 后端任务与 sessionStorage 记录都保持不动
       requestedQuery.current = null
-      const latest = useTopicStore.getState()
-      if (latest.status === 'queued' || latest.status === 'running') cancelAnalysis()
     }
-  }, [query, submitQuery, cancelAnalysis])
+  }, [query, submitQuery, restoreAnalysis])
 
   const page = toPageState({
     status,

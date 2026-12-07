@@ -87,8 +87,9 @@ const ERROR_COPY: Record<string, ErrorCopy> = {
     action: 'retry',
   },
   ANALYSIS_JOB_NOT_FOUND: {
-    title: '任务已失效',
-    hint: '结果只保留 15 分钟，请重新提交。',
+    // 恢复 sessionStorage 里的旧任务时命中：后端只保留终态约 15 分钟
+    title: '任务已过期',
+    hint: '分析结果只保留约 15 分钟，请重新提交这个问题。',
     action: 'retry',
   },
   ZHIHU_RATE_LIMITED: {
