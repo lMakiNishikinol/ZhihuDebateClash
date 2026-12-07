@@ -86,6 +86,8 @@ export const useTopicStore = createAppStore<TopicStore>()('topic', (set, get) =>
     }),
 
   loadRecommendations: async (limit = 4) => {
+    // 进行中的请求只留一个：StrictMode 会把挂载 effect 连跑两遍，第二次在这里直接返回，
+    // 复用第一次的结果；请求结束后开关归零，重新进入页面（新挂载）就会再抽一次。
     if (get().isLoadingRecommendations) return
     set((state) => {
       state.isLoadingRecommendations = true

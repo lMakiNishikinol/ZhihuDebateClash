@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { NavLink } from 'react-router'
 import { ArrowDown, Search } from 'lucide-react'
 import { KANSHAN_GIFS } from '@/constants/app'
@@ -32,13 +32,12 @@ export function LobbyPage() {
   const recommendationsError = useTopicStore((state) => state.recommendationsError)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
 
-  const requested = useRef(false)
+  // 每次进入大厅都重新抽一批议题：后端每次随机且不重复，Store 里的旧推荐不能当新鲜结果用。
+  // StrictMode 会在同一次挂载里把 effect 跑两遍，重复的那次由 Store 的进行中请求去重吸收；
+  // 离开再回来是新的挂载，上一轮请求早已结束，所以仍会重新请求。
   useEffect(() => {
-    if (requested.current) return
-    if (recommendations || isLoading) return
-    requested.current = true
     void loadRecommendations(RECOMMENDATION_COUNT)
-  }, [recommendations, isLoading, loadRecommendations])
+  }, [loadRecommendations])
 
   const tables = recommendations?.items ?? []
 

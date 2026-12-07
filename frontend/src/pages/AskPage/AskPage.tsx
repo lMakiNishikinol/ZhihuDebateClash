@@ -22,17 +22,13 @@ export function AskPage() {
   // 从圆桌页「就这个话题再问一句」带过来的问题，先填进输入框，用户可以改
   const [draft, setDraft] = useState(() => params.get('q')?.slice(0, 300) ?? '')
   const recommendations = useTopicStore((state) => state.recommendations)
-  const isLoading = useTopicStore((state) => state.isLoadingRecommendations)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
 
-  // 直接落到这一页时没有大厅的预取，这里补一次，候选议题才有内容
-  const requested = useRef(false)
+  // 每次进入提问页都重新抽一批候选议题：Store 里的旧推荐只是上一轮的快照。
+  // StrictMode 在同一挂载里跑两遍 effect，重复的那次由 Store 的进行中请求去重吸收。
   useEffect(() => {
-    if (requested.current) return
-    if (recommendations || isLoading) return
-    requested.current = true
     void loadRecommendations(6)
-  }, [recommendations, isLoading, loadRecommendations])
+  }, [loadRecommendations])
 
   const trimmed = draft.trim()
   const target = trimmed ? `/topic/${encodeURIComponent(trimmed)}` : null
