@@ -23,6 +23,7 @@ npm test
 - `POST /api/roundtables/analyze`：搜索分析接口，默认使用 Mock 数据。
 - `POST /api/roundtables/analyze/jobs`：创建异步深度分析任务，返回 `jobId`。
 - `GET /api/roundtables/analyze/jobs/:jobId`：查询异步任务状态和结果。
+- `POST /api/roundtables/chat`：看山对话（LangGraph 图，见下文「看山对话」）。
 - `GET /api/auth/zhihu/start`：跳转知乎 OAuth 授权页。
 - `GET /api/auth/zhihu/callback`：接收授权回调并创建后端会话。
 - `GET /api/auth/zhihu/me`：获取当前登录用户信息。
@@ -96,6 +97,77 @@ OAuth Token 只保存在后端会话中，浏览器只持有 HttpOnly Cookie。�
 4. 热榜和缓存都不可用时，返回内置示例问题，保证搜索页推荐区不为空。
 
 响应中的 `mode` 为 `personalized`、`hot`、`cached_hot` 或 `static`，`fallbackReason` 会说明没有进入个性化推荐的原因。热榜新鲜缓存默认保留 10 分钟，过期兜底缓存默认保留 6 小时，可通过 `RECOMMENDATION_CACHE_TTL_MS` 和 `RECOMMENDATION_STALE_TTL_MS` 调整。
+
+## 看山对话（LangGraph）
+
+`POST /api/roundtables/chat` 是房间页左栏「看山对话」的后端。服务端**不保存会话**：前端每次把当前观点、来源摘要和最近几轮对话一起带上来，后端跑一遍 LangGraph 图就返回。
+
+请求：
+
+```json
+{
+  "topic": "议题原文",
+  "question": "用户这一句追问",
+  "seat": {
+    "viewpointId": "v1",
+    "label": "观点名",
+    "summary": "观点概括",
+    "subViewpoints": [{ "label": "子观点", "summary": "一句话", "conditions": [], "risks": [] }],
+    "sources": [{ "id": "s1", "title": "标题", "url": "https://...", "excerpt": "摘要" }]
+  },
+  "history": [{ "role": "user", "text": "上一轮问的" }, { "role": "kanshan", "text": "上一轮答的" }]
+}
+```
+
+`seat.sources` 最多 12 条（超出会按 url 去重后截断），`history` 最多 12 条。
+
+响应：
+
+```json
+{
+  "threadId": "4dbd6fd5952a3eaa",
+  "answer": "...依据见 [s1]...",
+  "citations": [{ "sourceId": "s1", "title": "标题", "url": "https://..." }],
+  "grounded": true,
+  "mode": "live",
+  "warnings": []
+}
+```
+
+图为 `validate → (mock | assemble → generate → cite)`，另有 `refuse`（没有来源或问句过短）与 `fallback`（上游失败时只列来源）两个出口：
+
+- **引用白名单**：`cite` 只认本桌 `sources` 里真实存在的编号，模型编出的 `[s31]` 一律剔除；一次没写编号会重试一次，仍没有就如实返回 `grounded: false`。
+- **无来源不编**：`seat.sources` 为空时直接走 `refuse`，用固定话术说没有依据。
+- **降级**：直答 429 / 超时会走 `fallback`，返回 `mode: "fallback"` 与来源列表，不假装分析过。
+- **Mock**：`MOCK_MODE=true` 时走 `mock` 分支，本地演示不需要知乎额度。
+
+### 两个踩过的坑
+
+1. **知乎直答忽略 `system` 角色**。实测在 system 里写「只回复 PONG」仍然会得到一段寒暄，所以人设、铁律、来源清单全部并入 user 消息（`services/chat/chatPrompt.ts`），历史对话也压平成文本，不依赖 `assistant` 角色是否被识别。
+2. **云托管静态托管的默认域名不支持 SPA 深链接**。所以前端构建产物直接由本服务托管：`npm --prefix ../frontend run build` 后把 `frontend/dist` 拷到 `backend/public`，`src/app.ts` 会用 `express.static` + 非 `/api` 的 GET 回退，`/topic/xxx` 刷新不再 404，页面与接口也天然同源。
+
+## 部署（CloudBase 云托管）
+
+镜像定义在 `Dockerfile`（node:22-alpine，两阶段，`dist` 与 `public` 都打进运行阶段）。环境变量一律由云托管注入，`.env` 不进镜像（`.dockerignore` 已排除）。
+
+```powershell
+# 1 构建前端产物并拷进后端（同源托管）
+npm --prefix ..\frontend run build
+if (Test-Path public) { Remove-Item public -Recurse -Force }
+Copy-Item ..\frontend\dist public -Recurse
+
+# 2 部署（服务名 zhihu-roundtable，容器端口 8080）
+tcb cloudrun deploy -s zhihu-roundtable --source . --port 8080 `
+  --min-num 0 --max-num 1 --open-access-types OA,PUBLIC,MINIAPP `
+  --env-params '<完整环境变量 JSON>' --wait
+
+# 3 验收
+curl https://<服务默认域名>/api/health
+```
+
+注意 `--env-params` 是**整包覆盖**：部署前先 `tcb cloudrun detail -s zhihu-roundtable --json` 取出现网 `ServerConfig.EnvParams`，改完再整体传回去，否则会把 `ZHIHU_ACCESS_SECRET` 之类冲掉。
+
+PowerShell 传这个 JSON 参数时双引号会被吞（`--env-params must be a valid JSON string`），用 Node 的 `spawn` 传参数数组最稳。
 
 
 ## PR #7 检索补充回归

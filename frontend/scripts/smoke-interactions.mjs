@@ -7,6 +7,7 @@
  * 不复用 verify:page 的截图与元素断言，这里只验证点击后的状态与路由。
  */
 import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
 
 const base = process.env.BASE ?? 'http://127.0.0.1:5199'
 const topic = '年轻人第一份工作应该选稳定的还是有机会的'
@@ -50,6 +51,17 @@ ok(
 )
 await page.getByRole('tab', { name: '看山对话' }).click()
 ok('选择席位后可打开看山对话', (await page.locator('#kanshan-input').count()) === 1)
+
+/* 看山对话真的能拿到回答：发送一句，等带引用编号的回复出现 */
+await page.getByLabel('写下追问').fill('这个观点的依据是什么？')
+await page.getByRole('button', { name: '发送' }).click()
+const reply = page.locator('#room-archive').getByRole('link', { name: /\[s\d\]/ })
+await reply.first().waitFor({ timeout: 25_000 })
+ok('看山对话返回带来源引用的回答', (await reply.count()) > 0)
+const shotDir = `artifacts/smoke-interactions/${new Date().toISOString().replace(/[:.]/g, '-')}`
+mkdirSync(shotDir, { recursive: true })
+await page.screenshot({ path: `${shotDir}/kanshan-chat.png`, fullPage: false })
+
 await page.getByRole('link', { name: /回到议题全景/ }).click()
 await archive.getByRole('heading', { name: '本桌观点总览' }).waitFor()
 const childSector = page.getByRole('link', { name: /^实践反馈，/ })

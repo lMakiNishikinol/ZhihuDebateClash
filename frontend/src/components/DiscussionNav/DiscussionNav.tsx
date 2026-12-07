@@ -63,6 +63,11 @@ export const DiscussionNav = memo(function DiscussionNav({
   const [zoom, setZoom] = useState(1)
 
   const { sectors, maxLevel } = useMemo(() => buildSectors(root), [root])
+  // 高亮按完整路径定位，不拿裸 id 比：AI 给的子观点 id 可能在不同大观点下重号
+  const activeKey = useMemo(
+    () => pickActiveKey(sectors, selectedId, focusId),
+    [sectors, selectedId, focusId],
+  )
   // 罗盘按实际层数裁 viewBox：层少的时候也占满面板，不留一圈空黑
   const outerR = 54 + (maxLevel - 1) * 28 + 8
   const viewBox = `${160 - outerR} ${160 - outerR} ${outerR * 2} ${outerR * 2}`
@@ -120,11 +125,7 @@ export const DiscussionNav = memo(function DiscussionNav({
                       d={sector.d}
                       label={sector.label}
                       evidence={sector.evidence}
-                      active={
-                        selectedId
-                          ? (childId ?? parentId) === selectedId
-                          : !childId && parentId === focusId
-                      }
+                      active={activeKey === sector.key}
                       to={to}
                       onActivate={() =>
                         to ? onNavigate(Boolean(childId)) : onSelect(childId ?? null)
@@ -254,6 +255,27 @@ export const DiscussionNav = memo(function DiscussionNav({
     </aside>
   )
 })
+
+/**
+ * 罗盘上该点亮哪一块。
+ *
+ * 后端/AI 给的子观点 id 不保证全局唯一（很常见：每个大观点下都从 sv1 重新编号），
+ * 拿裸 id 比会让同一层里同名的几块一起亮。这里按完整路径定位：
+ * 有 focusId 时优先取本分支下面那一块，否则退回第一条同名路径。
+ */
+function pickActiveKey(
+  sectors: Sector[],
+  selectedId: string | null,
+  focusId?: string,
+): string | undefined {
+  if (!selectedId) {
+    return sectors.find((sector) => sector.pathIds.length === 1 && sector.pathIds[0] === focusId)
+      ?.key
+  }
+  const hits = sectors.filter((sector) => sector.pathIds[sector.pathIds.length - 1] === selectedId)
+  const scoped = focusId ? hits.find((sector) => sector.pathIds[0] === focusId) : undefined
+  return (scoped ?? hits[0])?.key
+}
 
 function tierLabel(tier: EvidenceTier): string {
   if (tier === 'strong') return '2 条以上来源'

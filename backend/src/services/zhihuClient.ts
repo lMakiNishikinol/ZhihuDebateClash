@@ -140,7 +140,8 @@ export class ZhihuClient {
     }
   }
 
-  async chatCompletion(messages: Array<{ role: 'system' | 'user'; content: string }>) {
+  /** 对话消息。`assistant` 用于回放多轮历史，直答接口与 OpenAI 兼容 */
+  async chatCompletion(messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>) {
     try {
       const response = await this.http.post<ChatCompletionResponse>(
         '/v1/chat/completions',

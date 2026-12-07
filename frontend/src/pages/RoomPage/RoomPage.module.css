@@ -454,6 +454,27 @@
   }
 }
 
+/* 桌面锁一屏：整页不滚，两栏各自滚，中间舞台始终完整停在原地。
+   高 <560 或宽 ≤1024 时不锁，交给页面正常滚动（手机抽屉与小窗口都要能翻）。 */
+@media (min-width: 1025px) and (min-height: 560px) {
+  .room {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .layout {
+    overflow: hidden;
+  }
+
+  /* 左栏已自带 overflow-y:auto；右栏靠内部 .scroll 滚，这里给出有界高度 */
+  .archive,
+  .navDrawer {
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+}
+
 /* ── 窄屏：两栏改成抽屉，开关落到拇指区 ─────────────── */
 
 @media (max-width: 1024px) {

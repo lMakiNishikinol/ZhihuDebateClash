@@ -89,7 +89,8 @@ export const StageScene = memo(function StageScene({
               data-active={seat.id === activeId ? 'true' : undefined}
             >
               <p className={styles.bubble} data-evidence={evidenceOf(seat.sourceCount)}>
-                {seat.bubble}
+                {/* 正文单独包一层：席位多的时候只裁这几行，下面的来源数不能跟着被裁掉 */}
+                <span className={styles.bubbleText}>{seat.bubble}</span>
                 <span className={styles.bubbleMeta}>
                   {seat.sourceCount > 0 ? `${seat.sourceCount} 条来源` : '暂无来源'}
                 </span>

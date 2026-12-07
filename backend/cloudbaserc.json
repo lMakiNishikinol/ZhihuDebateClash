@@ -1,0 +1,7 @@
+{
+  "envId": "notable-pigeon-d2g1hpi1aad3f4913",
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "cloudrun": {
+    "name": "zhihu-roundtable"
+  }
+}

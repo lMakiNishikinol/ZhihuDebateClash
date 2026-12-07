@@ -5,3 +5,6 @@ dist/
 !.env.example
 npm-debug.log*
 .runtime/
+# 前端构建产物：部署前从 frontend/dist 拷进来，不进 Git
+public/*
+!public/.gitkeep
