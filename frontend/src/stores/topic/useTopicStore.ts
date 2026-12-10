@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 
 import { isApiError, type ApiError } from '@/api/errors'
 import { getQuestionRecommendations } from '@/api/roundtable/roundtableApi'
@@ -10,6 +10,7 @@ import type {
 } from '@/api/roundtable/types'
 import { useAnalysisJob } from '@/hooks/useAnalysisJob'
 import { clearAnalysisJob, readAnalysisJob, saveAnalysisJob } from '@/lib/analysisJobStorage'
+import { useAuthStore } from '@/stores/auth/useAuthStore'
 import { createAppStore } from '@/stores/createAppStore'
 
 /**
@@ -36,6 +37,7 @@ interface TopicState {
   error?: ApiError
   /** 推荐问题区独立于分析任务，互不影响 */
   recommendations?: QuestionRecommendationResponse
+  recommendationUserId?: string
   recommendationsError?: ApiError
   isLoadingRecommendations: boolean
 }
@@ -63,12 +65,15 @@ function createInitialState(): TopicState {
     result: undefined,
     error: undefined,
     recommendations: undefined,
+    recommendationUserId: undefined,
     recommendationsError: undefined,
     isLoadingRecommendations: false,
   }
 }
 
-export const useTopicStore = createAppStore<TopicStore>()('topic', (set, get) => ({
+let pendingRecommendations: { userId: string | undefined } | undefined
+
+export const useTopicStore = createAppStore<TopicStore>()('topic', (set) => ({
   ...createInitialState(),
 
   setQuery: (query) =>
@@ -81,35 +86,70 @@ export const useTopicStore = createAppStore<TopicStore>()('topic', (set, get) =>
       state.error = undefined
     }),
 
-  reset: () =>
+  reset: () => {
+    pendingRecommendations = undefined
     set((state) => {
       Object.assign(state, createInitialState())
       // 回到初始态等于放弃这一轮任务，跨页记录一并清掉
       clearAnalysisJob()
-    }),
+    })
+  },
 
   loadRecommendations: async (limit = 4) => {
-    // 进行中的请求只留一个：StrictMode 会把挂载 effect 连跑两遍，第二次在这里直接返回，
-    // 复用第一次的结果；请求结束后开关归零，重新进入页面（新挂载）就会再抽一次。
-    if (get().isLoadingRecommendations) return
+    const userId = useAuthStore.getState().user?.uid
+    // 同一账号的在途请求去重，账号变化时允许新请求接替旧请求。
+    if (pendingRecommendations && pendingRecommendations.userId === userId) return
+    const request = { userId }
+    pendingRecommendations = request
+
     set((state) => {
       state.isLoadingRecommendations = true
       state.recommendationsError = undefined
+      if (state.recommendationUserId !== userId && state.recommendations?.personalized) {
+        state.recommendations = undefined
+      }
     })
     try {
       const data = await getQuestionRecommendations(limit)
+      if (pendingRecommendations !== request) return
       set((state) => {
         state.recommendations = data
-        state.isLoadingRecommendations = false
+        state.recommendationUserId = userId
       })
+      useAuthStore.getState().setOauthAvailable(data.oauthAvailable)
     } catch (error) {
+      if (pendingRecommendations !== request) return
       set((state) => {
         state.recommendationsError = isApiError(error) ? error : undefined
-        state.isLoadingRecommendations = false
       })
+    } finally {
+      if (pendingRecommendations === request) {
+        pendingRecommendations = undefined
+        set((state) => {
+          state.isLoadingRecommendations = false
+        })
+      }
     }
   },
 }))
+
+/** 进入推荐页或会话用户变化时重新取推荐。匿名首屏可以与会话探测并行。 */
+export function useQuestionRecommendations(limit: number) {
+  const userId = useAuthStore((state) => state.user?.uid)
+  const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
+  const recommendations = useTopicStore((state) => {
+    if (state.recommendations?.personalized && state.recommendationUserId !== userId) {
+      return undefined
+    }
+    return state.recommendations
+  })
+
+  useEffect(() => {
+    void loadRecommendations(limit)
+  }, [limit, loadRecommendations, userId])
+
+  return recommendations
+}
 
 /** 读取当前阶段文案，页面不必各自维护一份映射 */
 export function useTopicStageLabel(): string | undefined {

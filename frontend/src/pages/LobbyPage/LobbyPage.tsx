@@ -1,12 +1,15 @@
-import { useEffect } from 'react'
-import { NavLink } from 'react-router'
-import { ArrowDown, Search } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, useSearchParams } from 'react-router'
+import { ArrowDown, Search, UserRound } from 'lucide-react'
+import { getZhihuLoginUrl } from '@/api/auth'
 import { KANSHAN_GIFS } from '@/constants/app'
 import ParticleBackground from '@/components/ParticleBackground/ParticleBackground'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/Button/Button'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { describeApiError } from '@/utils/apiErrorMessages'
-import { useTopicStore } from '@/stores/topic/useTopicStore'
+import { useAuthStore } from '@/stores/auth/useAuthStore'
+import { useQuestionRecommendations, useTopicStore } from '@/stores/topic/useTopicStore'
 import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
 import { recommendationModeToOrigin } from '@/utils/dataOrigin'
 import styles from './LobbyPage.module.css'
@@ -16,6 +19,61 @@ const RECOMMENDATION_COUNT = 6
 
 /** 桌上三只看山坐的位置：左、右、靠前（正对镜头的那只是空位）。 */
 const SEATS = ['l', 'r', 'c'] as const
+
+function ZhihuAccount() {
+  const status = useAuthStore((state) => state.status)
+  const user = useAuthStore((state) => state.user)
+  const oauthAvailable = useAuthStore((state) => state.oauthAvailable)
+  const errorCode = useAuthStore((state) => state.errorCode)
+  const logout = useAuthStore((state) => state.logout)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  if (status === 'anonymous' && oauthAvailable) {
+    return (
+      <Button asChild variant="outline" size="sm" className={styles.accountButton}>
+        <a href={getZhihuLoginUrl()}>登录知乎</a>
+      </Button>
+    )
+  }
+
+  if (!user) return null
+
+  async function handleLogout() {
+    setIsLoggingOut(true)
+    await logout()
+    setIsLoggingOut(false)
+  }
+
+  return (
+    <div className={styles.account}>
+      <Avatar size="sm" aria-hidden="true">
+        <AvatarImage src={user.avatar_path} alt="" />
+        <AvatarFallback>
+          <UserRound size={14} />
+        </AvatarFallback>
+      </Avatar>
+      <span className={styles.nickname} title={user.fullname}>
+        {user.fullname}
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className={styles.accountButton}
+        aria-label="退出知乎登录"
+        disabled={isLoggingOut}
+        onClick={() => void handleLogout()}
+      >
+        退出
+      </Button>
+      {errorCode && !isLoggingOut ? (
+        <span className={styles.logoutError} role="status">
+          退出失败，请重试。
+        </span>
+      ) : null}
+    </div>
+  )
+}
 
 /**
  * 大厅长廊，照原型「走进观点的大厅」：暗绿墙板 + 红灯芯绒地毯，
@@ -27,17 +85,11 @@ const SEATS = ['l', 'r', 'c'] as const
 export function LobbyPage() {
   useDocumentTitle('走进观点的大厅')
 
-  const recommendations = useTopicStore((state) => state.recommendations)
+  const [searchParams] = useSearchParams()
+  const recommendations = useQuestionRecommendations(RECOMMENDATION_COUNT)
   const isLoading = useTopicStore((state) => state.isLoadingRecommendations)
   const recommendationsError = useTopicStore((state) => state.recommendationsError)
   const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
-
-  // 每次进入大厅都重新抽一批议题：后端每次随机且不重复，Store 里的旧推荐不能当新鲜结果用。
-  // StrictMode 会在同一次挂载里把 effect 跑两遍，重复的那次由 Store 的进行中请求去重吸收；
-  // 离开再回来是新的挂载，上一轮请求早已结束，所以仍会重新请求。
-  useEffect(() => {
-    void loadRecommendations(RECOMMENDATION_COUNT)
-  }, [loadRecommendations])
 
   const tables = recommendations?.items ?? []
 
@@ -55,10 +107,13 @@ export function LobbyPage() {
           </NavLink>
         </nav>
 
-        <NavLink className={styles.search} to="/ask">
-          <Search aria-hidden="true" size={15} />
-          <span>提一个问题</span>
-        </NavLink>
+        <div className={styles.actions}>
+          <NavLink className={styles.search} to="/ask" aria-label="提一个问题">
+            <Search aria-hidden="true" size={15} />
+            <span>提一个问题</span>
+          </NavLink>
+          <ZhihuAccount />
+        </div>
       </header>
 
       <div className={styles.corridor}>
@@ -77,6 +132,11 @@ export function LobbyPage() {
             走进观点的大厅
           </h1>
           <p className={styles.lead}>与不同的观点相碰撞</p>
+          {searchParams.get('oauth') === 'error' ? (
+            <p className={styles.oauthNotice} role="status">
+              知乎授权未完成，可以继续浏览推荐议题。
+            </p>
+          ) : null}
           <p className={styles.scrollHint}>
             沿长廊看 <ArrowDown aria-hidden="true" size={14} />
           </p>
@@ -115,7 +175,13 @@ export function LobbyPage() {
             <p>
               <b>{tables.length}</b> 个议题
             </p>
-            <DataSourceBadge origin={recommendationModeToOrigin(recommendations.mode)} />
+            <div className={styles.counterDetails}>
+              {recommendations.personalized ? <p>按近期收藏排序</p> : null}
+              {recommendations.fallbackReason === 'no_recent_favorites' ? (
+                <p>暂无近期收藏，展示知乎热榜</p>
+              ) : null}
+              <DataSourceBadge origin={recommendationModeToOrigin(recommendations.mode)} />
+            </div>
           </div>
         ) : null}
 

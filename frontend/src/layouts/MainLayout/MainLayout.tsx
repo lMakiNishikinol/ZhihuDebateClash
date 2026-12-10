@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { Outlet } from 'react-router'
+import { useAuthStore } from '@/stores/auth/useAuthStore'
 import styles from './MainLayout.module.css'
 
 /**
@@ -9,6 +11,15 @@ import styles from './MainLayout.module.css'
  * 跳过导航、内容出口和归因声明，顶栏由各页面自己渲染。
  */
 export function MainLayout() {
+  const refreshSession = useAuthStore((state) => state.refresh)
+  const sessionRequested = useRef(false)
+
+  useEffect(() => {
+    if (sessionRequested.current) return
+    sessionRequested.current = true
+    void refreshSession()
+  }, [refreshSession])
+
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#main-content">

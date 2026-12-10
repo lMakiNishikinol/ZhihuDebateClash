@@ -1,10 +1,12 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/errors'
+import type { QuestionRecommendationResponse } from '@/api/roundtable/types'
 import { ThemeProvider } from '@/hooks/useTheme'
 import { MainLayout } from '@/layouts/MainLayout/MainLayout'
 import { ErrorPage } from '@/pages/ErrorPage/ErrorPage'
+import { useAuthStore } from '@/stores/auth/useAuthStore'
 import { useTopicStore } from '@/stores/topic/useTopicStore'
 import { mockAnalysis } from '@/testing/fixtures/roundtableFixtures'
 import { fallbackRoutes } from './routes/fallback'
@@ -89,9 +91,28 @@ function runningJob(query: string, jobId = 'job_running') {
 const JOB_KEY = 'roundtable:analysis-job'
 
 const QUERY = '大学毕业后应该考研还是工作？'
+const ZHIHU_SESSION = {
+  user: { uid: 'test-user', fullname: '知乎用户' },
+  expiresAt: 1_800_000_000_000,
+}
+
+function hotRecommendations(
+  title: string,
+  fallbackReason = 'not_logged_in',
+): QuestionRecommendationResponse {
+  return {
+    mode: 'hot',
+    personalized: false,
+    oauthAvailable: true,
+    fallbackReason,
+    items: [{ title, source: 'zhihu_hot', reason: '来自知乎热榜' }],
+    generatedAt: '2026-12-04T10:00:00.000Z',
+  }
+}
 
 beforeEach(() => {
   useTopicStore.getState().reset()
+  useAuthStore.setState(useAuthStore.getInitialState())
   api.getQuestionRecommendations.mockReset().mockResolvedValue({
     mode: 'static',
     personalized: false,
@@ -115,6 +136,91 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+})
+
+describe('知乎登录与推荐', () => {
+  it('探测匿名会话并提供浏览器授权链接，授权失败回跳仍显示推荐', async () => {
+    api.getZhihuSession.mockRejectedValue(new ApiError('NETWORK_ERROR', '离线'))
+    api.getQuestionRecommendations.mockResolvedValue(hotRecommendations('匿名热榜'))
+
+    renderAt('/?oauth=error')
+
+    const login = await screen.findByRole('link', { name: '登录知乎' })
+    expect(login.getAttribute('href')).toBe('/api/auth/zhihu/start')
+    expect(api.getZhihuSession).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('知乎授权未完成，可以继续浏览推荐议题。')).toBeTruthy()
+    expect(screen.getByRole('link', { name: '进入圆桌：匿名热榜' })).toBeTruthy()
+  })
+
+  it('授权回跳恢复会话，重新请求收藏推荐，退出后刷新匿名热榜', async () => {
+    api.getZhihuSession.mockResolvedValue(ZHIHU_SESSION)
+    api.getQuestionRecommendations
+      .mockResolvedValueOnce(hotRecommendations('初次热榜'))
+      .mockResolvedValueOnce({
+        ...hotRecommendations('收藏推荐'),
+        mode: 'personalized',
+        personalized: true,
+        fallbackReason: undefined,
+      })
+      .mockResolvedValueOnce(hotRecommendations('退出后热榜'))
+
+    renderAt('/?oauth=success')
+
+    expect(await screen.findByText('知乎用户')).toBeTruthy()
+    expect(await screen.findByText('按近期收藏排序')).toBeTruthy()
+    expect(screen.getByRole('link', { name: '进入圆桌：收藏推荐' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '退出知乎登录' }))
+
+    expect(await screen.findByRole('link', { name: '进入圆桌：退出后热榜' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: '登录知乎' })).toBeTruthy()
+    expect(screen.queryByText('知乎用户')).toBeNull()
+    expect(screen.queryByRole('link', { name: '进入圆桌：收藏推荐' })).toBeNull()
+    expect(api.logoutZhihuUser).toHaveBeenCalledTimes(1)
+    expect(api.getQuestionRecommendations).toHaveBeenCalledTimes(3)
+  })
+
+  it('已登录且无近期收藏时保留会话和热榜，并说明兜底原因', async () => {
+    api.getZhihuSession.mockResolvedValue(ZHIHU_SESSION)
+    api.getQuestionRecommendations.mockResolvedValue(
+      hotRecommendations('无收藏热榜', 'no_recent_favorites'),
+    )
+
+    renderAt('/')
+
+    expect(await screen.findByText('知乎用户')).toBeTruthy()
+    expect(await screen.findByText('暂无近期收藏，展示知乎热榜')).toBeTruthy()
+    expect(screen.getByRole('link', { name: '进入圆桌：无收藏热榜' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: '登录知乎' })).toBeNull()
+  })
+
+  it('退出后忽略较晚返回的收藏推荐', async () => {
+    let resolvePersonalized!: (data: QuestionRecommendationResponse) => void
+    const personalized = new Promise<QuestionRecommendationResponse>((resolve) => {
+      resolvePersonalized = resolve
+    })
+    api.getZhihuSession.mockResolvedValue(ZHIHU_SESSION)
+    api.getQuestionRecommendations
+      .mockResolvedValueOnce(hotRecommendations('初次热榜'))
+      .mockReturnValueOnce(personalized)
+      .mockResolvedValueOnce(hotRecommendations('匿名热榜'))
+
+    renderAt('/')
+    const logout = await screen.findByRole('button', { name: '退出知乎登录' })
+    await waitFor(() => expect(api.getQuestionRecommendations).toHaveBeenCalledTimes(2))
+    fireEvent.click(logout)
+    await screen.findByRole('link', { name: '进入圆桌：匿名热榜' })
+
+    await act(async () => {
+      resolvePersonalized({
+        ...hotRecommendations('旧收藏推荐'),
+        mode: 'personalized',
+        personalized: true,
+      })
+    })
+    expect(screen.queryByText('旧收藏推荐')).toBeNull()
+    expect(screen.getByRole('link', { name: '进入圆桌：匿名热榜' })).toBeTruthy()
+  })
 })
 
 describe('圆桌递进路由', () => {

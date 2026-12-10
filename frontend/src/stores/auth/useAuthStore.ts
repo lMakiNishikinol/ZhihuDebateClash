@@ -77,7 +77,7 @@ export const useAuthStore = createAppStore<AuthState>()('auth', (set) => ({
       })
     } catch (error) {
       set((draft) => {
-        draft.errorCode = asApiErrorCode(toApiError(error).code)
+        draft.errorCode = asApiErrorCode(toApiError(error).code) ?? 'UNKNOWN_ERROR'
       })
     }
   },

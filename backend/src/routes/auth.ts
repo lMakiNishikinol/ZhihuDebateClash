@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import { Router, type Response } from 'express'
 
 import { env } from '../config/env.js'
 import { clearSessionCookie, readCookie, setSessionCookie } from '../utils/cookies.js'
@@ -19,12 +19,16 @@ authRouter.use((_request, response, next) => {
   next()
 })
 
-authRouter.get('/auth/zhihu/start', async (_request, response, next) => {
+authRouter.get('/auth/zhihu/start', async (request, response, next) => {
   try {
     const { url, state } = buildZhihuAuthorizationUrl()
     await saveOAuthState(state)
     response.redirect(url)
   } catch (error) {
+    if (request.accepts(['json', 'html']) === 'html') {
+      redirectToApp(response, 'error')
+      return
+    }
     next(error)
   }
 })
@@ -45,10 +49,12 @@ authRouter.get('/auth/zhihu/callback', async (request, response, next) => {
       env.ZHIHU_OAUTH_COOKIE_SECURE,
     )
 
-    const redirectTarget = new URL(env.ZHIHU_OAUTH_SUCCESS_REDIRECT_URI ?? env.CORS_ORIGIN)
-    redirectTarget.searchParams.set('oauth', 'success')
-    response.redirect(redirectTarget.toString())
+    redirectToApp(response, 'success')
   } catch (error) {
+    if (request.accepts(['json', 'html']) === 'html') {
+      redirectToApp(response, 'error')
+      return
+    }
     next(error)
   }
 })
@@ -126,6 +132,12 @@ authRouter.get('/auth/zhihu/favorites/items', async (request, response, next) =>
     next(error)
   }
 })
+
+function redirectToApp(response: Response, result: 'success' | 'error') {
+  const target = new URL(env.ZHIHU_OAUTH_SUCCESS_REDIRECT_URI ?? env.CORS_ORIGIN)
+  target.searchParams.set('oauth', result)
+  response.redirect(target.toString())
+}
 
 function queryString(value: unknown) {
   if (Array.isArray(value)) {
