@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { NavLink, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button/Button'
 import { Input } from '@/components/ui/Input/Input'
 import { APP_NAME } from '@/constants/app'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { useTopicStore } from '@/stores/topic/useTopicStore'
+import { useQuestionRecommendations } from '@/stores/topic/useTopicStore'
 import { DataSourceBadge } from '@/components/DataSourceBadge/DataSourceBadge'
 import { recommendationModeToOrigin } from '@/utils/dataOrigin'
 import styles from './AskPage.module.css'
@@ -21,14 +21,7 @@ export function AskPage() {
   const [params] = useSearchParams()
   // 从圆桌页「就这个话题再问一句」带过来的问题，先填进输入框，用户可以改
   const [draft, setDraft] = useState(() => params.get('q')?.slice(0, 300) ?? '')
-  const recommendations = useTopicStore((state) => state.recommendations)
-  const loadRecommendations = useTopicStore((state) => state.loadRecommendations)
-
-  // 每次进入提问页都重新抽一批候选议题：Store 里的旧推荐只是上一轮的快照。
-  // StrictMode 在同一挂载里跑两遍 effect，重复的那次由 Store 的进行中请求去重吸收。
-  useEffect(() => {
-    void loadRecommendations(6)
-  }, [loadRecommendations])
+  const recommendations = useQuestionRecommendations(6)
 
   const trimmed = draft.trim()
   const target = trimmed ? `/topic/${encodeURIComponent(trimmed)}` : null
